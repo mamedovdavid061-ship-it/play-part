@@ -453,7 +453,7 @@ body.no3d .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
    and every minute while you are in the menu, it reads version.txt from the server; if a newer build is there,
    the page reloads itself with the fresh files (never in the middle of a level — it waits until you are back in the menu). */
 (function(){
-  var B='20261121-230522'; window.PP_BUILD=B;
+  var B='20261121-233424'; window.PP_BUILD=B;
   if(!/\.github\.io$/i.test(location.hostname)) return;
   var of=window.fetch&&window.fetch.bind(window);
   if(of) window.fetch=function(u,o){ if(typeof u==='string'&&!/^[a-z]+:/i.test(u)&&u.indexOf('v=')<0) u+=(u.indexOf('?')<0?'?':'&')+'v='+B; return of(u,o); };
@@ -5560,8 +5560,8 @@ function buildBunker() {
   paint('bunk', "DON'T LET HIM\nCATCH YOU", -1.57, 2.75, -18, 4.6, 1.35, 1, 0, '#d01812', 112, 1024, 300);
   paint('bunk', 'HE IS FAST', 1.57, 2.3, -38, 2.4, 0.6, -1, 0, '#7a0c0a', 110);
   paint('bunk', 'TURN BACK', 15, 2.4, -61.57, 2.6, 0.65, 0, 1, '#7a0c0a', 120);
-  paint('bunk', 'RUN', -48.43, 2.6, -36, 1.6, 0.8, 1, 0, '#a01010', 170, 512, 256);
-  paint('bunk', 'RUN', -30.43, 2.6, 0, 1.6, 0.8, 1, 0, '#a01010', 170, 512, 256);
+  paint('bunk', 'RUN', -48.43, 2.6, -36, 1.6, 0.8, -1, 0, '#a01010', 170, 512, 256);
+  paint('bunk', 'RUN', -30.43, 2.6, 0, 1.6, 0.8, -1, 0, '#a01010', 170, 512, 256);
   paint('bunk', 'JUMP!', -32, 4.2, 39.57, 3.0, 1.0, 0, -1, '#b01212', 190, 768, 256);
   sign('bunk', 'SECTOR  B\nBUNKER', A(0), 3.9, Bz(-5.97), 1.1, 0.5, 0, 1, { w: 512, h: 220, fs: 66, bg: '#1d2620', fg: '#d8e8d0' });
   sign('bunk', 'CONTAINMENT\nDO NOT OPEN', A(-19), 6.25, Bz(-109.7), 1.6, 0.45, 0, 1, { w: 512, h: 150, fs: 56, bg: '#3a1010', fg: '#ffd020' });
@@ -6053,7 +6053,8 @@ function b6Update(dt) {
   // the button room
   const Z = B6.pz;
   if (B6.on && Z) {
-    if (!Z.entered && rx < -50.5) b6PuzzleIntro();
+    // the button room starts only when you are really inside it — never during the chase (the chase corridor also reaches x -52)
+    if (!Z.entered && rx < -52.3 && rz > 18 && B6.phase !== 'chase' && B6.phase !== 'leap' && B6.phase !== 'lever' && B6.phase !== 'walk') b6PuzzleIntro();
     Z.cool = Math.max(0, Z.cool - dt); Z.vm.kick = Math.max(0, Z.vm.kick - dt * 5); Z.vm.raise = Math.min(1, Z.vm.raise + dt * 2.6);
     for (let i = Z.shots.length - 1; i >= 0; i--) { Z.shots[i].t += dt; if (Z.shots[i].t > 0.22) Z.shots.splice(i, 1); }
     if (Z.flash) { Z.flash.t += dt; if (Z.flash.t > 0.25) Z.flash = null; }
