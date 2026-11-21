@@ -3,7 +3,7 @@
 <h1 align="center">Play Part</h1>
 
 <p align="center"><b>A horror fan game made by Kosavachka Brothers</b><br>
-🌼🙁 BitterGiggle 😃🍃 and kosavachka company</p>
+🕷️NabNab🕸️ and kosavachka company</p>
 
 **KOSAVACHKA PRE HISTORY** — You woke up in a prison. You need to escape… but you don't know what will happen next. This is only the beginning of the nightmare.
 

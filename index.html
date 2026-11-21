@@ -55,6 +55,8 @@ body.no3d .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
 .ytlink{font:inherit;color:#fff;text-decoration:none;white-space:nowrap;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.55);border-radius:999px;padding:.2em .85em;text-shadow:none;transition:background .2s,color .2s,transform .2s,box-shadow .2s;-webkit-tap-highlight-color:transparent}
 .ytlink:hover,.ytlink:focus-visible{background:#fff;color:#000;transform:scale(1.05);box-shadow:0 0 22px rgba(255,220,90,.55);outline:none}
 .ytlink:active{transform:scale(.96)}
+.ytlink{display:inline-flex;align-items:center;gap:.45em}
+.ytav{display:block;width:1.55em;height:1.55em;border-radius:50%;margin:-.12em 0 -.12em -.62em;box-shadow:0 0 0 1.5px rgba(255,255,255,.75),0 0 10px rgba(80,120,255,.45);background:#fff;user-select:none;-webkit-user-drag:none}
 .klogo{position:absolute;right:max(16px,env(safe-area-inset-right,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));width:clamp(118px,17vw,230px);display:block;line-height:0;filter:drop-shadow(0 6px 16px rgba(0,0,0,.75));transition:transform .2s,filter .2s;-webkit-tap-highlight-color:transparent;animation:kbob 3.6s ease-in-out infinite}
 .klogo img{width:100%;height:auto;display:block;user-select:none;-webkit-user-drag:none}
 .klogo:hover,.klogo:focus-visible{transform:scale(1.07) rotate(-2deg);filter:drop-shadow(0 0 24px rgba(175,70,255,.95));outline:none;animation-play-state:paused}
@@ -342,7 +344,7 @@ body.no3d .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
       <button class="mset" id="open" data-i18n="Settings">Settings</button>
       <div class="msoon" data-i18n="Coming Soon">Coming Soon</div>
     </div>
-    <div class="credit"><svg viewBox="0 0 44 31" aria-hidden="true"><rect width="44" height="31" rx="8" fill="#e02222"/><path d="M17 9.5v12l10.5-6z" fill="#fff"/></svg><span data-i18n="Made by Kosavachka Brothers">Made by Kosavachka Brothers</span><a class="ytlink" href="https://www.youtube.com/@Casavachka_brothers-67" target="_blank" rel="noopener" aria-label="BitterGiggle — YouTube">🌼🙁 BitterGiggle 😃🍃</a></div>
+    <div class="credit"><svg viewBox="0 0 44 31" aria-hidden="true"><rect width="44" height="31" rx="8" fill="#e02222"/><path d="M17 9.5v12l10.5-6z" fill="#fff"/></svg><span data-i18n="Made by Kosavachka Brothers">Made by Kosavachka Brothers</span><a class="ytlink" href="https://www.youtube.com/@Casavachka_brothers-67" target="_blank" rel="noopener" aria-label="NabNab — YouTube"><img class="ytav" src="av_nabnab.png" alt="" width="48" height="48" draggable="false">🕷️NabNab🕸️</a></div>
     <a class="klogo" href="https://sites.google.com/view/khgghhh/home" target="_blank" rel="noopener" aria-label="Kosavachka website"><img src="klogo.png" alt="Kosavachka: a grey monster with fangs on a purple square with the letter K" draggable="false"></a>
     <button class="sound-hint" id="hint" data-i18n="Click anywhere to turn the music on">Click anywhere to turn the music on</button>
   </div>
@@ -425,10 +427,10 @@ body.no3d .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
 <div class="splash" id="splash" aria-label="Intro">
   <div class="sbox">
     <div class="spics">
-      <img class="sp-round" src="splash_bitter.png" alt="BitterGiggle: a half purple, half green character with big eyes" draggable="false">
+      <img class="sp-round" src="splash_nabnab.png" alt="NabNab: a red horned creature with a party hat hugging a blue many-eyed creature" draggable="false">
       <img class="sp-bros" src="splash_bros.jpg" alt="Kosavachka Brothers: two grey creatures with big round mouths, the word Brothers between them" draggable="false">
     </div>
-    <p class="scap"><small>made by</small><span>🌼🙁BitterGiggle😃🍃 and kosavachka company</span></p>
+    <p class="scap"><small>made by</small><span>🕷️NabNab🕸️ and kosavachka company</span></p>
   </div>
   <i class="sflash"></i>
   <button class="tapgo" id="tapgo" data-i18n="Tap to start">Tap to start</button>
@@ -4981,7 +4983,7 @@ async function seaCredits() {
 function creditsHTML() {
   const e = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const mons = [['Stinger Flynn', 'A big orange one-eyed octopus. He lives in the sea, turned on the TV and gave you the red card.'], ['Naughtified Bittergiggle', 'Bittergiggle drank the potion and became a monster. His head opens in two!']].concat(QUIZ.map(q => [q.n.split(' ').map(w => w[0] + w.slice(1).toLowerCase()).join(' '), q.q]));
-  let h = `<h1>${e(tr('CHAPTER 1'))}</h1><h2>${e(tr('THE END'))}</h2><div class="gap"></div><p class="lbl">${e(tr('This game made by'))}</p><p class="big">Kosavachka Brothers</p><p class="lbl">${e(tr('company'))}</p><div class="gap s"></div><p class="lbl">${e(tr('and'))}</p><p class="big">🌼🙁 BitterGiggle 😃🍃</p><p class="lbl">YouTuber</p><div class="gap"></div><p class="big">${e(tr('Chapter one end'))}</p><p>${e(tr('Go check Chapter 2 — it\'s already open!'))}</p><div class="gap"></div><h3>${e(tr('MONSTERS'))}</h3>`;
+  let h = `<h1>${e(tr('CHAPTER 1'))}</h1><h2>${e(tr('THE END'))}</h2><div class="gap"></div><p class="lbl">${e(tr('This game made by'))}</p><p class="big">Kosavachka Brothers</p><p class="lbl">${e(tr('company'))}</p><div class="gap s"></div><p class="lbl">${e(tr('and'))}</p><p class="big">🕷️NabNab🕸️</p><p class="lbl">YouTuber</p><div class="gap"></div><p class="big">${e(tr('Chapter one end'))}</p><p>${e(tr('Go check Chapter 2 — it\'s already open!'))}</p><div class="gap"></div><h3>${e(tr('MONSTERS'))}</h3>`;
   for (const [n, d] of mons) h += `<div class="mon"><b>${e(n)}</b><span>${e(tr(d))}</span></div>`;
   h += `<div class="gap"></div><p class="big">${e(tr('Thanks for playing!'))}</p><p class="big">${e(tr('You are the best!'))}</p><div class="gap"></div><p class="lbl">Play Part — Garten of Banban fan game</p>`;
   return h;
