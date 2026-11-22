@@ -478,7 +478,7 @@ body.no3d .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
    and every minute while you are in the menu, it reads version.txt from the server; if a newer build is there,
    the page reloads itself with the fresh files (never in the middle of a level — it waits until you are back in the menu). */
 (function(){
-  var B='20261122-165453'; window.PP_BUILD=B;
+  var B='20261122-185646'; window.PP_BUILD=B;
   if(!/\.github\.io$/i.test(location.hostname)) return;
   var of=window.fetch&&window.fetch.bind(window);
   if(of) window.fetch=function(u,o){ if(typeof u==='string'&&!/^[a-z]+:/i.test(u)&&u.indexOf('v=')<0) u+=(u.indexOf('?')<0?'?':'&')+'v='+B; return of(u,o); };
@@ -1006,7 +1006,7 @@ void main(){
   }
   vec4 w=uModel*p; vN=mat3(uModel)*n; vH=0.0;
   if(uWave>0.5){ float h=0.0; vec2 g=vec2(0.0), x=w.xz;
-    wv(normalize(vec2(0.8,0.6)),19.0,0.26,x,h,g); wv(normalize(vec2(-0.3,1.0)),11.5,0.16,x,h,g); wv(normalize(vec2(1.0,-0.45)),7.2,0.085,x,h,g); wv(normalize(vec2(-0.9,-0.2)),4.1,0.045,x,h,g);
+    wv(normalize(vec2(0.8,0.6)),27.0,0.4,x,h,g); wv(normalize(vec2(-0.3,1.0)),15.5,0.23,x,h,g); wv(normalize(vec2(1.0,-0.45)),9.4,0.12,x,h,g); wv(normalize(vec2(-0.9,-0.2)),5.3,0.06,x,h,g);
     float dmp=1.0; for(int i=0;i<8;i++){ if(uIsl[i].z<=0.0) continue; float d=length(x-uIsl[i].xy); dmp=min(dmp,smoothstep(uIsl[i].z*0.95,uIsl[i].z*1.9+4.0,d)); }
     h*=dmp; g*=dmp; w.y+=h; vH=h; vN=normalize(vec3(-g.x*0.45,1.0,-g.y*0.45)); }
   vW=w.xyz; vUV=aUV+uUVo; vC=aCol; gl_Position=uVP*w;
@@ -1056,7 +1056,7 @@ void main(){
   vec3 col=(uUnlit>0.5)?alb:(alb*lit+sp*uS);
   if(uUltra>0.5&&uUnlit<0.5){ float fr=pow(1.0-max(dot(n,V),0.0),4.0); col+=mix(uGnd,uSky,0.7)*fr*0.35; }
   col+=uEmis;
-  if(uWave>0.5){ float fm=smoothstep(0.27,0.46,vH)*(0.55+0.45*sin(vW.x*3.1+vW.z*2.3)); col=mix(col,vec3(0.92,0.97,1.0)*(lit*0.5+0.5),fm*0.5); }
+  if(uWave>0.5){ float fm=smoothstep(0.4,0.7,vH)*(0.55+0.45*sin(vW.x*3.1+vW.z*2.3)); col=mix(col,vec3(0.92,0.97,1.0)*(lit*0.5+0.5),fm*0.5); }
   col=1.0-exp(-col*1.25);
   float f=1.0-exp(-pow(dist*uFogD,2.0)); col=mix(col,uFog,clamp(f,0.0,1.0));
   col+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/200.0;
@@ -2624,7 +2624,7 @@ function buildSea() {
   });
   Object.assign(M, {
     beach: { tex: T.beach, spec: 0.12, color: [1.12, 1.05, 0.9, 1] }, trunk: { tex: T.trunk, spec: 0.1 }, leaf: { tex: T.leaf, alphaTest: 0.45, cull: false, spec: 0.25 },
-    coco: { color: [0.32, 0.22, 0.1, 1], spec: 0.4 }, seaRock: { tex: T.rock || T.concrete, color: [0.75, 0.72, 0.66, 1], spec: 0.3 }, seabed: { tex: T.beach, color: [0.35, 0.62, 0.6, 1], spec: 0 },
+    coco: { color: [0.32, 0.22, 0.1, 1], spec: 0.4 }, seaRock: { tex: T.rock || T.concrete, color: [0.75, 0.72, 0.66, 1], spec: 0.3 }, seabed: { tex: T.beach, color: [0.1, 0.24, 0.34, 1], spec: 0 },
     houseUp: { tex: T.houseUp, spec: 0.15 }, houseLow: { tex: T.houseLow, spec: 0.35 }, houseFloor: { tex: L2.T.pzFloor || T.concrete, color: [0.55, 0.6, 0.7, 1], spec: 0.5 }, houseCeil: { tex: T.houseUp, color: [0.5, 0.5, 0.55, 1], spec: 0 },
     seaWhite: { unlit: true, color: [1, 1, 1, 1], emis: [1.8, 1.8, 1.8] }, steel: { tex: T.metal, color: [0.9, 0.95, 1, 1], spec: 0.8 }
   });
@@ -2633,28 +2633,29 @@ function buildSea() {
   /* ---------- islands (radial grid that follows islHeight) ---------- */
   for (const I of ISL) {
     const g = gb(z, 'beach'), base = g.nv(), NR = I.r > 6 ? 18 : 12, NS = I.r > 6 ? 64 : 40;
-    for (let j = 0; j <= NR; j++) for (let k = 0; k <= NS; k++) {
-      const a = k / NS * Math.PI * 2, R = islR(I, a) + 1.3, d = Math.pow(j / NR, 0.8) * R, x = I.x + Math.cos(a) * d, zz = I.z + Math.sin(a) * d, h = islHeight(I, x, zz);
+    for (let j = 0; j <= NR + 1; j++) for (let k = 0; k <= NS; k++) { // the last ring slopes down to the deep sea floor
+      const a = k / NS * Math.PI * 2, R = islR(I, a) + 1.3, d = j > NR ? R + 7 : Math.pow(j / NR, 0.8) * R, x = I.x + Math.cos(a) * d, zz = I.z + Math.sin(a) * d, h = j > NR ? -12.2 : islHeight(I, x, zz);
       const e = 0.25, hx = islHeight(I, x + e, zz) - islHeight(I, x - e, zz), hz = islHeight(I, x, zz + e) - islHeight(I, x, zz - e), nl = Math.hypot(hx, 2 * e, hz);
       const wet = clamp((0.3 - h) / 0.3, 0, 1), sub = clamp(-h / 0.8, 0, 1);
       g.v(X + x, h, Z + zz, -hx / nl, 2 * e / nl, -hz / nl, x * 0.25, zz * 0.25, lerp(lerp(1.05, 0.72, wet), 0.62, sub), lerp(lerp(1.0, 0.64, wet), 0.85, sub), lerp(lerp(0.92, 0.5, wet), 0.8, sub));
     }
-    for (let j = 0; j < NR; j++) for (let k = 0; k < NS; k++) { const a = base + j * (NS + 1) + k, b = a + NS + 1; g.i.push(a, a + 1, b, a + 1, b + 1, b); }
+    for (let j = 0; j < NR + 1; j++) for (let k = 0; k < NS; k++) { const a = base + j * (NS + 1) + k, b = a + NS + 1; g.i.push(a, a + 1, b, a + 1, b + 1, b); }
     // rocks on the shore
     const rr = rnd(I.s * 100 | 0);
     for (let k = 0; k < (I.r > 6 ? 7 : 3); k++) { const a = rr() * Math.PI * 2, d = islR(I, a) - 0.6 + rr() * 0.8; boulder(gb(z, 'seaRock'), X + I.x + Math.cos(a) * d, Z + I.z + Math.sin(a) * d, 0.35 + rr() * 0.5, rr); }
   }
   // sea floor far below
-  gb(z, 'seabed').plane(X, -3.0, Z - 20, 170, 0, 0, 0, 0, -170, [0, 0, 60, 60]);
+  gb(z, 'seabed').plane(X, -12.0, Z - 20, 170, 0, 0, 0, 0, -170, [0, 0, 60, 60]); // deep sea floor
 
   /* ---------- water + sky dome (drawn by the sea renderer) ---------- */
   { // the sea is a fine grid now, so it can move in waves
     const grid = (y, uvN, step) => { const g = new Geo(), x0 = X - 170, z0 = Z - 20 - 170, n = Math.round(340 / step); for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) g.v(x0 + i * step, y, z0 + j * step, 0, 1, 0, i / n * uvN, j / n * uvN);
       for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i, b = a + 1, c = a + n + 1, d = c + 1; g.i.push(a, c, b, b, c, d); } return R.fromGeo(g); };
-    S.water = grid(0, 56, 2.5); S.water2 = grid(0.012, 23, 5); }
+    S.water = grid(0, 22, 2.5); S.water2 = grid(0.012, 23, 5); } // the model's water picture is big: about 15 m per repeat
   { const g = new Geo(); g.sphere(150, 24, 16, true); S.sky = R.fromGeo(g); }
   { const isl = new Float32Array(32); ISL.forEach((I, k) => { isl[k * 4] = X + I.x; isl[k * 4 + 1] = Z + I.z; isl[k * 4 + 2] = I.r; }); S.isl = isl; }
-  S.waterMat = { tex: T.seaWater, color: [0.62, 0.95, 1.0, 0.8], spec: 2.2, uvo: [0, 0], wave: true, isl: S.isl, time: 0 }; S.water2Mat = { tex: T.seaWater, color: [0.8, 1.0, 1.0, 0.28], spec: 1.2, uvo: [0, 0], wave: true, isl: S.isl, time: 0 };
+  S.waterMat = { tex: T.seaWater, color: [0.62, 0.95, 1.0, 0.8], spec: 2.2, uvo: [0, 0], wave: true, isl: S.isl, time: 0 };
+  f5LoadImg('assets/ocean_water.jpg').then(im => { S.waterMat.tex = R.tex(im); S.waterMat.color = [0.62, 0.92, 1.35, 0.86]; }).catch(() => { }); /* the ocean model's water, a little bluer */ S.water2Mat = { tex: T.seaWater, color: [0.8, 1.0, 1.0, 0.28], spec: 1.2, uvo: [0, 0], wave: true, isl: S.isl, time: 0 };
   S.skyMat = { tex: T.seaSky, unlit: true, cull: false };
   S.sunDir = (() => { const d = [0.42, 0.36, -0.83], l = Math.hypot(...d); return d.map(v => v / l); })();
   S.clouds = []; { const r = rnd(77); for (let i = 0; i < 14; i++) { const a = -2.6 + r() * 5.2, el = 0.08 + r() * 0.16; S.clouds.push({ a, el, s: 18 + r() * 22, t: r() > 0.5 ? 1 : 2, sp: 0.002 + r() * 0.004 }); } }
@@ -2690,7 +2691,7 @@ function buildSea() {
 
   /* ---------- the TV on a pole in the sea ---------- */
   { const tx = X + 9.5, tz = Z - 7.5; S.tv = { x: tx, z: tz, y: 4.6 };
-    gb(z, 'steel').cyl(tx, -3, tz, 0.16, 6.5, 'y', 10, { tile: 1 }); gb(z, 'steel').box(tx - 0.5, 3.4, tz - 0.3, tx + 0.5, 3.55, tz + 0.3);
+    gb(z, 'steel').cyl(tx, -12, tz, 0.16, 15.5, 'y', 10, { tile: 1 }); gb(z, 'steel').box(tx - 0.5, 3.4, tz - 0.3, tx + 0.5, 3.55, tz + 0.3);
     gb(z, 'plastic').box(tx - 1.7, 3.55, tz - 0.8, tx + 1.7, 5.65, tz + 0.05, { tile: 1.2, ao: [0.7, 1] });
     gb(z, 'tvFront').plane(tx, 4.6, tz + 0.052, 1.7, 0, 0, 0, 1.05, 0);
     const s = { cx: tx - 1.7 + 0.1 + 1.3, cy: 4.6, hw: 1.3, hh: 0.875, z: tz + 0.056 }; const g = new Geo(); g.plane(s.cx, s.cy, s.z, s.hw, 0, 0, 0, s.hh, 0); s.mesh = R.fromGeo(g); S.tvScreen = s;
@@ -5037,7 +5038,7 @@ function seaPhys(p, dt) {
 /* ---------- Stinger Flynn ---------- */
 function flMake() {
   const m = MON.models.flynn, rig = new Rig(m), legs = [19, 27, 35, 43, 51, 59].map(b => { const w = rig.restWorld[b + 2]; let dx = w[12], dz = w[14]; const l = Math.hypot(dx, dz) || 1; return { b, dx: dx / l, dz: dz / l, ang: Math.atan2(dz / l, dx / l) }; });
-  return { rig, legs, x: 0, y: -9, z: 0, yaw: 0, splay: 0, talk: 0, swim: 0, pt: 0, ptLeg: 0, ptTo: null, vis: false, card: false };
+  return { rig, legs, x: 0, y: -14, z: 0, yaw: 0, splay: 0, talk: 0, swim: 0, pt: 0, ptLeg: 0, ptTo: null, vis: false, card: false };
 }
 function flPose(f, t) {
   const r = f.rig; r.restore();
@@ -5054,14 +5055,14 @@ function flModel(f, t) { const sq = 1 + Math.sin(t * 9) * 0.035 * f.talk + Math.
 function flTip(f, t) { const M = flModel(f, t), j = f.legs[f.ptLeg].b + 7, p = f.rig.jointPos(j); return M4.xform(M, p[0], p[1], p[2]); }
 function flPickLeg(f, target) { const tx = target[0] - f.x, tz = target[2] - f.z, c = Math.cos(-f.yaw), s = Math.sin(-f.yaw), ta = Math.atan2(-tx * s + tz * c, tx * c + tz * s); let best = 0, bd = 9; f.legs.forEach((L, k) => { let d = Math.abs(L.ang - ta); if (d > Math.PI) d = Math.PI * 2 - d; if (d < bd) { bd = d; best = k; } }); return best; }
 async function flRise(f, x, z, yaw, fromY) {
-  f.x = x; f.z = z; f.yaw = yaw; f.vis = true; f.splay = 0; f.swim = 1; f.y = fromY === undefined ? -9 : fromY;
+  f.x = x; f.z = z; f.yaw = yaw; f.vis = true; f.splay = 0; f.swim = 1; f.y = fromY === undefined ? -14 : fromY;
   AUD.bubbles(1.6); for (let i = 0; i < 16; i++) setTimeout(() => spawnDust(x, 0.05, z, 6, { spread: 3, h: 0.1, v: 1.2, up: 1.6, g: 6, size: 0.2, grow: 0.3, life: 0.8, a: 0.8, c: [0.85, 0.95, 1] }), i * 90);
   await sleep(1.4); AUD.bigSplash(); G.shake = Math.max(G.shake, 0.4);
   for (let i = 0; i < 6; i++) setTimeout(() => spawnDust(x, 0.2, z, 22, { spread: 4.5, h: 0.6, v: 5, up: 7, g: 10, size: 0.25, grow: 0.4, life: 1.3, a: 0.9, c: [0.9, 0.97, 1] }), i * 120);
   const y0 = f.y; await tween(2.2, k => { f.y = lerp(y0, 1.1 * FL_S, k); f.splay = Math.max(0, k * 1.4 - 0.4); }, easeOut);
   await tween(0.8, k => { f.splay = 1; f.swim = 1 - k; f.y = 1.1 * FL_S + Math.sin(k * Math.PI) * 0.25; }); f.swim = 0;
 }
-async function flSink(f) { AUD.splash(1.3); await tween(1.4, k => { f.splay = 1 - k; f.swim = k; f.y = lerp(1.1 * FL_S, -9, k * k); spawnDust(f.x, 0.1, f.z, 2, { spread: 3, h: 0.2, v: 2, up: 3, g: 9, size: 0.2, grow: 0.3, life: 0.8, a: 0.8, c: [0.9, 0.97, 1] }); }); f.vis = false; }
+async function flSink(f) { AUD.splash(1.3); await tween(1.4, k => { f.splay = 1 - k; f.swim = k; f.y = lerp(1.1 * FL_S, -14, k * k); spawnDust(f.x, 0.1, f.z, 2, { spread: 3, h: 0.2, v: 2, up: 3, g: 9, size: 0.2, grow: 0.3, life: 0.8, a: 0.8, c: [0.9, 0.97, 1] }); }); f.vis = false; }
 
 /* ---------- Bittergiggle (sitting) and his naughtified form ---------- */
 function bitMake() {
@@ -5122,7 +5123,7 @@ async function seaFlynnScene() {
   const fx = X + 1.5, fz = Z - 4.8, bz = Math.max(c0.z, Z + 8.2);
   { const o = G.camOv, z0 = o.z, x0 = o.x; const lk0 = look(fx, 1.5, fz - 2, 1.2); await tween(1.2, k => { o.z = lerp(z0, bz, k); o.x = lerp(x0, X + 0.5, k); }); await lk0; }
   AUD.rumble(2.5, 0.7); G.shake = 0.2;
-  await flRise(f, fx, fz - 2.5, 0, -9);
+  await flRise(f, fx, fz - 2.5, 0, -14);
   await tween(1.0, k => { f.z = lerp(fz - 2.5, fz, k); });
   await look(fx, 2.6, fz, 0.6);
   HUD.sub('<b>Stinger Flynn</b>'); f.talk = 1; let d = AUD.play('fl2', 1.0).dur || 4.2; await sleep(d + 0.3); f.talk = 0; await sleep(0.4);
@@ -5171,7 +5172,7 @@ async function seaAllScanned(I) {
   if (f.vis) await flSink(f);
   const c0 = cameraPose(); G.camOv = { x: c0.x, y: c0.y, z: c0.z, yaw: c0.yaw, pitch: c0.pitch, roll: 0 };
   const ty = Math.atan2(-(nx - c0.x), -(nz - c0.z)); await tween(1.0, k => { G.camOv.yaw = angLerp(c0.yaw, ty, k); G.camOv.pitch = lerp(c0.pitch, 0.1, k); });
-  await flRise(f, nx, nz, yaw, -9);
+  await flRise(f, nx, nz, yaw, -14);
   // he reaches out with the red card
   const pl = [G.p.x, G.p.y + 1, G.p.z]; f.ptLeg = flPickLeg(f, pl); f.ptTo = pl; f.card = true; AUD.servo(0.9, 0.6);
   await tween(1.2, k => { f.pt = k * 0.62; }, easeOut);
@@ -5309,7 +5310,7 @@ function seaDraw(cam, t) {
 }
 function seaBottle() { const g = new Geo(); g.lathe(0, 0, 0, [[0.001, 0], [0.09, 0.01], [0.1, 0.12], [0.06, 0.2], [0.035, 0.24], [0.035, 0.32], [0.045, 0.33], [0.001, 0.335]], 12); return R.fromGeo(g); }
 function seaDrawCard(p, t, f) { const S = L2.sea, cam = G.cam, yaw = Math.atan2(cam.x - p[0], cam.z - p[2]); const M = M4.place(p[0], p[1] + Math.sin(t * 3) * 0.03, p[2], yaw, 0.15 * Math.sin(t * 2), 0, 1.6); R.draw(S.cardBody, M, S.cardBodyMat); R.draw(S.cardFace, M, S.cardMat); }
-function seaWaveH(x, z, t) { let h = 0; for (const [dx, dz, L, A] of [[0.8, 0.6, 19, 0.26], [-0.287, 0.958, 11.5, 0.16], [0.912, -0.41, 7.2, 0.085], [-0.976, -0.217, 4.1, 0.045]]) { const k = 6.2831853 / L; h += A * Math.sin((dx * x + dz * z) * k - Math.sqrt(9.8 * k) * t); }
+function seaWaveH(x, z, t) { let h = 0; for (const [dx, dz, L, A] of [[0.8, 0.6, 27, 0.4], [-0.287, 0.958, 15.5, 0.23], [0.912, -0.41, 9.4, 0.12], [-0.976, -0.217, 5.3, 0.06]]) { const k = 6.2831853 / L; h += A * Math.sin((dx * x + dz * z) * k - Math.sqrt(9.8 * k) * t); }
   let dmp = 1; for (const I of ISL) { const d = Math.hypot(x - SEA.X - I.x, z - SEA.Z - I.z), a = I.r * 0.95, b = I.r * 1.9 + 4, k = clamp((d - a) / (b - a), 0, 1); dmp = Math.min(dmp, k * k * (3 - 2 * k)); } return h * dmp; }
 function seaWater(cam, t) {
   const S = L2.sea, gl = R.gl; S.waterMat.uvo = [t * 0.011, t * 0.017]; S.water2Mat.uvo = [-t * 0.006, t * 0.009]; S.waterMat.time = S.water2Mat.time = t;
@@ -7988,6 +7989,12 @@ function buildF5() {
     Object.assign(M, { f5YWall: { tex: T.f5YWall, spec: 0.06 }, f5Asph: { tex: T.f5Asph, spec: 0.3 }, f5Line: { color: [0.8, 0.8, 0.74, 1], spec: 0.3 }, f5Fir: { tex: T.f5Fir, spec: 0.06, cull: false }, f5Rust: { tex: T.f5Rust, spec: 0.55, cull: false },
       f5RedDoor: { tex: T.f5RedDoor, spec: 0.7 }, f5Emblem: { tex: T.f5Emblem, unlit: true, color: [1.25, 1.1, 1.05, 1], alphaTest: 0.5 }, f5Curb: { tex: T.concrete, color: [0.55, 0.53, 0.5, 1], spec: 0.1 } });
     M.f5Grass.color = [0.42, 0.5, 0.36, 1]; M.f5Bush.color = [0.42, 0.5, 0.42, 1]; M.f5Bark.color = [0.5, 0.42, 0.38, 1];
+    // the real fir, bush and grass pictures (rendered from the models you sent)
+    const FI = TEX5I.fir && TEX5I.bush && TEX5I.grass && TEX5I.firW;
+    if (FI) { Object.assign(T, { f5FirImp: R.tex(TEX5I.firW, { clamp: true }), f5FirCard: R.tex(TEX5I.fir, { clamp: true }), f5BushCard: R.tex(TEX5I.bush, { clamp: true }), f5Blades: R.tex(TEX5I.grass, { clamp: true }) });
+      Object.assign(M, { f5FirImp: { tex: T.f5FirImp, alphaTest: 0.42, cull: false, spec: 0.12, color: [0.78, 0.86, 0.74, 1] }, f5FirCard: { tex: T.f5FirCard, alphaTest: 0.42, cull: false, spec: 0.14, color: [0.78, 0.86, 0.74, 1] }, f5BushCard: { tex: T.f5BushCard, alphaTest: 0.42, cull: false, spec: 0.12, color: [0.8, 0.86, 0.76, 1] },
+        f5Blade: { tex: T.f5Blades, alphaTest: 0.38, cull: false, spec: 0.12, color: [0.55, 0.72, 0.45, 1] } });
+      K.grassD = f5GrassPatch(70, 5151); K.grassS = f5GrassPatch(28, 5153); }
     gb(HZ, 'f5Grass').box(A(hx0), -0.3, Bz(hz0), A(hx1), 0.002, Bz(hz1), { tile: 7 });
     gb(HZ, 'f5Black').box(A(hx0), cy, Bz(hz0), A(hx1), cy + 0.5, Bz(hz1));
     { const d0 = F5B.DZ - F5B.DW, d1 = F5B.DZ + F5B.DW; // the west wall has a normal-size door in it (to the white corridor)
@@ -7997,10 +8004,12 @@ function buildF5() {
     gb(HZ, 'f5Asph').box(A(RX - 4), 0.002, Bz(hz0 + 4), A(RX + 4), 0.05, Bz(hz1 - 1), { tile: 6 });
     for (let z = hz1 - 4; z > hz0 + 8; z -= 7) gb(HZ, 'f5Line').box(A(RX - 0.13), 0.05, Bz(z - 3), A(RX + 0.13), 0.062, Bz(z));
     for (const sx of [-1, 1]) { gb(HZ, 'f5Line').box(A(RX + sx * 3.55 - 0.08), 0.05, Bz(hz0 + 4), A(RX + sx * 3.55 + 0.08), 0.058, Bz(hz1 - 1)); gb(HZ, 'f5Curb').box(A(RX + sx * 4 - 0.12), 0, Bz(hz0 + 4), A(RX + sx * 4 + 0.12), 0.16, Bz(hz1 - 1), { tile: 2 }); }
-    for (let z = hz1 - 6; z > hz0 + 10; z -= 3.3) for (const sx of [-1, 1]) { const x = RX + sx * (5.6 + rr() * 0.5), s = 0.75 + rr() * 0.45; if (sx < 0 && Math.abs(z - F5B.DZ) < 3.2) continue; const g = gb(HZ, 'f5Bush'), v0 = g.nv(); g.sphere(s, 10, 7); g.xform(v0, M4.mul(M4.T(A(x), s * 0.6, Bz(z)), M4.S(1.25, 0.75, 1.1))); col(A(x - s), Bz(z - s), A(x + s), Bz(z + s)); }
+    for (let z = hz1 - 6; z > hz0 + 10; z -= 3.3) for (const sx of [-1, 1]) { const x = RX + sx * (5.6 + rr() * 0.5), s = 0.75 + rr() * 0.45; if (sx < 0 && Math.abs(z - F5B.DZ) < 3.2) continue; const g = gb(HZ, FI ? 'f5BushCard' : 'f5Bush'); if (FI) f5CardBush(g, A(x), Bz(z), s * 0.95, Math.floor(z * 37 + sx * 11)); else { const v0 = g.nv(); g.sphere(s, 10, 7); g.xform(v0, M4.mul(M4.T(A(x), s * 0.6, Bz(z)), M4.S(1.25, 0.75, 1.1))); } col(A(x - s), Bz(z - s), A(x + s), Bz(z + s)); }
     // fir trees: a row along the road and a huge dark forest on both sides
-    const fir = (x, z, h) => { const tr = gb(HZ, 'f5Bark'), nd = gb(HZ, 'f5Fir'), r0 = 0.18 + h * 0.012; tr.cyl(A(x), 0, Bz(z), r0, h * 0.4, 'y', 7);
-      for (let i = 0; i < 5; i++) { const by = h * (0.14 + i * 0.165), hh = h * (0.3 - i * 0.025), rad = h * (0.24 - i * 0.04) * (0.9 + rr() * 0.2), v0 = nd.nv();
+    const fir = (x, z, h) => { const tr = gb(HZ, 'f5Bark'), nd = gb(HZ, 'f5Fir'), r0 = FI ? 0.12 + h * 0.011 : 0.18 + h * 0.012; tr.cyl(A(x), 0, Bz(z), r0, h * (FI ? 0.55 : 0.4), 'y', 7, FI ? { r1: r0 * 0.35 } : undefined);
+      if (FI) { for (let i = 0; i < 10; i++) rr(); f5FirAdd(A(x), Bz(z), h, Math.floor(x * 131 + z * 71)); // a fir like the model: real branches
+        { const v0 = nd.nv(); nd.lathe(0, 0, 0, [[h * 0.02, h * 0.1, 0], [h * 0.1, h * 0.16, 0.2], [h * 0.055, h * 0.6, 0.7], [0.001, h * 0.92, 1]], 6); nd.xform(v0, M4.T(A(x), 0, Bz(z))); } } // a thin dark core so you can't see through
+      else for (let i = 0; i < 5; i++) { const by = h * (0.14 + i * 0.165), hh = h * (0.3 - i * 0.025), rad = h * (0.24 - i * 0.04) * (0.9 + rr() * 0.2), v0 = nd.nv();
         nd.lathe(0, 0, 0, [[0.001, hh * 0.1, 0], [rad, 0, 0.08], [rad * 0.9, hh * 0.08, 0.15], [rad * 0.55, hh * 0.45, 0.55], [0.001, hh, 1]], 9, { rot: rr() * 3 }); nd.xform(v0, M4.T(A(x), by, Bz(z))); }
       col(A(x - r0 - 0.15), Bz(z - r0 - 0.15), A(x + r0 + 0.15), Bz(z + r0 + 0.15)); K.trees.push({ x: A(x), z: Bz(z), h }); };
     const PKX0 = -158, PKX1 = -112, PKZ0 = -176, PKZ1 = -62; // keep the parkour area clear
@@ -8056,6 +8065,7 @@ function buildF5() {
       K.hbtn = { x: A(-120), y: top + 1.1, z: Bz(bz + T2 + 0.12), d: 0 };
       K.house = { x: A(-120), z: Bz(-156), top, fz: Bz(fz), bz: Bz(bz), cx: A(-120) }; }
     K.wake = { x: A(RX), z: Bz(hz1 - 6), yaw: 0 };
+    f5FirFinish();
   }
   buildF5b(); // the door in the forest → the white corridor → the huge room → the 2nd floor
 }
@@ -8130,6 +8140,7 @@ function preloadLoc5(progress) {
     if (!MON.models.tama) MON.models.tama = await loadGLB('assets/m_tama.glb.txt', { maxTex: 1024, spec: 0.16 }); pr(0.75);
     if (!MON.models.nabna) MON.models.nabna = await loadGLB('assets/m_nabna.glb.txt', { maxTex: 1024, spec: 0.16 }); pr(0.86);
     if (!MON.models.nabnab) MON.models.nabnab = await loadGLB('assets/m_nabnab.glb.txt', { maxTex: 1024, spec: 0.45, noFix: true }); pr(0.95);
+    await f5LoadForest(); // the fir / bush / grass pictures
     if (AUD.ac) await Promise.all([['fl5a', 'assets/fl5a.mp3'], ['fl5b', 'assets/fl5b.mp3']].map(([n, u]) => AUD.buf[n] ? null : AUD.loadBuf(n, u).catch(() => { })));
     pr(1);
   })();
@@ -8433,6 +8444,7 @@ function p5Draw(cam, t) {
     const nn = P5.nn; if (nn && nn.vis) { nbPoseP4(nn, t); if (nn.peek) { const P = nn.cur, b2 = Math.sin(t * 1.1) * 0.04; P.aL = [[0.82, 0.38, 0.3], [0.15, 0.55, 0.82]]; P.hd = [0.12 + b2, 0.0, 0.42]; P.nk = [0.05, 0, 0.2]; nbApply(nn.rig, P); }
       nn.rig.draw(nn.peek ? M4.place(nn.x, nn.y, nn.z, nn.yaw, 0, nn.roll || 0, NBN_S * nn.s) : nbModelP4(nn, t)); }
     if (K.btnDome) for (const b of K.buttons) if (b.dome) R.draw(K.btnDome, M4.mul(M4.T(b.x, b.y, b.dz), M4.RX(Math.PI / 2)), b.on ? M.f5Green : M.f5Red);
+    { const zc = zoneAt(cam.x, cam.z); if (zc === 'f5h' || zc === 'f5c') f5FirDraw(cam); if (zc === 'f5h') f5GrassDraw(cam); }
     p5bDraw(cam, t); return; }
   R.draw(K.endDoor.edge, M4.T(0, K.endDoor.y, 0), M.bSteel); R.draw(K.endDoor.face, M4.T(0, K.endDoor.y, 0), M.bPlate);
   R.draw(K.pDoor.edge, M4.T(0, K.pDoor.y, 0), M.bSteel); R.draw(K.pDoor.face, M4.T(0, K.pDoor.y, 0), M.bPlate);
@@ -8758,6 +8770,83 @@ function buildF5b() {
     h.lathe(0, 0, 0, [[0.033, 0, 0], [0.052, 0.05, 0.4], [0.056, 0.07, 0.7], [0.056, 0.085, 1]], 16); h.xform(0, M4.mul(M4.T(0, 0, 0.2), M4.RX(Math.PI / 2)));
     l.disc(0, 0.085, 0, 0.05, 16); l.xform(0, M4.mul(M4.T(0, 0, 0.2), M4.RX(Math.PI / 2)));
     K5.torch = { body: R.fromGeo(b), head: R.fromGeo(h), lens: R.fromGeo(l), x: A(B.TX), z: Bz(B.TZ), on: true }; }
+}
+
+/* ===================== the forest made from real models: fir branches, bushes and grass blades (pictures rendered from the models) ===================== */
+const TEX5I = {}; // images: fir (branch cards), bush (side + top), grass (4 blades)
+function f5LoadImg(u) { return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = u + (window.PP_BUILD ? '?v=' + window.PP_BUILD : ''); }); }
+function f5LoadForest() { if (window.__noForest) return Promise.resolve(); return Promise.all([['fir', 'assets/fir_cards.png'], ['bush', 'assets/bush_cards.png'], ['grass', 'assets/grass_atlas.png'], ['firW', 'assets/fir_whole.png']].map(([k, u]) => TEX5I[k] ? null : f5LoadImg(u).then(im => { TEX5I[k] = im; }).catch(e => console.warn('forest picture', u, e)))); }
+// one fir: whorls of branch cards (a flat branch seen from above + the same branches seen from the side), darker near the trunk
+function f5CardFir(g, x, z, h, seed) {
+  const r = rnd(seed), NW = clamp(Math.round(h / 3.0), 5, 10), up = [0, 1, 0];
+  const V = (p, n, u, v, c) => g.v(p[0], p[1], p[2], n[0], n[1], n[2], u, v, c, c, c);
+  for (let k = 0; k < NW; k++) {
+    const f = k / (NW - 1), y = h * (0.12 + 0.84 * Math.pow(f, 0.92)), R = h * 0.29 * Math.pow(1 - f, 1.05) + h * 0.035, nb = Math.round(3 + 4 * (1 - f)), ph = r() * 6.283;
+    for (let j = 0; j < nb; j++) {
+      const a = ph + j * 6.283 / nb + (r() - 0.5) * 0.45, ca = Math.cos(a), sa = Math.sin(a), L = R * (0.85 + r() * 0.3), dr = 0.32 + 0.4 * (1 - f) + r() * 0.15, cd = Math.cos(dr), sd = Math.sin(dr);
+      const d = [ca * cd, -sd, sa * cd], s = [-sa, 0, ca], b = [x + ca * h * 0.01, y + (r() - 0.5) * h * 0.02, z + sa * h * 0.01], tip = [b[0] + d[0] * L, b[1] + d[1] * L, b[2] + d[2] * L];
+      const nIn = [ca * 0.25, 0.97, sa * 0.25], nOut = [ca * 0.62, 0.78, sa * 0.62], W = L * 0.62;
+      // each branch is two pictures of a real branch crossed like an X along it (so from below it still looks bushy)
+      for (const rl0 of [-0.6, 0.6]) {
+        const rl = rl0 + (r() - 0.5) * 0.3, u2 = [d[1] * s[2] - d[2] * s[1], d[2] * s[0] - d[0] * s[2], d[0] * s[1] - d[1] * s[0]], cr = Math.cos(rl), sr = Math.sin(rl);
+        const sx = s[0] * cr + u2[0] * sr, sy = s[1] * cr + u2[1] * sr, sz = s[2] * cr + u2[2] * sr;
+        const p0 = [b[0] - sx * W * 0.2, b[1] - sy * W * 0.2, b[2] - sz * W * 0.2], p1 = [b[0] + sx * W * 0.2, b[1] + sy * W * 0.2, b[2] + sz * W * 0.2];
+        const p2 = [tip[0] + sx * W / 2, tip[1] + sy * W / 2, tip[2] + sz * W / 2], p3 = [tip[0] - sx * W / 2, tip[1] - sy * W / 2, tip[2] - sz * W / 2];
+        const i0 = V(p0, nIn, 0, 0.5 * 0.7, 0.5), i1 = V(p1, nIn, 0, 0.5 * 0.3, 0.5), i2 = V(p2, nOut, 1, 0, 1), i3 = V(p3, nOut, 1, 0.5, 1); g.quad(i0, i1, i2, i3); }
+    }
+  }
+  // the very top: two small crossed side-cards pointing up
+  for (let k = 0; k < 2; k++) { const a = k * 1.571 + r(), ca = Math.cos(a) * h * 0.05, sa = Math.sin(a) * h * 0.05, y0 = h * 0.9, y1 = h * 1.01;
+    const i0 = V([x - ca, y0, z - sa], up, 0, 1, 0.7), i1 = V([x + ca, y0, z + sa], up, 0, 0.5, 0.7), i2 = V([x + ca * 0.3, y1, z + sa * 0.3], up, 1, 0.5, 1), i3 = V([x - ca * 0.3, y1, z - sa * 0.3], up, 1, 1, 1); g.quad(i0, i1, i2, i3); }
+}
+// one bush: three crossed side pictures and one from above
+function f5CardBush(g, x, z, s, seed) {
+  const r = rnd(seed), Wb = 2.7 * s, Hb = Wb * 0.739, yaw = r() * 3.14, V = (p, n, u, v, c) => g.v(p[0], p[1], p[2], n[0], n[1], n[2], u, v, c, c, c), vs = 384 / 896;
+  for (let k = 0; k < 3; k++) { const a = yaw + k * 1.047, ca = Math.cos(a) * Wb / 2, sa = Math.sin(a) * Wb / 2, nl = [Math.cos(a + 1.571) * 0.4, 0.9, Math.sin(a + 1.571) * 0.4];
+    const n0 = [-Math.cos(a) * 0.6, 0.75, -Math.sin(a) * 0.6], n1 = [Math.cos(a) * 0.6, 0.75, Math.sin(a) * 0.6];
+    const i0 = V([x - ca, 0, z - sa], n0, 0, vs, 0.55), i1 = V([x + ca, 0, z + sa], n1, 1, vs, 0.55), i2 = V([x + ca, Hb, z + sa], n1, 1, 0, 1), i3 = V([x - ca, Hb, z - sa], n0, 0, 0, 1); g.quad(i0, i1, i2, i3); }
+  const y = Hb * 0.62, w = Wb / 2, ca = Math.cos(yaw) * w, sa = Math.sin(yaw) * w, up = [0, 1, 0];
+  const i0 = V([x - ca + sa, y, z - sa - ca], up, 0, 1, 0.9), i1 = V([x + ca + sa, y, z + sa - ca], up, 1, 1, 0.9), i2 = V([x + ca - sa, y, z + sa + ca], up, 1, vs, 0.9), i3 = V([x - ca - sa, y, z - sa + ca], up, 0, vs, 0.9); g.quad(i0, i1, i2, i3);
+}
+// a 4 × 4 m patch of grass tufts (blades from the grass model's pictures); drawn again and again around you
+function f5GrassPatch(nTufts, seed) {
+  const g = new Geo(), r = rnd(seed);
+  for (let t = 0; t < nTufts; t++) { const tx = r() * 4, tz = r() * 4, nb = 5 + Math.floor(r() * 3);
+    for (let b = 0; b < nb; b++) { const a = r() * 6.283, ca = Math.cos(a), sa = Math.sin(a), hb = 0.22 + r() * 0.38, wb = 0.03 + r() * 0.025, lean = 0.15 + r() * 0.5, col = Math.floor(r() * 3), u0 = col / 4 + 0.004, u1 = (col + 1) / 4 - 0.004; // the 3 green blades
+      const bx = tx + (r() - 0.5) * 0.12, bz = tz + (r() - 0.5) * 0.12, px = -sa, pz = ca, n = [ca * 0.3, 0.95, sa * 0.3]; let prev = null;
+      for (let s = 0; s <= 2; s++) { const k = s / 2, bend = lean * k * k, y = hb * k * (1 - 0.15 * k), off = hb * bend * 0.6, cx = bx + ca * off, cz = bz + sa * off, w = wb * (1 - 0.55 * k), c = 0.4 + 0.6 * k;
+        const i0 = g.v(cx - px * w, y, cz - pz * w, n[0], n[1], n[2], u0, 1 - k, c, c, c), i1 = g.v(cx + px * w, y, cz + pz * w, n[0], n[1], n[2], u1, 1 - k, c, c, c);
+        if (prev) g.quad(prev[0], prev[1], i1, i0); prev = [i0, i1]; } } }
+  return R.fromGeo(g);
+}
+function f5GrassDraw(cam) { // grass only near you: dense close by, thinner further away
+  const K = L2.f5; if (!K || !K.grassD || window.__noGrass) return; const RX = F5.X - 170, x0 = Math.floor((cam.x - 16) / 4) * 4, z0 = Math.floor((cam.z - 16) / 4) * 4, M = L2.M.f5Blade;
+  for (let gx = x0; gx <= cam.x + 16; gx += 4) for (let gz = z0; gz <= cam.z + 16; gz += 4) {
+    const cx = gx + 2, cz = gz + 2, d = Math.hypot(cx - cam.x, cz - cam.z); if (d > 17) continue;
+    const rx = gx - F5.X, rz = gz - F5.Z; if (rx < -230 || rx + 4 > -110 || rz < -300 || rz + 4 > -50) continue; // inside the forest room only
+    if (gx + 4 > RX - 6.6 && gx < RX + 6.6) continue; // not on the road
+    if (rx < -176 && rz + 4 > F5B.DZ - 1.8 && rz < F5B.DZ + 1.8) continue; // not on the path to the door
+    const hsh = hash1(gx * 0.37 + gz * 1.91), rot = Math.floor(hsh * 4) * 1.5708, m = M4.mul(M4.T(cx, 0, cz), M4.mul(M4.RY(rot), M4.T(-2, 0, -2)));
+    R.draw(d < 10 ? K.grassD : K.grassS, m, M);
+  }
+}
+// the forest is cut into 16 × 16 m pieces: firs close to you are built from real branches, far ones are pictures of the whole tree (fast on the iPad)
+function f5FirImp(g, x, z, h, seed) {
+  const r = rnd(seed + 7), Hq = h / 0.98, w = Hq * 0.809 * 0.86 / 2, yaw = r() * 3.14, V = (p, n, u, v, c) => g.v(p[0], p[1], p[2], n[0], n[1], n[2], u, v, c, c, c);
+  for (let k = 0; k < 3; k++) { const a = yaw + k * 1.047, ca = Math.cos(a), sa = Math.sin(a), n0 = [-ca * 0.55, 0.8, -sa * 0.55], n1 = [ca * 0.55, 0.8, sa * 0.55];
+    const i0 = V([x - ca * w, 0, z - sa * w], n0, 0, 1, 0.6), i1 = V([x + ca * w, 0, z + sa * w], n1, 1, 1, 0.6), i2 = V([x + ca * w, Hq, z + sa * w], n1, 1, 0, 1), i3 = V([x - ca * w, Hq, z - sa * w], n0, 0, 0, 1); g.quad(i0, i1, i2, i3); }
+}
+function f5FirAdd(xw, zw, h, seed) {
+  const K = L2.f5, C = K.firCells || (K.firCells = {}), kx = Math.floor((xw - F5.X + 230) / 16), kz = Math.floor((zw - F5.Z + 300) / 16), key = kx + ',' + kz;
+  const c = C[key] || (C[key] = { near: new Geo(), far: new Geo(), cx: F5.X - 230 + kx * 16 + 8, cz: F5.Z - 300 + kz * 16 + 8 });
+  f5CardFir(c.near, xw, zw, h, seed); f5FirImp(c.far, xw, zw, h, seed);
+}
+function f5FirFinish() { const C = L2.f5.firCells; if (!C) return; for (const k in C) { const c = C[k]; c.nearM = R.fromGeo(c.near); c.farM = R.fromGeo(c.far); c.near = c.far = null; } }
+function f5FirDraw(cam) {
+  const C = L2.f5.firCells; if (!C) return; const M = L2.M, fx = -Math.sin(cam.yaw), fz = -Math.cos(cam.yaw);
+  for (const k in C) { const c = C[k], dx = c.cx - cam.x, dz = c.cz - cam.z, d = Math.hypot(dx, dz);
+    if (d > 24 && (dx * fx + dz * fz) / d < -0.4) continue; // behind you
+    const near = d < 20 && !window.__farOnly; if (window.__noFir) continue; R.draw(near ? c.nearM : c.farM, null, near ? M.f5FirCard : M.f5FirImp); }
 }
 
 /* ===================== PART 2 · LOCATION 5: the door in the forest → ROOM 50 (Hellish Banban × 50 with the flashlight) → the maze on the 2nd floor ===================== */
