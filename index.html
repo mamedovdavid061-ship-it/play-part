@@ -470,7 +470,7 @@ body.no3d .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
    and every minute while you are in the menu, it reads version.txt from the server; if a newer build is there,
    the page reloads itself with the fresh files (never in the middle of a level — it waits until you are back in the menu). */
 (function(){
-  var B='20261122-193040'; window.PP_BUILD=B;
+  var B='20261122-193708'; window.PP_BUILD=B;
   if(!/\.github\.io$/i.test(location.hostname)) return;
   var of=window.fetch&&window.fetch.bind(window);
   if(of) window.fetch=function(u,o){ if(typeof u==='string'&&!/^[a-z]+:/i.test(u)&&u.indexOf('v=')<0) u+=(u.indexOf('?')<0?'?':'&')+'v='+B; return of(u,o); };
@@ -7959,7 +7959,7 @@ function buildF5() {
   /* =============== the huge dark forest room (you wake up here): 250 m long, 100 m high =============== */
   { const hx0 = -230, hx1 = -110, hz0 = -300, hz1 = -50, cy = 100, RX = -170;
     Object.assign(T, { f5YWall: R.tex(TEX9.yellowWall(981)), f5Asph: R.tex(TEX9.asphalt(983)), f5Fir: R.tex(TEX9.needles(985)), f5Rust: R.tex(TEX9.rust(987)), f5RedDoor: R.tex(TEX9.redDoor()), f5Emblem: R.tex(TEX9.emblem(), { clamp: true }) });
-    Object.assign(M, { f5YWall: { tex: T.f5YWall, spec: 0.06 }, f5Asph: { tex: T.f5Asph, spec: 0.3 }, f5Line: { color: [0.8, 0.8, 0.74, 1], spec: 0.3 }, f5Fir: { tex: T.f5Fir, spec: 0.06 }, f5Rust: { tex: T.f5Rust, spec: 0.55 },
+    Object.assign(M, { f5YWall: { tex: T.f5YWall, spec: 0.06 }, f5Asph: { tex: T.f5Asph, spec: 0.3 }, f5Line: { color: [0.8, 0.8, 0.74, 1], spec: 0.3 }, f5Fir: { tex: T.f5Fir, spec: 0.06, cull: false }, f5Rust: { tex: T.f5Rust, spec: 0.55, cull: false },
       f5RedDoor: { tex: T.f5RedDoor, spec: 0.7 }, f5Emblem: { tex: T.f5Emblem, unlit: true, color: [1.25, 1.1, 1.05, 1], alphaTest: 0.5 }, f5Curb: { tex: T.concrete, color: [0.55, 0.53, 0.5, 1], spec: 0.1 } });
     M.f5Grass.color = [0.42, 0.5, 0.36, 1]; M.f5Bush.color = [0.42, 0.5, 0.42, 1]; M.f5Bark.color = [0.5, 0.42, 0.38, 1];
     gb(HZ, 'f5Grass').box(A(hx0), -0.3, Bz(hz0), A(hx1), 0.002, Bz(hz1), { tile: 7 });
@@ -7973,7 +7973,7 @@ function buildF5() {
     // fir trees: a row along the road and a huge dark forest on both sides
     const fir = (x, z, h) => { const tr = gb(HZ, 'f5Bark'), nd = gb(HZ, 'f5Fir'), r0 = 0.18 + h * 0.012; tr.cyl(A(x), 0, Bz(z), r0, h * 0.4, 'y', 7);
       for (let i = 0; i < 5; i++) { const by = h * (0.14 + i * 0.165), hh = h * (0.3 - i * 0.025), rad = h * (0.24 - i * 0.04) * (0.9 + rr() * 0.2), v0 = nd.nv();
-        nd.lathe(0, 0, 0, [[rad, 0, 0], [rad * 0.9, hh * 0.08, 0.15], [rad * 0.55, hh * 0.45, 0.55], [0.001, hh, 1]], 9, { rot: rr() * 3 }); nd.xform(v0, M4.T(A(x), by, Bz(z))); }
+        nd.lathe(0, 0, 0, [[0.001, hh * 0.1, 0], [rad, 0, 0.08], [rad * 0.9, hh * 0.08, 0.15], [rad * 0.55, hh * 0.45, 0.55], [0.001, hh, 1]], 9, { rot: rr() * 3 }); nd.xform(v0, M4.T(A(x), by, Bz(z))); }
       col(A(x - r0 - 0.15), Bz(z - r0 - 0.15), A(x + r0 + 0.15), Bz(z + r0 + 0.15)); K.trees.push({ x: A(x), z: Bz(z), h }); };
     const PKX0 = -158, PKX1 = -112, PKZ0 = -176, PKZ1 = -62; // keep the parkour area clear
     for (let z = hz1 - 8; z > hz0 + 34; z -= 8 + rr() * 2) for (const sx of [-1, 1]) fir(RX + sx * (9.5 + rr() * 1.5), z, 11 + rr() * 6);
@@ -7998,7 +7998,7 @@ function buildF5() {
     pts.forEach(([x, z, top], i) => { const nx = i < pts.length - 1 ? pts[i + 1] : [house.x, house.z], dx = nx[0] - x, dz2 = nx[1] - z, l = Math.hypot(dx, dz2), ux = dx / l, uz = dz2 / l, hl = 1.8, y = top - 0.36;
       const ax = x - ux * hl, az = z - uz * hl, bx = x + ux * hl, bz = z + uz * hl; rust.tube([[A(ax), y, Bz(az)], [A(bx), y, Bz(bz)]], 0.36, 12);
       for (const [fx, fz] of [[ax, az], [bx, bz]]) rust.tube([[A(fx - ux * 0.07), y, Bz(fz - uz * 0.07)], [A(fx + ux * 0.07), y, Bz(fz + uz * 0.07)]], 0.46, 12);
-      rust.cyl(A(x), 0, Bz(z), 0.2, y, 'y', 10); { const v0 = rust.nv(); rust.sphere(0.27, 10, 7); rust.xform(v0, M4.T(A(x), y - 0.05, Bz(z))); } rust.cyl(A(x), 0, Bz(z), 0.42, 0.12, 'y', 12);
+      rust.cyl(A(x), 0, Bz(z), 0.2, y, 'y', 10); { const cs = col(A(x - 0.32), Bz(z - 0.32), A(x + 0.32), Bz(z + 0.32), 'pipe'); cs.top = top; } { const v0 = rust.nv(); rust.sphere(0.27, 10, 7); rust.xform(v0, M4.T(A(x), y - 0.05, Bz(z))); } rust.cyl(A(x), 0, Bz(z), 0.42, 0.12, 'y', 12);
       K.plats.push({ kind: 'seg', ax: A(ax), az: Bz(az), bx: A(bx), bz: Bz(bz), r: 0.62, top });
       if (top < 2.2) for (let q = 0; q <= 3; q++) { const px = lerp(ax, bx, q / 3), pz = lerp(az, bz, q / 3), c = col(A(px - 0.35), Bz(pz - 0.35), A(px + 0.35), Bz(pz + 0.35), 'pipe'); c.top = top; } });
     // big vertical pipes along the way (just for looks)
