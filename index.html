@@ -469,7 +469,7 @@ body.no3d .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
    and every minute while you are in the menu, it reads version.txt from the server; if a newer build is there,
    the page reloads itself with the fresh files (never in the middle of a level — it waits until you are back in the menu). */
 (function(){
-  var B='20261122-134230'; window.PP_BUILD=B;
+  var B='20261122-170336'; window.PP_BUILD=B;
   if(!/\.github\.io$/i.test(location.hostname)) return;
   var of=window.fetch&&window.fetch.bind(window);
   if(of) window.fetch=function(u,o){ if(typeof u==='string'&&!/^[a-z]+:/i.test(u)&&u.indexOf('v=')<0) u+=(u.indexOf('?')<0?'?':'&')+'v='+B; return of(u,o); };
@@ -2972,7 +2972,9 @@ const AUD = {
   ac: null, buf: {}, mus: {},
   init() {
     if (this.ac) return; const C = window.AudioContext || window.webkitAudioContext; this.ac = new C();
-    const ac = this.ac; this.master = ac.createGain(); this.master.connect(ac.destination);
+    const ac = this.ac; this.master = ac.createGain();
+    // a limiter at the very end: the music can be loud without crackling
+    try { const L = ac.createDynamicsCompressor(); L.threshold.value = -8; L.knee.value = 6; L.ratio.value = 10; L.attack.value = 0.004; L.release.value = 0.22; this.master.connect(L); L.connect(ac.destination); this.limiter = L; } catch (e) { this.master.connect(ac.destination); }
     this.music = ac.createGain(); this.music.connect(this.master); this.sfx = ac.createGain(); this.sfx.gain.value = 0.9; this.sfx.connect(this.master);
     this.voice = ac.createGain(); this.voice.gain.value = 1.15; this.voice.connect(this.master);
     const n = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; this.noiseBuf = n;
@@ -2983,7 +2985,7 @@ const AUD = {
     for (const ev of ['touchend', 'pointerup', 'keydown', 'click']) window.addEventListener(ev, () => this.retryMusic(), { passive: true });
   },
   setVols() { if (!this.ac) return; const v = window.PP && PP.voiceVolume ? PP.voiceVolume() : 1, f = window.PP && PP.fxVolume ? PP.fxVolume() : 1, t = this.ac.currentTime; this.voice.gain.setTargetAtTime(1.15 * v, t, 0.05); this.sfx.gain.setTargetAtTime(0.9 * f, t, 0.05); this.verbIn.gain.setTargetAtTime(0.35 * Math.max(f, v * 0.6), t, 0.05); },
-  setMusicVol() { if (!this.ac) return; const v = window.PP ? PP.musicVolume() : 0.7; this.music.gain.setTargetAtTime(v, this.ac.currentTime, 0.05); },
+  setMusicVol() { if (!this.ac) return; const v = window.PP ? PP.musicVolume() : 0.7; this.music.gain.cancelScheduledValues(this.ac.currentTime); this.music.gain.setTargetAtTime(v * 1.8, this.ac.currentTime, 0.05); }, // ×1.8: the music is louder now
   async loadBuf(name, url) { const r = await fetch(url); const ab = await r.arrayBuffer(); this.buf[name] = await new Promise((res, rej) => this.ac.decodeAudioData(ab, res, rej)); },
   makeMusic(name, url) {
     if (this.mus[name]) return this.mus[name];
@@ -3001,7 +3003,7 @@ const AUD = {
     this.unlockMusic();
   },
   playMusic(name, vol, fade) {
-    const m = this.mus[name]; if (!m) return; const t = this.ac.currentTime; m.wanted = true; m.vol = vol;
+    const m = this.mus[name]; if (!m) return; const t = this.ac.currentTime; m.wanted = true; m.vol = vol; this.setMusicVol(); // a new track always plays at your volume
     try { m.el.currentTime = 0; } catch (e) { }
     const p = m.el.play(); if (p && p.catch) p.catch(() => { });
     m.g.gain.cancelScheduledValues(t); m.g.gain.setValueAtTime(fade ? 0.0001 : vol, t); if (fade) m.g.gain.linearRampToValueAtTime(vol, t + fade);
@@ -3829,7 +3831,7 @@ async function explode() {
   const pt = p.pitch, yw = p.yaw;
   await tween(0.7, k => { p.pitch = lerp(pt, -1.1, k); p.yaw = angLerp(yw, Math.atan2(-(W.mine.x - p.x), -(W.mine.z - p.z)), k); });
   AUD.heart(1.2); await sleep(0.6);
-  HUD.subOff(); AUD.sirenOff(0.05); AUD.stopAllMusic(0.03); AUD.boom();
+  HUD.subOff(); AUD.sirenOff(0.05); AUD.stopAllMusic(0.03); AUD.boom(); setTimeout(() => AUD.setMusicVol(), 400); // the music comes back to your volume
   G.boom = { x: W.mine.x, y: W.mine.y, z: W.mine.z, k: 1 }; G.mineGone = true; HUD.flash(1, 3.2, '#fff'); G.shake = 2.6;
   G.extraLights = [{ x: W.mine.x, y: W.mine.y + 1, z: W.mine.z, r: 30, g: 16, b: 6, rad: 26 }];
   spawnDust(W.mine.x, W.mine.y, W.mine.z, 30, { spread: 1, h: 0.5, v: 7, up: 6, g: 6, size: 0.35, life: 1.4, a: 0.9, c: [1, 0.55, 0.2], add: true });
