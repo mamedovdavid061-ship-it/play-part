@@ -470,7 +470,7 @@ body.no3d .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
    and every minute while you are in the menu, it reads version.txt from the server; if a newer build is there,
    the page reloads itself with the fresh files (never in the middle of a level — it waits until you are back in the menu). */
 (function(){
-  var B='20261122-182440'; window.PP_BUILD=B;
+  var B='20261122-184417'; window.PP_BUILD=B;
   if(!/\.github\.io$/i.test(location.hostname)) return;
   var of=window.fetch&&window.fetch.bind(window);
   if(of) window.fetch=function(u,o){ if(typeof u==='string'&&!/^[a-z]+:/i.test(u)&&u.indexOf('v=')<0) u+=(u.indexOf('?')<0?'?':'&')+'v='+B; return of(u,o); };
@@ -1003,6 +1003,9 @@ uniform sampler2D uTex; uniform vec4 uColor; uniform vec3 uEmis; uniform float u
 uniform vec3 uCam; uniform vec3 uFog; uniform float uFogD; uniform vec3 uSky; uniform vec3 uGnd;
 uniform vec4 uLP[8]; uniform vec3 uLC[8]; uniform float uUltra;
 out vec4 oc;
+float h3(vec3 p){ p=fract(p*0.3183099+vec3(0.71,0.113,0.419)); p*=17.0; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
+float vn(vec3 x){ vec3 i=floor(x), f=fract(x); f=f*f*(3.0-2.0*f);
+  return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z); }
 void main(){
   vec4 t=texture(uTex,vUV);
   if(t.a*uColor.a<uAlphaTest) discard;
@@ -1010,8 +1013,13 @@ void main(){
   vec3 n=normalize(vN); if(!gl_FrontFacing) n=-n;
   vec3 V=uCam-vW; float dist=length(V); V/=max(dist,1e-4);
   float uS=uSpec;
+  // close up the small textures get blurry: how many texels fall on one pixel (less than 1 = stretched)
+  vec2 tsz=vec2(textureSize(uTex,0)); float tpp=length(fwidth(vUV*tsz)); float mag=clamp(tpp,0.0,1.0);
+  // fine surface detail that appears when you come close, so things never turn into a flat blur
+  float fd=0.0, near=(1.0-smoothstep(1.2,4.5,dist))*(1.0-mag)*step(uUnlit,0.5);
+  if(near>0.01){ fd=vn(vW*34.0)*0.45+vn(vW*83.0)*0.3+vn(vW*170.0)*0.25; alb*=1.0+(fd-0.5)*0.55*near; }
   if(uUltra>0.5&&uUnlit<0.5){ // ULTRA: the texture becomes real bumps (bricks, wood, leaves, rust stand out)
-    float h=dot(t.rgb,vec3(0.299,0.587,0.114))*0.045; vec3 dpx=dFdx(vW),dpy=dFdy(vW); float hx=dFdx(h),hy=dFdy(h);
+    float h=dot(t.rgb,vec3(0.299,0.587,0.114))*0.045*(0.25+0.75*mag)+fd*0.0035*near; vec3 dpx=dFdx(vW),dpy=dFdy(vW); float hx=dFdx(h),hy=dFdy(h);
     vec3 r1=cross(dpy,n),r2=cross(n,dpx); float det=dot(dpx,r1); vec3 gr=sign(det)*(hx*r1+hy*r2); vec3 nb=abs(det)*n-gr; if(dot(nb,nb)>1e-12) n=normalize(nb);
     uS=max(uSpec,0.22); }
   vec3 lit=mix(uGnd,uSky,n.y*.5+.5); vec3 sp=vec3(0.0);
