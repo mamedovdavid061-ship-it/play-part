@@ -496,7 +496,7 @@ body.no3d .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
    and every minute while you are in the menu, it reads version.txt from the server; if a newer build is there,
    the page reloads itself with the fresh files (never in the middle of a level — it waits until you are back in the menu). */
 (function(){
-  var B='20261123-152055'; window.PP_BUILD=B;
+  var B='20261123-152409'; window.PP_BUILD=B;
   if(!/\.github\.io$/i.test(location.hostname)) return;
   var of=window.fetch&&window.fetch.bind(window);
   if(of) window.fetch=function(u,o){ if(typeof u==='string'&&!/^[a-z]+:/i.test(u)&&u.indexOf('v=')<0) u+=(u.indexOf('?')<0?'?':'&')+'v='+B; return of(u,o); };
@@ -628,7 +628,7 @@ body.no3d .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
   function openScenes(){ var g=$('sgrid'), r=reached(); g.innerHTML='';
     SCENES.forEach(function(sc){ if(r.indexOf(sc[0])<0) return; var b=document.createElement('button'); b.className='scene'; b.type='button';
       var im=document.createElement('img'); im.alt=''; im.loading='lazy'; im.src='assets/sc_'+sc[0]+'.jpg'; var t=document.createElement('span'); var sm=document.createElement('small'); sm.textContent=tr(sc[2]); t.appendChild(sm); t.appendChild(document.createTextNode(tr(sc[3])));
-      b.appendChild(im); b.appendChild(t); b.onclick=function(){ $('scenes').classList.remove('on'); $('parts').classList.remove('on'); if(!window.GAME) return; if(sc[1]==='new') GAME.ask('new'); else if(sc[1]==='part2') GAME.ask('part2'); else GAME.ask('continue', sc[0]); };
+      b.appendChild(im); b.appendChild(t); b.onclick=function(){ $('scenes').classList.remove('on'); $('parts').classList.remove('on'); if(!window.GAME) return; if(sc[1]==='new') GAME.ask('new'); else if(sc[1]==='part2') GAME.ask('part2'); else GAME.ask('continue', sc[0], true); };
       g.appendChild(b); });
     $('scenes').classList.add('on'); var f=g.querySelector('button'); if(f) f.focus(); }
   try{ if(!localStorage.getItem('pp-reached')) localStorage.setItem('pp-reached', JSON.stringify(reached())); }catch(e){} // remember the places from older saves right away
@@ -3784,8 +3784,8 @@ function projS(x, z) { let best = 0, bd = 1e9, lat = 0; for (const g of PSEG) { 
 
 const GAME = {
   checkpoint: 'start',
-  ask(mode, cp) {
-    this.mode = mode || 'new'; this.contCp = cp || null; m3Leave();
+  ask(mode, cp, fresh) {
+    this.mode = mode || 'new'; this.contCp = cp || null; this.fresh = !!fresh; m3Leave(); // fresh: picked in "Continue scene" → that scene starts from its very beginning
     const gm = $g('game'); gm.hidden = false; $g('ask').classList.add('on'); $g('loading').classList.remove('on'); $g('endcard').classList.remove('on');
     HUD.fade(1, 0); requestAnimationFrame(() => $g('ask').classList.add('show'));
   },
@@ -8289,6 +8289,7 @@ function p5Enter(cp) {
 function p5Leave() { if (!P5.on) return; p5bLeave(); p5kLeave(); p5tLeave(); p5eLeave(); const ci = $g('cardicon'); if (ci) ci.classList.remove('on'); P5.on = false; G.platPhys = null; G.interClosest = false; MON.list = MON.list.filter(m => m.room !== 'p5'); const l = $g('lids'); if (l) l.classList.remove('on', 'open'); }
 
 async function loc5Start(cp) {
+  if (GAME.fresh) { GAME.fresh = false; p5FreshScene(cp); } // picked in "Continue scene": that room starts again from the beginning
   await ensureLoc5(); p5Enter(cp); saveProgress(cp || 'loc5');
   const K = L2.f5; G.busy = true; G.ctrl = false; HUD.bars(false); HUD.hintOff(); HUD.fade(1, 0); AUD.humOn();
   if (cp === 'loc5h') { await p5WakeUp(true); return; }
@@ -10842,6 +10843,22 @@ function p5rFx(cam, t, beams, glows) {
   for (let i = 0; i < 6; i++) glows.push({ x: F5.X - 170 + Math.sin(t * 0.2 + i * 2) * 5, y: 1 + i * 0.4, z: F5.Z - 306 - i * 5, sx: 6, col: [0.25, 0.05, 0.04, 0.2 * op] });
 }
 if (window.__pp) { window.__pp.P5E = P5E; window.__pp.F5E = F5E; window.__pp.P5C = P5C; window.__pp.P5R = P5R; window.__pp.k7Path = k7Path; }
+/* ---------- "Continue scene": the room you pick starts again from its very beginning (the other rooms keep what you did) ---------- */
+function p5FreshScene(cp) {
+  const room = { loc5h: 1, loc5b: 2, loc5u: 2, loc5k: 3, loc5t: 4, loc5e: 5 }[cp]; if (!room) return;
+  let d = null; try { d = JSON.parse(localStorage.getItem('pp-l5') || 'null'); } catch (e) { } if (!d) return; // nothing saved: it starts from the beginning anyway
+  if (!Array.isArray(d.btn)) d.btn = [false, false, false, false, false];
+  if (!Array.isArray(d.cd)) { const done = r => !!d.btn[P5_ROOMBTN[r]]; d.cd = [2, 3, 4, 5].map(n => done(n - 1) || done(n) ? 3 : 0); }
+  d.btn[P5_ROOMBTN[room]] = false; d.rd = 0;                // its button by the red door is red again (and the red door is shut)
+  if (room >= 2) d.cd[room - 2] = 3;                       // you can get in
+  if (room <= 4) d.cd[room - 1] = 0;                       // its key card comes again at the end
+  if (room === 1) d.hb = 0;                                 // the little house
+  if (room === 2) { d.mz = 0; if (cp === 'loc5b') { d.hk = 0; d.fl = 0; } } // room 50 (the fight, the flashlight) and the maze
+  if (room === 3) { d.kr = 0; d.kb = 0; }                   // the claw rooms
+  if (room === 4) { d.td = 0; d.tb = 0; }                   // the TV room
+  if (room === 5) { d.ed = 0; d.eb = 0; }                   // the orange corridor
+  try { localStorage.setItem('pp-l5', JSON.stringify(d)); } catch (e) { }
+}
 if (window.__pp) window.__pp.E5 = { k7Fire, k7Where, k7Dist, k7Load, k7Button, k7Exit, k7Appear, p5cDrop, p5cTake, p5cScan, p5rOpen, p5Save5, p5Inter, k7At, k7Mouth, k7Head };
 
 /* ===================== MENU: the prison comes alive — the policeman dances to "pancrease" ===================== */
