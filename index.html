@@ -494,7 +494,7 @@ body.no3d .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
    and every minute while you are in the menu, it reads version.txt from the server; if a newer build is there,
    the page reloads itself with the fresh files (never in the middle of a level — it waits until you are back in the menu). */
 (function(){
-  var B='20261123-092604'; window.PP_BUILD=B;
+  var B='20261123-093351'; window.PP_BUILD=B;
   if(!/\.github\.io$/i.test(location.hostname)) return;
   var of=window.fetch&&window.fetch.bind(window);
   if(of) window.fetch=function(u,o){ if(typeof u==='string'&&!/^[a-z]+:/i.test(u)&&u.indexOf('v=')<0) u+=(u.indexOf('?')<0?'?':'&')+'v='+B; return of(u,o); };
@@ -1052,7 +1052,7 @@ in vec3 vW; in vec3 vN; in vec2 vUV; in vec3 vC; in float vH; uniform float uWav
 uniform sampler2D uTex; uniform vec4 uColor; uniform vec3 uEmis; uniform float uAlphaTest; uniform float uUnlit; uniform float uSpec;
 uniform vec3 uCam; uniform vec3 uFog; uniform float uFogD; uniform vec3 uSky; uniform vec3 uGnd;
 uniform vec4 uLP[8]; uniform vec3 uLC[8]; uniform float uUltra;
-uniform float uNoFlip; uniform vec4 uSpP; uniform vec4 uSpD; uniform vec3 uSpC; // a spot light (the flashlight): position+range, direction+cos(cone), colour
+uniform float uNoFlip; uniform float uNoBump; uniform vec4 uSpP; uniform vec4 uSpD; uniform vec3 uSpC; // a spot light (the flashlight): position+range, direction+cos(cone), colour
 out vec4 oc;
 float h3(vec3 p){ p=fract(p*0.3183099+vec3(0.71,0.113,0.419)); p*=17.0; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
 float vn(vec3 x){ vec3 i=floor(x), f=fract(x); f=f*f*(3.0-2.0*f);
@@ -1067,10 +1067,10 @@ void main(){
   // close up the small textures get blurry: how many texels fall on one pixel (less than 1 = stretched)
   vec2 tsz=vec2(textureSize(uTex,0)); float tpp=length(fwidth(vUV*tsz)); float mag=clamp(tpp,0.0,1.0);
   // fine surface detail that appears when you come close, so things never turn into a flat blur
-  float fd=0.5, near=(1.0-smoothstep(1.2,4.5,dist))*(1.0-mag)*step(uUnlit,0.5);
+  float fd=0.5, near=(1.0-smoothstep(1.2,4.5,dist))*(1.0-mag)*step(uUnlit,0.5)*(1.0-uNoBump);
   if(near>0.01){ float fw=length(fwidth(vW)), k1=1.0-smoothstep(0.2,0.5,fw*34.0), k2=1.0-smoothstep(0.2,0.5,fw*83.0); // only as fine as the pixels can show (finer = shimmer)
     fd=0.5+(vn(vW*34.0)-0.5)*0.6*k1+(vn(vW*83.0)-0.5)*0.4*k2; alb*=1.0+(fd-0.5)*0.55*near; }
-  if(uUltra>0.5&&uUnlit<0.5){ // ULTRA: the texture becomes real bumps (bricks, wood, leaves, rust stand out)
+  if(uUltra>0.5&&uUnlit<0.5&&uNoBump<0.5){ // ULTRA (not on signs, pictures and writing: letters made into bumps only shimmer): the texture becomes real bumps (bricks, wood, leaves, rust stand out)
     float bk=(1.0-smoothstep(1.0,2.4,tpp))*(1.0-smoothstep(6.0,13.0,dist)); // no bumps far away or where the texture is squeezed: there they only flicker
     float h=(dot(t.rgb,vec3(0.299,0.587,0.114))*0.045*(0.25+0.75*mag)+fd*0.0035*near)*bk; vec3 dpx=dFdx(vW),dpy=dFdy(vW); float hx=dFdx(h),hy=dFdy(h);
     vec3 r1=cross(dpy,n),r2=cross(n,dpx); float det=dot(dpx,r1); vec3 gr=sign(det)*(hx*r1+hy*r2); vec3 nb=abs(det)*n-gr; if(dot(nb,nb)>1e-12) n=normalize(nb);
@@ -1286,14 +1286,14 @@ void main() {
     pass(P.bright, P.d[0].fbo, P.bw, P.bh, P.col, u => { gl.uniform2f(u.uPx, 1 / P.w, 1 / P.h); gl.uniform1f(u.uT, 0); }); // a soft copy for the depth of field
     pass(P.blur, P.d[1].fbo, P.bw, P.bh, P.d[0].tex, u => gl.uniform2f(u.uDir, 1.5 / P.bw, 0)); pass(P.blur, P.d[0].fbo, P.bw, P.bh, P.d[1].tex, u => gl.uniform2f(u.uDir, 0, 1.5 / P.bh));
     { const th = Math.tan((this.camFov || 1.2) / 2); gl.bindFramebuffer(gl.FRAMEBUFFER, P.a[0].fbo); gl.viewport(0, 0, P.aw, P.ah); gl.useProgram(P.ssao.p); gl.bindTexture(gl.TEXTURE_2D, P.dep); gl.uniform1i(P.ssao.u.uDepth, 0);
-      gl.uniform3fv(P.ssao.u.uK, P.K); gl.uniform4f(P.ssao.u.uP, th, P.w / P.h, 0.06, this.far || 160); gl.uniform1f(P.ssao.u.uRad, 0.55); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.uniform3fv(P.ssao.u.uK, P.K); gl.uniform4f(P.ssao.u.uP, th, P.w / P.h, R_NEAR, this.far || 160); gl.uniform1f(P.ssao.u.uRad, 0.55); gl.drawArrays(gl.TRIANGLES, 0, 3);
       pass(P.blur, P.a[1].fbo, P.aw, P.ah, P.a[0].tex, u => gl.uniform2f(u.uDir, 1 / P.aw, 0)); pass(P.blur, P.a[0].fbo, P.aw, P.ah, P.a[1].tex, u => gl.uniform2f(u.uDir, 0, 1 / P.ah)); }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, P.w, P.h); gl.useProgram(P.comp.p);
     gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, P.b[0].tex); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, P.a[0].tex); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, P.col);
     gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, P.dep); gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, P.d[0].tex); gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, P.s[0].tex); gl.activeTexture(gl.TEXTURE0);
     gl.uniform1i(P.comp.u.uTex, 0); if (P.comp.u.uOld) gl.uniform1f(P.comp.u.uOld, this.bloomOld ? 1 : 0); gl.uniform1i(P.comp.u.uBloom, 2); gl.uniform1i(P.comp.u.uAO, 3); gl.uniform1i(P.comp.u.uDepth, 4); gl.uniform1i(P.comp.u.uDof, 5); gl.uniform1i(P.comp.u.uStreak, 6);
     { const th = Math.tan((this.camFov || 1.2) / 2), cam = this.cam, pc = this.prevCam, jump = !pc || Math.hypot(cam[0] - pc[0], cam[1] - pc[1], cam[2] - pc[2]) > 1.5;
-      gl.uniform4f(P.comp.u.uP, th, P.w / P.h, 0.06, this.far || 160); gl.uniformMatrix4fv(P.comp.u.uInvVP, false, M4.inv(this.VP)); gl.uniformMatrix4fv(P.comp.u.uPrevVP, false, this.prevVP || this.VP); gl.uniform1f(P.comp.u.uMB, jump ? 0 : 0.45);
+      gl.uniform4f(P.comp.u.uP, th, P.w / P.h, R_NEAR, this.far || 160); gl.uniformMatrix4fv(P.comp.u.uInvVP, false, M4.inv(this.VP)); gl.uniformMatrix4fv(P.comp.u.uPrevVP, false, this.prevVP || this.VP); gl.uniform1f(P.comp.u.uMB, jump ? 0 : 0.45);
       this.prevVP = new Float32Array(this.VP); this.prevCam = cam.slice(); } gl.uniform2f(P.comp.u.uPx, 1 / P.w, 1 / P.h); gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.bindVertexArray(null); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.activeTexture(gl.TEXTURE0);
   },
@@ -1309,7 +1309,7 @@ void main() {
     this.ppBound = false; if (this.postOn && this.postReady()) { gl.bindFramebuffer(gl.FRAMEBUFFER, this.pp.fbo); this.ppBound = true; } else gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, this.w, this.h); gl.clearColor(this.fog[0], this.fog[1], this.fog[2], 1); gl.clearDepth(1);
     gl.depthMask(true); gl.disable(gl.BLEND); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    const proj = M4.persp((cam.fov || this.fov), this.w / this.h, 0.06, this.far || 160), view = M4.view(cam.x, cam.y, cam.z, cam.yaw, cam.pitch, cam.roll || 0);
+    const proj = M4.persp((cam.fov || this.fov), this.w / this.h, R_NEAR, this.far || 160), view = M4.view(cam.x, cam.y, cam.z, cam.yaw, cam.pitch, cam.roll || 0);
     this.VP = M4.mul(proj, view); this.cam = [cam.x, cam.y, cam.z];
     const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
     this.camF = [-sy * cp, sp, -cy * cp]; this.camR = [cy, 0, -sy]; this.camU = [sy * sp, cp, cy * sp];
@@ -1332,6 +1332,7 @@ void main() {
     }
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, mat.tex || this.whiteTex);
     if (mat.cull === false) gl.disable(gl.CULL_FACE); else gl.enable(gl.CULL_FACE);
+    { const dc = !!(mat.decal || this.decalAll); if (dc !== this._po) { if (dc) { gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -2); } else gl.disable(gl.POLYGON_OFFSET_FILL); this._po = dc; } if (U.uNoBump) gl.uniform1f(U.uNoBump, dc || mat.noBump ? 1 : 0); } // signs, pictures, stains on walls: always drawn in front of the wall, they never flicker
     if (mat.blend) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); }
     gl.bindVertexArray(mesh.vao); gl.drawElements(gl.TRIANGLES, mesh.count, mesh.type, 0);
     if (mat.blend) { gl.disable(gl.BLEND); gl.depthMask(true); }
@@ -1366,6 +1367,7 @@ void main() {
 };
 
 /* ---------- GLB loading & skinning ---------- */
+const R_NEAR = 0.085; // the closest the camera sees: a bit further than before = much less flicker of things on walls far away
 const CTYPE = { 5120: Int8Array, 5121: Uint8Array, 5122: Int16Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array };
 const NCOMP = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 };
 async function loadGLB(url, opts) {
@@ -2401,7 +2403,7 @@ function buildPuzzle() {
   });
   Object.assign(M, {
     pzWallUp: { tex: T.pzWallUp, spec: 0.22 }, pzWallLow: { tex: T.pzWallLow, spec: 0.3 }, pzTrim: { tex: T.metal, color: [0.5, 1.15, 0.72, 1], spec: 0.6 }, pzPillar: { tex: T.pzWallLow, color: [1.15, 1.15, 1.15, 1], spec: 0.35 },
-    pzFloor: { tex: T.pzFloor, spec: 0.75 }, pzCeil: { tex: T.pzCeil, spec: 0.05 }, hazard: { tex: T.hazard, spec: 0.25 },
+    pzFloor: { tex: T.pzFloor, spec: 0.75 }, pzCeil: { tex: T.pzCeil, spec: 0.05 }, hazard: { tex: T.hazard, spec: 0.25, decal: true },
     barrel: { tex: T.barrel, spec: 0.55 }, barrelTop: { tex: T.barrelTop, spec: 0.5 }, tvFront: { tex: T.tvFront, spec: 0.35 }, plastic: { tex: T.plastic, spec: 0.35 },
     pzWhite: { unlit: true, color: [1, 1, 1, 1], emis: [1.8, 1.8, 1.8] }, pzDark: { color: [0.025, 0.03, 0.027, 1], spec: 0.1 },
     cable: { color: [0.05, 0.05, 0.055, 1], spec: 0.5 }, pzSteel: { tex: T.metal, color: [1.0, 1.15, 1.05, 1], spec: 0.7 }, bolt: { tex: T.bolt, spec: 0.2 }
@@ -3547,7 +3549,7 @@ function render(dt) {
   // sky
   if (yard || cam.z < -36) { gl.depthMask(false); R.setFogOff(true); R.draw(W.sky.mesh, M4.T(cam.x, cam.y, cam.z), W.sky.mat); R.setFogOff(false); gl.depthMask(true); }
   for (const s of W.statics) R.draw(s.mesh, null, s.mat);
-  for (const s of W.signs) R.draw(s.mesh, null, s.mat);
+  R.decalAll = true; for (const s of W.signs) R.draw(s.mesh, null, s.mat); R.decalAll = false;
   const hd = W.dyn.hallDoor; R.draw(hd.mesh, M4.place(hd.hx, 0, hd.hz, hd.angle, 0, 0, 1), hd.mat);
   const cd = W.dyn.cageDoor; R.draw(cd.mesh, M4.place(cd.hx, 0, cd.hz, cd.angle, 0, 0, 1), cd.mat);
   const bd = W.dyn.breakDoor; R.draw(bd.mesh, M4.mul(M4.place(bd.x + (bd.jx || 0), bd.y, bd.z, bd.ry || 0, bd.rx, 0, 1), M4.ident()), bd.mat);
@@ -3698,7 +3700,7 @@ function render2(dt) {
   R.begin(cam);
   const inSea = (zone === 'sea' || zone === 'house') && SE.on; if (inSea) seaSky(cam);
   for (const s of L2.statics) if (vis.has(s.zone)) R.draw(s.mesh, null, s.mat);
-  for (const s of L2.signs) if (vis.has(s.zone)) R.draw(s.mesh, null, s.mat);
+  R.decalAll = true; for (const s of L2.signs) if (vis.has(s.zone)) R.draw(s.mesh, null, s.mat); R.decalAll = false;
   if (zone === 'sewer') { const D = L2.dyn; if (D.sewGrate.on) R.draw(D.sewGrate.mesh, null, D.sewGrate.mat); if (D.rubble.on) R.draw(D.rubble.mesh, null, D.rubble.mat); }
   for (const m of MON.list) if (m.vis && (m.room === zone || (m.key === 'claw' && zone === 'sewer'))) drawMonster(m);
   if (inPz) pzDraw(cam, t);
