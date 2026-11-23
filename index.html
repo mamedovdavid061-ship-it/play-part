@@ -494,7 +494,7 @@ body.no3d .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
    and every minute while you are in the menu, it reads version.txt from the server; if a newer build is there,
    the page reloads itself with the fresh files (never in the middle of a level — it waits until you are back in the menu). */
 (function(){
-  var B='20261123-093351'; window.PP_BUILD=B;
+  var B='20261123-094537'; window.PP_BUILD=B;
   if(!/\.github\.io$/i.test(location.hostname)) return;
   var of=window.fetch&&window.fetch.bind(window);
   if(of) window.fetch=function(u,o){ if(typeof u==='string'&&!/^[a-z]+:/i.test(u)&&u.indexOf('v=')<0) u+=(u.indexOf('?')<0?'?':'&')+'v='+B; return of(u,o); };
@@ -901,6 +901,11 @@ class Geo {
 
 /* ---------- procedural textures ---------- */
 function mkCanvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+// TV lines: wide and soft (a smooth wave), so the screen doesn't ripple — thin 1-pixel lines make moving moiré waves when you walk
+const CRT_PAT = {};
+function crtLines(g, W, H, a, per) { per = per || Math.max(7, Math.round(H / 40)); const k = per + '|' + a; let p = CRT_PAT[k];
+  if (!p) { p = CRT_PAT[k] = mkCanvas(4, per); const q = p.getContext('2d'); for (let y = 0; y < per; y++) { const s = 0.5 - 0.5 * Math.cos((y + 0.5) / per * 6.2832); q.fillStyle = `rgba(0,0,0,${(a * s).toFixed(3)})`; q.fillRect(0, y, 4, 1); } }
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.shadowBlur = 0; g.globalCompositeOperation = 'source-over'; g.fillStyle = g.createPattern(p, 'repeat'); g.fillRect(0, 0, W, H); g.restore(); }
 function vnoise(P) { // tileable value noise
   const perm = new Float32Array(256 * 256); const r = rnd(P || 7); for (let i = 0; i < perm.length; i++) perm[i] = r();
   return (x, y, per) => {
@@ -1075,20 +1080,22 @@ void main(){
     float h=(dot(t.rgb,vec3(0.299,0.587,0.114))*0.045*(0.25+0.75*mag)+fd*0.0035*near)*bk; vec3 dpx=dFdx(vW),dpy=dFdy(vW); float hx=dFdx(h),hy=dFdy(h);
     vec3 r1=cross(dpy,n),r2=cross(n,dpx); float det=dot(dpx,r1); vec3 gr=sign(det)*(hx*r1+hy*r2); vec3 nb=abs(det)*n-gr; if(dot(nb,nb)>1e-12) n=normalize(nb);
     uS=max(uSpec,0.16*bk); }
+  // shiny spots on small round things (knobs, buttons, bumps) used to sparkle and flicker: where the surface turns a lot inside one pixel, the shine gets wider and softer instead
+  vec3 dnx=dFdx(n), dny=dFdy(n); float nvar=0.5*(dot(dnx,dnx)+dot(dny,dny)); float ex=40.0/(1.0+40.0*nvar), eK=(ex+8.0)/48.0;
   vec3 lit=mix(uGnd,uSky,n.y*.5+.5); vec3 sp=vec3(0.0);
   for(int i=0;i<8;i++){
     vec3 L=uLP[i].xyz-vW; float d=length(L); L/=max(d,1e-4);
     float a=clamp(1.0-d/uLP[i].w,0.0,1.0); a*=a;
     float nd=max(dot(n,L),0.0)*0.9+0.1*step(0.001,a);
     lit+=uLC[i]*(a*nd);
-    if(uS>0.0){ vec3 H=normalize(L+V); sp+=uLC[i]*(a*pow(max(dot(n,H),0.0),40.0)*max(dot(n,L),0.0)); }
+    if(uS>0.0){ vec3 H=normalize(L+V); sp+=uLC[i]*(a*pow(max(dot(n,H),0.0),ex)*eK*max(dot(n,L),0.0)); }
   }
   if(uSpC.r+uSpC.g+uSpC.b>0.0){ // the flashlight: a soft cone with a bright hot spot and a faint ring
     vec3 L=uSpP.xyz-vW; float d=length(L); L/=max(d,1e-4); float ca=dot(-L,uSpD.xyz);
     float cone=smoothstep(uSpD.w,mix(uSpD.w,1.0,0.55),ca), hot=smoothstep(mix(uSpD.w,1.0,0.75),1.0,ca), ring=smoothstep(0.004,0.0,abs(ca-mix(uSpD.w,1.0,0.42)))*0.25;
     float a=clamp(1.0-d/uSpP.w,0.0,1.0); a*=a; float k=a*(cone*0.8+hot*0.6+ring*cone);
     lit+=uSpC*(k*max(dot(n,L),0.0));
-    if(uS>0.0){ vec3 H=normalize(L+V); sp+=uSpC*(k*pow(max(dot(n,H),0.0),40.0)*max(dot(n,L),0.0)); }
+    if(uS>0.0){ vec3 H=normalize(L+V); sp+=uSpC*(k*pow(max(dot(n,H),0.0),ex)*eK*max(dot(n,L),0.0)); }
   }
   vec3 col=(uUnlit>0.5)?alb:(alb*lit+sp*uS);
   if(uUltra>0.5&&uUnlit<0.5){ float fr=pow(1.0-max(dot(n,V),0.0),4.0); col+=mix(uGnd,uSky,0.7)*fr*0.35; }
@@ -1206,7 +1213,7 @@ out vec2 vUv; void main() { vec2 p = vec2(float((gl_VertexID << 1) & 2), float(g
         const BRIGHT = `#version 300 es
 precision mediump float; in vec2 vUv; uniform sampler2D uTex; uniform vec2 uPx; uniform float uT; out vec4 o;
 void main() { vec3 c = (texture(uTex, vUv + uPx * vec2(-1.0, -1.0)).rgb + texture(uTex, vUv + uPx * vec2(1.0, -1.0)).rgb + texture(uTex, vUv + uPx * vec2(-1.0, 1.0)).rgb + texture(uTex, vUv + uPx * vec2(1.0, 1.0)).rgb) * 0.25;
-  float br = max(c.r, max(c.g, c.b)); o = vec4(uT > 1.5 ? c * smoothstep(0.48, 0.95, br) : uT > 0.5 ? c * smoothstep(0.8, 1.0, br) * smoothstep(0.08, 0.35, max(br - min(c.r, min(c.g, c.b)), 0.0) + step(0.97, br) * 0.4) : c, 1.0); }`;
+  float br = max(c.r, max(c.g, c.b)); o = vec4(uT > 1.5 ? c * smoothstep(0.48, 0.95, br) : uT > 0.5 ? c * smoothstep(0.8, 1.0, br) * smoothstep(0.08, 0.35, max(br - min(c.r, min(c.g, c.b)), 0.0) + smoothstep(0.9, 1.0, br) * 0.4) : c, 1.0); }`;
         const BLUR = `#version 300 es
 precision mediump float; in vec2 vUv; uniform sampler2D uTex; uniform vec2 uDir; out vec4 o;
 void main() { vec3 c = texture(uTex, vUv).rgb * 0.227; c += (texture(uTex, vUv + uDir * 1.385).rgb + texture(uTex, vUv - uDir * 1.385).rgb) * 0.316; c += (texture(uTex, vUv + uDir * 3.231).rgb + texture(uTex, vUv - uDir * 3.231).rgb) * 0.07; o = vec4(c, 1.0); }`;
@@ -1271,6 +1278,14 @@ void main() {
         P.aw = Math.max(2, this.w >> 1); P.ah = Math.max(2, this.h >> 1); for (const b of P.a) { gl.bindTexture(gl.TEXTURE_2D, b.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, P.aw, P.ah, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.bindFramebuffer(gl.FRAMEBUFFER, b.fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, b.tex, 0); }
         for (const b of P.b.concat(P.s, P.d)) { gl.bindTexture(gl.TEXTURE_2D, b.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, P.bw, P.bh, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.bindFramebuffer(gl.FRAMEBUFFER, b.fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, b.tex, 0); }
         gl.bindFramebuffer(gl.FRAMEBUFFER, P.fbo); if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('fbo');
+        // smooth edges for real: the scene is drawn with 4 samples per pixel (cheap on iPad), so thin lines, screens and small details don't crawl and flicker when you move
+        if (P.ms) { try { gl.deleteFramebuffer(P.ms.fbo); gl.deleteRenderbuffer(P.ms.c); gl.deleteRenderbuffer(P.ms.d); } catch (e) { } P.ms = null; }
+        if (!this.noMsaa) { try { const ns = Math.min(P.w * P.h > 3.6e6 ? 2 : 4, gl.getParameter(gl.MAX_SAMPLES) || 0); if (ns >= 2) {
+          const M = { fbo: gl.createFramebuffer(), c: gl.createRenderbuffer(), d: gl.createRenderbuffer(), n: ns };
+          gl.bindRenderbuffer(gl.RENDERBUFFER, M.c); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, ns, gl.RGBA8, P.w, P.h);
+          gl.bindRenderbuffer(gl.RENDERBUFFER, M.d); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, ns, gl.DEPTH_COMPONENT24, P.w, P.h); gl.bindRenderbuffer(gl.RENDERBUFFER, null);
+          gl.bindFramebuffer(gl.FRAMEBUFFER, M.fbo); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, M.c); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, M.d);
+          if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE && !gl.getError()) P.ms = M; else { gl.deleteFramebuffer(M.fbo); gl.deleteRenderbuffer(M.c); gl.deleteRenderbuffer(M.d); this.noMsaa = true; } } } catch (e) { P.ms = null; this.noMsaa = true; } }
         gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       }
       return true;
@@ -1278,6 +1293,10 @@ void main() {
   },
   endPost() {
     const gl = this.gl; if (!gl || !this.ppBound) return; this.ppBound = false; const P = this.pp;
+    if (this.ppMs && P.ms) { // fold the 4 samples into one smooth picture (+ depth for the shadows and the blur)
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, P.ms.fbo); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, P.fbo);
+      gl.blitFramebuffer(0, 0, P.w, P.h, 0, 0, P.w, P.h, gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT, gl.NEAREST);
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null); }
     gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.depthMask(false); gl.bindVertexArray(P.vao); gl.activeTexture(gl.TEXTURE0);
     const pass = (prog, fbo, w, h, tex, set) => { gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(0, 0, w, h); gl.useProgram(prog.p); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(prog.u.uTex, 0); if (set) set(prog.u); gl.drawArrays(gl.TRIANGLES, 0, 3); };
     pass(P.bright, P.b[0].fbo, P.bw, P.bh, P.col, u => { gl.uniform2f(u.uPx, 1 / P.w, 1 / P.h); gl.uniform1f(u.uT, this.bloomOld ? 2 : 1); });
@@ -1306,7 +1325,7 @@ void main() {
   /* camera: {x,y,z,yaw,pitch,roll,fov} */
   begin(cam) {
     const gl = this.gl; this.resize(); this.frame++;
-    this.ppBound = false; if (this.postOn && this.postReady()) { gl.bindFramebuffer(gl.FRAMEBUFFER, this.pp.fbo); this.ppBound = true; } else gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    this.ppBound = false; this.ppMs = false; if (this.postOn && this.postReady()) { this.ppMs = !!this.pp.ms; gl.bindFramebuffer(gl.FRAMEBUFFER, this.ppMs ? this.pp.ms.fbo : this.pp.fbo); this.ppBound = true; } else gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, this.w, this.h); gl.clearColor(this.fog[0], this.fog[1], this.fog[2], 1); gl.clearDepth(1);
     gl.depthMask(true); gl.disable(gl.BLEND); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     const proj = M4.persp((cam.fov || this.fov), this.w / this.h, R_NEAR, this.far || 160), view = M4.view(cam.x, cam.y, cam.z, cam.yaw, cam.pitch, cam.roll || 0);
@@ -4617,7 +4636,7 @@ function scrBegin(s, bg0, bg1) {
   const gr = g.createRadialGradient(s.w / 2, s.h / 2, s.h * 0.1, s.w / 2, s.h / 2, s.w * 0.62); gr.addColorStop(0, bg0); gr.addColorStop(1, bg1); g.fillStyle = gr; g.fillRect(0, 0, s.w, s.h); return g;
 }
 function scrEnd(s) {
-  const g = s.g; g.shadowBlur = 0; g.globalAlpha = 1; g.fillStyle = 'rgba(0,0,0,.2)'; for (let y = 0; y < s.h; y += 4) g.fillRect(0, y, s.w, 2);
+  const g = s.g; g.shadowBlur = 0; g.globalAlpha = 1; crtLines(g, s.w, s.h, 0.3);
   const v = g.createRadialGradient(s.w / 2, s.h / 2, s.h * 0.35, s.w / 2, s.h / 2, s.w * 0.75); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.62)'); g.fillStyle = v; g.fillRect(0, 0, s.w, s.h);
   g.fillStyle = 'rgba(255,255,255,.045)'; g.beginPath(); g.ellipse(s.w * 0.3, s.h * 0.2, s.w * 0.3, s.h * 0.13, -0.2, 0, 7); g.fill(); g.restore(); R.texUpdate(s.tex, s.c);
 }
@@ -6425,7 +6444,7 @@ function b6TvDraw() {
       g.fillStyle = tg || pr ? '#0b1a10' : '#3c7a52'; g.textAlign = 'center'; g.font = `bold ${tg ? 26 : 20}px "DejaVu Sans Mono",monospace`; g.fillText(String(i + 1), x + cw / 2, y + chh / 2 + 1);
     }
   }
-  g.globalAlpha = 0.12; g.fillStyle = '#000'; for (let y = 0; y < Ht; y += 3) g.fillRect(0, y, Wd, 1); g.restore();
+  crtLines(g, Wd, Ht, 0.2); g.restore();
   R.texUpdate(T.tex, T.c);
 }
 
@@ -8236,7 +8255,7 @@ function p5TvDraw() {
   else if (st === 'bad') { g.strokeStyle = '#ff2a20'; g.lineWidth = 32; g.lineCap = 'round'; g.shadowColor = '#ff2a20'; g.shadowBlur = 34; g.beginPath(); g.moveTo(430, 50); g.lineTo(594, 230); g.moveTo(594, 50); g.lineTo(430, 230); g.stroke(); g.shadowBlur = 0; }
   else if (st === 'clear') { big(tr('ROUND') + ' ' + (P5.round + 1) + ' ' + tr('CLEAR!'), '#38e070', 160, 92); }
   else if (st === 'done') { big(tr('ALL DONE') + '  ✓', '#38e070', 130, 96); g.font = '34px "DejaVu Sans",sans-serif'; g.fillStyle = '#bfe8c8'; g.fillText(tr('TAKE THE KEY CARD'), W / 2, 210); }
-  for (let y = 0; y < H; y += 4) { g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, y, W, 1.5); }
+  crtLines(g, W, H, 0.22);
   R.texUpdate(T.tex, T.c);
 }
 
@@ -9640,7 +9659,7 @@ function k5TvDraw(i) {
     if (red) { g.shadowColor = '#ff2010'; g.shadowBlur = 18; g.fillStyle = '#ff3020'; g.font = `bold 84px ${MONO2}`; g.fillText(tr('WRONG!'), vx, H / 2); g.shadowBlur = 0; }
     if (st === 'clear' || st === 'done') { g.fillStyle = 'rgba(2,20,8,.55)'; g.fillRect(0, 92, W, 120); g.shadowColor = '#40ff60'; g.shadowBlur = 16; g.fillStyle = '#7dff8a'; g.font = `bold ${st === 'done' ? 52 : 70}px ${MONO2}`; g.fillText(st === 'done' ? tr('ALL 3 DONE!') : tr('CLEAR!'), vx, 152); g.shadowBlur = 0; }
   }
-  g.globalAlpha = 0.12; g.fillStyle = '#000'; for (let y = 0; y < H; y += 3) g.fillRect(0, y, W, 1); g.restore();
+  crtLines(g, W, H, 0.2); g.restore();
   R.texUpdate(T.tex, T.c);
 }
 
@@ -9729,12 +9748,12 @@ const TEX12 = {
     if (kind === 'off') { const gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#0b0d10'); gr.addColorStop(1, '#030405'); g.fillStyle = gr; g.fillRect(0, 0, W, H); g.fillStyle = 'rgba(255,255,255,.06)'; g.beginPath(); g.moveTo(20, 0); g.lineTo(80, 0); g.lineTo(30, H); g.lineTo(-30, H); g.fill(); return c; }
     if (kind === 'hit') { g.fillStyle = '#0a5a1c'; g.fillRect(0, 0, W, H); const gr = g.createRadialGradient(W / 2, H / 2, 10, W / 2, H / 2, 150); gr.addColorStop(0, 'rgba(120,255,150,.9)'); gr.addColorStop(1, 'rgba(20,120,40,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
       g.strokeStyle = '#ffffff'; g.lineWidth = 22; g.lineCap = 'round'; g.lineJoin = 'round'; g.shadowColor = '#40ff60'; g.shadowBlur = 18; g.beginPath(); g.moveTo(70, 92); g.lineTo(112, 132); g.lineTo(190, 46); g.stroke(); return c; }
-    const id = g.createImageData(W, H), d = id.data; for (let i = 0; i < W * H; i++) { const v = r() * 120; d[i * 4] = v * 0.7; d[i * 4 + 1] = v * 0.55; d[i * 4 + 2] = v * 0.9; d[i * 4 + 3] = 255; } g.putImageData(id, 0, 0);
+    { const nw = 40, nh = 28, nc = mkCanvas(nw, nh), ng = nc.getContext('2d'), id = ng.createImageData(nw, nh), d = id.data; for (let i = 0; i < nw * nh; i++) { const v = 30 + r() * 80; d[i * 4] = v * 0.7; d[i * 4 + 1] = v * 0.55; d[i * 4 + 2] = v * 0.9; d[i * 4 + 3] = 255; } ng.putImageData(id, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(nc, 0, 0, W, H); } // soft static: big smooth spots, not single pixels (those ripple)
     g.fillStyle = 'rgba(40,0,30,.45)'; g.fillRect(0, 0, W, H);
     const k = kind === 'a' ? 1 : 0.86; g.strokeStyle = `rgba(255,${kind === 'a' ? 60 : 30},${kind === 'a' ? 200 : 120},1)`; g.shadowColor = '#ff3cd0'; g.shadowBlur = 14; g.lineWidth = 9;
     for (const rad of [62 * k, 38 * k]) { g.beginPath(); g.arc(W / 2, H / 2, rad, 0, 7); g.stroke(); }
     g.fillStyle = '#ffe0f6'; g.beginPath(); g.arc(W / 2, H / 2, 12 * k, 0, 7); g.fill();
-    g.shadowBlur = 0; g.globalAlpha = 0.18; g.fillStyle = '#000'; for (let y = 0; y < H; y += 3) g.fillRect(0, y, W, 1); return c;
+    crtLines(g, W, H, 0.22, 11); return c;
   }
 };
 
@@ -10053,7 +10072,7 @@ function k6TvDraw() {
     } else if (st === 'clear') { neon(tr('ROUND') + ' ' + P5T.round + ' ' + tr('CLEAR!'), W / 2, 150, 70, '#7dff8a', '#40ff60'); icons(330); }
     else if (st === 'done') { neon(tr('ALL 5 ROUNDS!'), W / 2, 200, 84, '#7dff8a', '#40ff60'); g.font = `bold 40px ${F}`; g.fillStyle = '#c8ffd0'; g.fillText(tr('THE DOOR IS OPEN'), W / 2, 330); g.font = `bold 34px ${F}`; g.fillText('↓', W / 2, 420); }
   }
-  g.globalAlpha = 0.1; g.fillStyle = '#000'; for (let y = 0; y < H; y += 4) g.fillRect(0, y, W, 2); g.restore();
+  crtLines(g, W, H, 0.2); g.restore();
   R.texUpdate(T.tex, T.c);
 }
 
@@ -10064,7 +10083,7 @@ function p5tDraw(cam, t) {
   if (zoneAt(cam.x, cam.z) !== 'f5t') return;
   R.draw(K6.door.mesh, M4.T(0, K6.door.y, 0), M.f5tBezel);
   R.draw(K6.bigTv.mesh, null, P5T.big.mat);
-  const live = P5T.tv === 'play' || P5T.tv === 'clear', fl = Math.floor(t * 7) % 2;
+  const live = P5T.tv === 'play' || P5T.tv === 'clear', fl = Math.floor(t * 2.6) % 2;
   for (let i = 0; i < 5; i++) { const q = k6TvPos(i), Mt = M4.mul(M4.T(q.x, q.y, q.z), M4.mul(M4.RY(q.yaw), M4.mul(M4.RX(q.roll), M4.S(1.3))));
     R.draw(K6.tvBody, Mt, M.f5tBody); R.draw(K6.tvBezel, Mt, M.f5tBezel); R.draw(K6.tvKnob, Mt, M.f5tKnob);
     const scr = P5T.hits[i] && (live || P5T.tv === 'done') ? M.f5tScrHit : live || P5T.tv === 'count' ? (fl ^ (i & 1) ? M.f5tScrA : M.f5tScrB) : M.f5tScrOff; R.draw(K6.tvScreen, Mt, scr); }
