@@ -343,6 +343,8 @@ body.no3d .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
 .cardicon.on{opacity:1;transform:scale(1)}
 .cardicon::before{content:"";position:absolute;left:8px;top:13px;width:16px;height:13px;background:#e8c45a;border-radius:2px}
 .cardicon::after{content:"ACCESS";position:absolute;right:6px;top:14px;font:700 10px "DejaVu Sans Mono",monospace;color:#fff}
+.cardicon[data-n]{background:linear-gradient(135deg,var(--cc,#ff3a2a),#1a1a2a);box-shadow:0 0 18px var(--cc,#ff3a2a)}
+.cardicon[data-n]::after{content:attr(data-l);font-size:13px;top:12px}
 .underwater{position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse at 50% 40%,rgba(40,140,170,.55),rgba(5,40,70,.92));opacity:0;transition:opacity .35s}
 .underwater.on{opacity:1}
 .credits{position:absolute;inset:0;z-index:20;background:#000;overflow:hidden;display:none}
@@ -494,7 +496,7 @@ body.no3d .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
    and every minute while you are in the menu, it reads version.txt from the server; if a newer build is there,
    the page reloads itself with the fresh files (never in the middle of a level — it waits until you are back in the menu). */
 (function(){
-  var B='20261123-094537'; window.PP_BUILD=B;
+  var B='20261123-132653'; window.PP_BUILD=B;
   if(!/\.github\.io$/i.test(location.hostname)) return;
   var of=window.fetch&&window.fetch.bind(window);
   if(of) window.fetch=function(u,o){ if(typeof u==='string'&&!/^[a-z]+:/i.test(u)&&u.indexOf('v=')<0) u+=(u.indexOf('?')<0?'?':'&')+'v='+B; return of(u,o); };
@@ -525,7 +527,7 @@ body.no3d .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
   try{ if(!localStorage.getItem('pp-gfxfix1')){ localStorage.setItem('pp-gfxfix1','1'); if(gfx==='bad'){ gfx='best'; localStorage.setItem('pp-settings',JSON.stringify({vol:vol,muted:muted,gfx:gfx,lang:lang,vvol:vvol,fvol:fvol})); } } }catch(e){}
   $('vol').value=Math.round(vol*100); $('mute').checked=muted; $('vvol').value=Math.round(vvol*100); $('fvol').value=Math.round(fvol*100);
   function save(){try{localStorage.setItem('pp-settings',JSON.stringify({vol:vol,muted:muted,gfx:gfx,lang:lang,vvol:vvol,fvol:fvol}))}catch(e){}}
-  var RU={"Play Part": "Играть", "Settings": "Настройки", "Coming Soon": "Скоро", "Made by Kosavachka Brothers": "Сделано Kosavachka Brothers", "Click anywhere to turn the music on": "Нажми куда угодно, чтобы включить музыку", "Graphics": "Графика", "Language": "Язык", "Music volume": "Громкость музыки", "Voice volume": "Громкость голоса", "Effects volume": "Громкость эффектов", "Mute music": "Выключить музыку", "Back": "Назад", "Best": "Лучшая", "Good": "Хорошая", "Medium": "Средняя", "Bad": "Плохая", "Full detail": "Максимум деталей", "Lighter": "Полегче", "Faster": "Быстрее", "Fastest": "Самая быстрая", "Select part": "Выбери часть", "Part 1": "Часть 1", "Part 2": "Часть 2", "Play": "Играть", "Continue — Location 2: the sewer": "Продолжить — Локация 2: канализация", "Continue — Location 2: the cave": "Продолжить — Локация 2: пещера", "Warning": "Внимание", "This game contains scenes of violence, flashing lights and loud sounds.": "В этой игре есть жестокие сцены, мигающий свет и громкие звуки.", "Player discretion is advised.": "Играй на свой страх и риск.", "Left: move · Right: look": "Слева: идти · Справа: смотреть", "Voice": "Голос", "Sound": "Звук", "Scream": "Крик", "Noise": "Шум", "BREATH": "ДЫХАНИЕ", "SCREAM!": "КРИЧИ!", "Paused": "Пауза", "Resume": "Продолжить", "Back to menu": "В меню", "Did you seriously want to play?": "Ты правда хочешь играть?", "Yes": "Да", "No": "Нет", "Loading": "Загрузка", "Tap to start": "Нажми, чтобы начать", "PART 1": "ЧАСТЬ 1", "Complete": "Пройдено", "Part 2 coming soon": "Часть 2 скоро", "LOCATION 2": "ЛОКАЦИЯ 2", "Location 3 coming soon": "Локация 3 скоро", "Could not start the game: ": "Не удалось запустить игру: ", "CAUGHT": "ПОЙМАЛИ", "GO!": "ВПЕРЁД!", "HOLD YOUR BREATH!": "ЗАДЕРЖИ ДЫХАНИЕ!", "IT GOT YOU": "ОНО ТЕБЯ СХВАТИЛО", "IT HEARD YOU": "ОНО ТЕБЯ УСЛЫШАЛО", "RUN!": "БЕГИ!", "YOU SUFFOCATED": "ТЫ ЗАДОХНУЛСЯ", "YOU WERE HEARD": "ТЕБЯ УСЛЫШАЛИ", "IT RUNS AWAY!": "ОНО УБЕГАЕТ!", "IT GOT SCARED!": "ОНО ИСПУГАЛОСЬ!", "A ladder down… into the sewer": "Лестница вниз… в канализацию", "Climb up the ladder!": "Лезь вверх по лестнице!", "Crawl into the hole — quick!": "Лезь в дыру — быстрее!", "Dead end! SCREAM when it comes close! (Voice → 6)": "Тупик! КРИЧИ, когда оно подойдёт! (Голос → 6)", "Find a way out — there is a hole in the wall": "Найди выход — в стене есть дыра", "Find a way through the fence": "Найди, как пролезть через забор", "If it comes close — SCREAM! (Voice → 6)": "Если оно подойдёт — КРИЧИ! (Голос → 6)", "RUN TO THE HOLE!": "БЕГИ К ДЫРЕ!", "Run to the hole in the wall!": "Беги к дыре в стене!", "Run! Follow the tunnel": "Беги! Беги по тоннелю", "Drag on the screen to look around": "Води пальцем по экрану, чтобы осмотреться", "Click the screen, then move the mouse to look around": "Кликни по экрану и двигай мышкой, чтобы осмотреться", "Shhh… push the joystick gently to sneak": "Тссс… двигай джойстик чуть-чуть, чтобы идти тихо", "Shhh… walk slowly (Shift = run, it is LOUD)": "Тссс… иди медленно (Shift — бег, это ГРОМКО)", "Tap the cage door to open it": "Нажми на дверь клетки, чтобы открыть", "Click the cage door (or press E) to open it": "Кликни по двери клетки (или нажми E), чтобы открыть", "Break the door!": "Выбей дверь!", "Escape! Find the way out": "Беги! Найди выход", "<i>*click*</i>": "<i>*щёлк*</i>", "<i>*hissss*</i>": "<i>*шшшшш*</i>", "<i>Something with claws is walking down here…</i>": "<i>Здесь бродит что-то с клешнями…</i>", "<i>The exit is blocked! But the old grate fell down…</i>": "<i>Выход завалило! Но старая решётка упала…</i>", "<i>You survived the fall… but you left a puddle of blue goo behind.</i>": "<i>Ты выжил после падения… но от тебя осталась лужа синей жидкости.</i>", "<i>Your brother answers you!</i>": "<i>Твой брат отвечает тебе!</i>", "Rise and shine, you disgusting little thing.": "Подъём, мерзкое маленькое создание.", "<i>(the policeman is speaking)</i>": "<i>(полицейский говорит)</i>", "Open the cage": "Открыть клетку", "Hit the door!": "Бей дверь!", "Squeeze through the hole": "Пролезть в дыру", "Talk to Bittergiggle": "Поговорить с Bittergiggle", "Talk to Sir Dadadoo": "Поговорить с Sir Dadadoo", "Climb down the ladder": "Спуститься по лестнице", "Climb out": "Вылезти", "Jump": "Прыжок", "Fire": "Огонь", "Energy": "Энергия", "Continue — Location 3: the puzzle room": "Продолжить — Локация 3: комната с головоломкой", "LOCATION 3": "ЛОКАЦИЯ 3", "To be continued…": "Продолжение следует…", "YOU LOST": "ТЫ ПРОИГРАЛ", "Pick up the remote": "Взять пульт", "Charge the remote": "Зарядить пульт", "Pick up the remote from the floor": "Подними пульт с пола", "Find the charger — the thing with a wire on the floor": "Найди зарядку — штуку с проводом на полу", "Charged! Now shoot the big TV — tap it or press FIRE": "Заряжено! Теперь стреляй в большой телевизор — нажми на него или на кнопку ОГОНЬ", "Charged! Now shoot the big TV — aim and click": "Заряжено! Теперь стреляй в большой телевизор — наведись и кликни", "No energy! Charge the remote": "Нет заряда! Заряди пульт", "Shoot the BIG screen above the door": "Стреляй в БОЛЬШОЙ экран над дверью", "Shoot one of the four small TVs with names": "Стреляй в один из четырёх маленьких телевизоров с именами", "Read the hint and shoot the TV with the right name (tap it)": "Прочитай подсказку и стреляй в телевизор с правильным именем (нажми на него)", "Read the hint and shoot the TV with the right name": "Прочитай подсказку и стреляй в телевизор с правильным именем", "Try again — shoot the big screen": "Попробуй ещё раз — стреляй в большой экран", "Go into the light": "Иди на свет", "<i>A dark green room… televisions, barrels — and a huge claw in the wall.</i>": "<i>Тёмно-зелёная комната… телевизоры, бочки — и огромная клешня в стене.</i>", "<i>The remote is dead. The big screen says: GET ENERGY.</i>": "<i>Пульт разряжен. На большом экране написано: GET ENERGY.</i>", "<i>The door is open. There is a white light behind it…</i>": "<i>Дверь открыта. За ней белый свет…</i>", "SHOOT THIS SCREEN!": "СТРЕЛЯЙ В ЭТОТ ЭКРАН!", "CHARGE THE REMOTE": "ЗАРЯДИ ПУЛЬТ", "FIND THE REMOTE": "НАЙДИ ПУЛЬТ", "ROUND": "РАУНД", "ROUNDS": "РАУНДОВ", "WHO AM I?": "КТО Я?", "SHOOT THE RIGHT NAME": "СТРЕЛЯЙ В ПРАВИЛЬНОЕ ИМЯ", "CORRECT!": "ВЕРНО!", "WRONG!": "НЕВЕРНО!", "ACCESS GRANTED": "ДОСТУП ОТКРЫТ", "THE DOOR IS OPEN": "ДВЕРЬ ОТКРЫТА", "MONSTER QUIZ": "ВИКТОРИНА МОНСТРОВ", "I am a GIANT green strongman. I was sleeping in the corner of the biggest room.": "Я ОГРОМНЫЙ зелёный силач. Я спал в углу самой большой комнаты.", "We are two heads on one body: a turtle and a chameleon.": "Мы — две головы на одном теле: черепаха и хамелеон.", "I am a spider girl with long legs. My room is full of webs.": "Я девочка-паук с длинными ногами. Моя комната вся в паутине.", "I am half kitty and half dinosaur. I was sleeping on the sand.": "Я наполовину кошка, наполовину динозавр. Я спала на песке.", "I am a jester. I love jokes and I am kind — you can talk to me.": "Я шут. Я люблю шутки, и я добрый — со мной можно поговорить.", "I am a polite gentleman. My name starts with the word “Sir”.": "Я вежливый джентльмен. Моё имя начинается со слова «Sir».", "I am a red devil. I grabbed you, but the green gas stopped me.": "Я красный дьявол. Я схватил тебя, но зелёный газ меня остановил.", "I walk in the sewer and I have big claws. I am afraid of screams.": "Я хожу по канализации, и у меня большие клешни. Я боюсь крика.", "We are small and we sat in cages in the prison. You are one of us!": "Мы маленькие и сидели в клетках в тюрьме. Ты — один из нас!", "I woke you up in the prison: “Rise and shine, you disgusting little thing.”": "Я разбудил тебя в тюрьме: «Подъём, мерзкое маленькое создание».", "Continue — Location 3: the sea": "Продолжить — Локация 3: море", "Time": "Время", "Scanners": "Сканеры", "Skip": "Пропустить", "<i>The sea… palm trees and the sun. Where am I?</i>": "<i>Море… пальмы и солнце. Где я?</i>", "Walk to the water": "Подойди к воде", "ENTERING CODE": "ВВОД КОДА", "MISSION": "ЗАДАНИЕ", "PARKOUR ON THE BARRELS!": "ПАРКУР ПО БОЧКАМ!", "DON'T TOUCH THE WATER — OR YOU LOSE!": "НЕ ТРОГАЙ ВОДУ — ИЛИ ПРОИГРАЕШЬ!", "YOU HAVE 5 MINUTES!": "У ТЕБЯ 5 МИНУТ!", "ACTIVATE ALL 5 SCANNERS ON DIFFERENT ISLANDS!": "ВКЛЮЧИ ВСЕ 5 СКАНЕРОВ НА РАЗНЫХ ОСТРОВАХ!", "ALL SCANNERS ACTIVE!": "ВСЕ СКАНЕРЫ ВКЛЮЧЕНЫ!", "TIME IS UP": "ВРЕМЯ ВЫШЛО", "SCANNERS": "СКАНЕРЫ", "SCANNER": "СКАНЕР", "Jump on the barrels! Activate all 5 scanners. Don't touch the water!": "Прыгай по бочкам! Включи все 5 сканеров. Не трогай воду!", "Don't touch the water! Jump from barrel to barrel": "Не трогай воду! Прыгай с бочки на бочку", "Try again! 5 minutes — activate all 5 scanners": "Ещё раз! 5 минут — включи все 5 сканеров", "<i>Stinger Flynn gives you a present: a red card!</i>": "<i>Стингер Флинн дарит тебе подарок — красную карточку!</i>", "Take the red card": "Взять красную карточку", "Jump to the building on the big island": "Прыгай к зданию на большом острове", "Use the red card": "Приложить красную карточку", "Locked — you need a card": "Закрыто — нужна карточка", "You need a key card": "Нужна карточка", "Go inside…": "Заходи внутрь…", "CHAPTER 1": "ГЛАВА 1", "THE END": "КОНЕЦ", "This game made by": "Эту игру сделала", "company": "компания", "and": "и", "Chapter one end": "Конец первой главы", "Go check Chapter 2 — it's already open!": "Заходи в Главу 2 — она уже открыта!", "MONSTERS": "МОНСТРЫ", "Thanks for playing!": "Спасибо, что играл!", "You are the best!": "Ты лучший!", "A big orange one-eyed octopus. He lives in the sea, turned on the TV and gave you the red card.": "Большой оранжевый одноглазый осьминог. Живёт в море, включил телевизор и подарил тебе красную карточку.", "Bittergiggle drank the potion and became a monster. His head opens in two!": "Биттергиггл выпил зелье и стал монстром. Его голова раскрывается надвое!", "Locked": "Закрыто", "Finish Part 1 (all the way to the credits) to open Part 2": "Пройди Часть 1 до самых титров, чтобы открыть Часть 2", "PART 2": "ЧАСТЬ 2", "LOCATION 1": "ЛОКАЦИЯ 1", "PART 2 · LOCATION 1": "ЧАСТЬ 2 · ЛОКАЦИЯ 1", "Run through the door! Don't let him catch you!": "Беги в дверь! Не дай ему тебя поймать!", "Checkpoint": "Чекпоинт", "HE CAUGHT YOU": "ОН ТЕБЯ ПОЙМАЛ", "Run!": "Беги!", "What happened? Go and look…": "Что случилось? Иди посмотри…", "<i>Syringeon healed Bittergiggle… he is normal again.</i>": "<i>Сирингеон вылечил Биттергиггла… он снова обычный.</i>", "Walk along the corridor — there are stairs at the end. Go down.": "Иди по коридору — в конце лестница. Спускайся вниз.", "Continue — Part 2: the bunker": "Продолжить — Часть 2: бункер", "Continue — Part 2: the button room": "Продолжить — Часть 2: комната с кнопками", "PART 2 · LOCATION 2": "ЧАСТЬ 2 · ЛОКАЦИЯ 2", "Walk along the corridor — there are stairs at the end. Go down to the door.": "Иди по коридору — в конце лестница. Спустись к двери.", "Open the door": "Открыть дверь", "A long bunker… walk on, and read the walls.": "Длинный бункер… иди вперёд и читай надписи на стенах.", "Pull the lever": "Потянуть рычаг", "Run! Through the open gate — don't let him catch you!": "Беги! Через открытую решётку — не дай ему поймать тебя!", "A pit! There is a gun on the other side — JUMP!": "Обрыв! На той стороне пистолет — ПРЫГАЙ!", "JUMP!": "ПРЫГАЙ!", "<i>Clawrenzo is dead. There is a door behind you.</i>": "<i>Клоренцо мёртв. Сзади тебя дверь.</i>", "<i>A dark green room… a huge TV, barrels — and 30 big buttons on the floor.</i>": "<i>Тёмно-зелёная комната… огромный телевизор, бочки — и 30 больших кнопок на полу.</i>", "Pick up the remote from the box": "Возьми пульт с ящика", "Take the card": "Взять карту", "Use the card": "Приложить карту", "It needs a key card": "Нужна ключ-карта", "Find the key card first": "Сначала найди ключ-карту", "<i>The shock remote! But it is empty.</i>": "<i>Шок-пульт! Но он разряжен.</i>", "Charge the remote on the charger next to the box": "Заряди пульт на зарядке рядом с ящиком", "Charged! Shoot the big TV — tap it or press FIRE": "Заряжено! Стрельни в большой телевизор — нажми на него или на кнопку ОГОНЬ", "Charged! Shoot the big TV — aim and click": "Заряжено! Стрельни в большой телевизор — прицелься и кликни", "Shoot the BIG TV on the wall": "Стреляй в БОЛЬШОЙ телевизор на стене", "Step ONLY on the numbers shown on the TV. Walk between the other buttons!": "Наступай ТОЛЬКО на номера с телевизора. Остальные кнопки обходи по проходам!", "THE DOCTOR GOT YOU": "ДОКТОР ТЕБЯ ДОСТАЛ", "All 10 rounds done! The door is open — take the key card": "Все 10 раундов пройдены! Дверь открыта — забери ключ-карту", "Open the door with the card": "Открой дверь картой", "Charge the remote again and shoot the TV to try again": "Снова заряди пульт и стрельни в телевизор, чтобы попробовать ещё раз", "round": "раунд", "Continue — Part 2: Location 3": "Продолжить — Часть 2: локация 3", "Continue — Part 2: the long corridor": "Продолжить — Часть 2: длинный коридор", "PART 2 · LOCATION 3": "ЧАСТЬ 2 · ЛОКАЦИЯ 3", "Go through the door. JUMP over the low barriers!": "Иди в дверь. ПЕРЕПРЫГИВАЙ низкие барьеры!", "<i>Something is hitting the wall behind you…</i>": "<i>Что-то бьёт в стену позади тебя…</i>", "RUN! Jump over the barriers!": "БЕГИ! Перепрыгивай барьеры!", "HELLISH BANBAN GOT YOU": "АДСКИЙ БАНБАН ТЕБЯ ПОЙМАЛ", "Save the shots for the big room!": "Береги выстрелы для большой комнаты!", "No energy left — dodge him!": "Заряд кончился — уворачивайся!", "Turn around and SHOOT him with the shock remote!": "Развернись и СТРЕЛЯЙ в него из шок-пульта!", "SHOOT!": "СТРЕЛЯЙ!", "<i>Hellish Banban… turned back into Banban. Hurt, but alive.</i>": "<i>Адский Банбан… снова стал Банбаном. Раненый, но живой.</i>", "A door opened at the far end of the hall — go through it": "В конце зала открылась дверь — иди туда", "Continue — Part 2: Location 4": "Продолжить — Часть 2: локация 4", "Continue — Part 2: the prison chase": "Продолжить — Часть 2: погоня в тюрьме", "LOCATION 4": "ЛОКАЦИЯ 4", "PART 2 · LOCATION 4": "ЧАСТЬ 2 · ЛОКАЦИЯ 4", "Throw": "Бросок", "Take a syringe": "Взять шприц", "A grey prison again… walk along the cells.": "Опять тюрьма, только серая… иди вдоль камер.", "<i>Someone in the cell is watching you…</i>": "<i>Кто-то в камере смотрит на тебя…</i>", "<b>Nabnab</b>  <i>“LET'S BE FRIENDS — HELP ME TO ESCAPE”</i>": "<b>Набнаб</b>  <i>«ДАВАЙ ДРУЖИТЬ — ПОМОГИ МНЕ СБЕЖАТЬ»</i>", "<i>His smile is too wide… You don't like him. You don't trust him.</i>": "<i>Его улыбка слишком широкая… Он тебе не нравится. Ты ему не веришь.</i>", "Take a syringe from the cart — then THROW it at Nabnab!": "Возьми шприц с тележки — и БРОСЬ его в Набнаба!", "Aim at Nabnab and THROW — tap him or press THROW": "Целься в Набнаба и БРОСАЙ — нажми на него или на кнопку БРОСОК", "Missed! Take another syringe from the cart": "Мимо! Возьми ещё один шприц с тележки", "Missed! Grab another syringe from the floor": "Мимо! Подбери ещё один шприц с пола", "Missed!": "Мимо!", "<i>Nabnab is changing…</i>": "<i>Набнаб меняется…</i>", "RUN! Through the gate — down the stairs!": "БЕГИ! Через решётку — вниз по лестнице!", "INJECTED NABNAB GOT YOU": "ИНЪЕЦИРОВАННЫЙ НАБНАБ ТЕБЯ ПОЙМАЛ", "Find the BLUE syringe — the antidote! Then THROW it at him!": "Найди СИНИЙ шприц — противоядие! И БРОСЬ его в него!", "THROW!": "БРОСАЙ!", "The ANTIDOTE! Turn around and THROW it at him!": "ПРОТИВОЯДИЕ! Развернись и БРОСЬ его в него!", "<i>Injected Nabnab… turned back into Nabnab. He is lying in the blue goo.</i>": "<i>Инъецированный Набнаб… снова стал Набнабом. Он лежит в синей жидкости.</i>", "Walk up to Nabnab": "Подойди к Набнабу", "<b>Nabnab</b>": "<b>Набнаб</b>", "A door opened under the EXIT sign — go on…": "Под табличкой EXIT открылась дверь — иди дальше…", "YOU FELL": "ТЫ УПАЛ", "CAREFUL — THE PIT!": "ОСТОРОЖНО — ЯМА!", "Run! At the pit — JUMP!": "Беги! У ямы — ПРЫГАЙ!", "The graphics stopped": "Графика остановилась", "The iPad ran out of graphics memory. Reload the game — your progress is saved.": "У планшета закончилась память для графики. Перезагрузи игру — твоё прохождение сохранено.", "Reload": "Перезагрузить", "LOCATION 5": "ЛОКАЦИЯ 5", "An old school… broken lockers everywhere. Go to the door at the end.": "Старая школа… везде поломанные шкафчики. Иди к двери в конце коридора.", "A maze of bushes… find the way out. Low bushes? Press CROUCH!": "Лабиринт из кустов… найди выход. Низкие кусты? Нажми ПРИСЕСТЬ!", "<i>Someone is sitting in the cage…</i>": "<i>Кто-то сидит в клетке…</i>", "<b>Flumbo</b>": "<b>Фламбо</b>", "Flumbo opened a door — go through it": "Фламбо открыл дверь — иди туда", "The puzzle room…": "Комната с головоломкой…", "<i>Pipes, barrels of liquid, a syringe… and something huge behind the glass.</i>": "<i>Трубы, бочки с жидкостью, шприц… и что-то огромное за стеклом.</i>", "Read the TV. Tap a barrel to fill the syringe, then tap the right pipe": "Читай телевизор. Нажми на бочку, чтобы набрать шприц, потом нажми на нужную трубу", "TAMATAKI & CHAMATAKI ATE YOU": "ТАМАТАКИ И ЧАМАТАКИ СЪЕЛИ ТЕБЯ", "Try again — read the WORDS carefully": "Ещё раз — внимательно читай СЛОВА", "A little door opened — take the key card": "Открылась маленькая дверца — возьми карту", "Take the key card": "Взять карту", "Go back to Flumbo and open his cage with the card": "Вернись к Фламбо и открой его клетку картой", "Open the cage with the card": "Открыть клетку картой", "Flumbo is free. Go back to the puzzle room together": "Фламбо свободен. Идите вместе в комнату с головоломкой", "Hide in the big wardrobe with Flumbo — and close the door!": "Спрячься с Фламбо в большой шкаф — и закрой дверь!", "Hide in the wardrobe with Flumbo": "Спрятаться в шкаф с Фламбо", "<i>Shhh… something is coming.</i>": "<i>Тсс… что-то идёт.</i>", "<i>Where am I…? A huge, bright room. A giant door far ahead.</i>": "<i>Где я…? Огромная светлая комната. Впереди гигантская дверь.</i>", "Follow the road to the giant door": "Иди по дороге к гигантской двери", "Five giant red buttons… what do they do? (to be continued)": "Пять огромных красных кнопок… что они делают? (продолжение следует)", "A little house up here… (to be continued)": "Тут наверху домик… (продолжение следует)", "A huge dark forest… (to be continued)": "Огромный тёмный лес… (продолжение следует)", "Fill the syringe": "Набрать в шприц", "Pour into the pipe": "Залить в трубу", "CLEAR!": "ПРОЙДЕН!", "ALL DONE": "ВСЁ ГОТОВО", "TAKE THE KEY CARD": "ВОЗЬМИ КАРТУ", "READ THE WORDS — NOT THE COLOURS!": "ЧИТАЙ СЛОВА — НЕ СМОТРИ НА ЦВЕТ!", "DO EXACTLY WHAT THE SCREEN SAYS": "ДЕЛАЙ ТОЧНО ТО, ЧТО ГОВОРИТ ЭКРАН", "TAKE THE ": "ВОЗЬМИ ", " LIQUID": " ЖИДКОСТЬ", "POUR IT INTO THE ": "ЗАЛЕЙ В ", " PIPE": " ТРУБУ", "acc:GREEN": "ЗЕЛЁНУЮ", "acc:BLUE": "СИНЮЮ", "acc:RED": "КРАСНУЮ", "acc:YELLOW": "ЖЁЛТУЮ", "acc:RUSTY": "РЖАВУЮ", "acc:PURPLE": "ФИОЛЕТОВУЮ", "sign:GREEN": "ЗЕЛЁНАЯ", "sign:BLUE": "СИНЯЯ", "sign:RED": "КРАСНАЯ", "sign:YELLOW": "ЖЁЛТАЯ", "sign:RUSTY": "РЖАВАЯ", "sign:PURPLE": "ФИОЛЕТ.", "Too low to stand up here": "Тут слишком низко, чтобы встать", "Crouch": "Присесть", "Continue — Part 2: Location 5": "Продолжить — Часть 2: Локация 5", "Continue — Part 2: the pipe puzzle": "Продолжить — Часть 2: головоломка с трубами", "Continue — Part 2: the bright hall": "Продолжить — Часть 2: светлый зал", "A low bush! Press CROUCH to crawl under it": "Низкий куст! Нажми ПРИСЕСТЬ, чтобы пролезть под ним", "<i>Where am I…? A huge dark room… a whole forest inside it.</i>": "<i>Где я…? Огромная тёмная комната… а внутри целый лес.</i>", "Follow the road to the red door": "Иди по дороге к красной двери", "A red door and five giant red buttons… what do they do? (to be continued)": "Красная дверь и пять огромных красных кнопок… что они делают? (продолжение следует)", "Old rusty pipes go up to a little house… JUMP from pipe to pipe!": "Старые ржавые трубы ведут к домику наверху… ПРЫГАЙ с трубы на трубу!", "Fir trees everywhere… a dark forest inside a room (to be continued)": "Везде ёлки… тёмный лес прямо в комнате (продолжение следует)", "Press the button": "Нажать кнопку", "<i>…you feel someone behind you.</i>": "<i>…ты чувствуешь, что кто-то стоит сзади.</i>", "Nabnab is watching you…": "Набнаб смотрит на тебя…", "He left… (to be continued)": "Он ушёл… (продолжение следует)", "A long dark room… there is a button at the far end": "Длинная тёмная комната… в конце на стене кнопка", "DON'T LOOK BEHIND YOU": "НЕ ОБОРАЧИВАЙСЯ", "PRESS": "НАЖМИ", "RUN — or SHOOT the doctor with the remote, TWICE!": "БЕГИ — или СТРЕЛЯЙ в доктора из пульта, ДВА РАЗА!", "He fell! Shoot him AGAIN!": "Он упал! Стреляй ещё раз!", "You beat the doctor! The door is open — take the key card": "Ты победил доктора! Дверь открыта — забери ключ-карту", "<i>…you feel someone watching you.</i>": "<i>…ты чувствуешь, что кто-то на тебя смотрит.</i>", "Nabnab is watching you from behind the corner…": "Набнаб следит за тобой из-за угла…", "He disappeared… Far away, a button by the red door turned GREEN!": "Он исчез… А далеко у красной двери одна кнопка стала ЗЕЛЁНОЙ!", "Ultra": "Ультра", "Glow, smooth edges, rich colours": "Свечение, гладкие края, яркие цвета", "Ultra graphics do not work on this device — using Best": "Ультра графика не работает на этом устройстве — включена Лучшая", "Take the flashlight": "Взять фонарик", "Take the flashlight first": "Сначала возьми фонарик", "Take the flashlight first! It is on the floor by the door.": "Сначала возьми фонарик! Он лежит на полу у двери.", "A long white corridor… where does it go?": "Длинный белый коридор… куда он ведёт?", "The flashlight is yours.": "Фонарик теперь твой.", "A flashlight! Now press the big red button in the middle… if you dare.": "Фонарик! Теперь нажми большую красную кнопку в центре… если не боишься.", "<i>A huge room… fifty metres… square holes in all the walls…</i>": "<i>Огромная комната… пятьдесят метров… квадратные дыры во всех стенах…</i>", "<i>…and a flashlight on the floor.</i>": "<i>…и фонарик на полу.</i>", "SHINE THE LIGHT ON HIM!": "ПОСВЕТИ НА НЕГО!", "He comes out of the holes. Aim the flashlight at him before he reaches you!": "Он вылезает из дыр. Направь на него фонарик, пока он до тебя не добрался!", "Checkpoint! If he gets you, you start from here:": "Сохранение! Если он тебя поймает, начнёшь отсюда:", "Again from": "Снова с", "Keep turning around — he can come from behind.": "Оглядывайся — он может вылезти сзади.", "HELLISH BANBAN ATE YOU": "АДСКИЙ БАНБАН ТЕБЯ СЪЕЛ", "The way to the stairs is open! Go up to the 2nd floor.": "Путь к лестнице открыт! Поднимайся на 2 этаж.", "Far away, another button by the red door turned GREEN!": "Далеко у красной двери ещё одна кнопка стала ЗЕЛЁНОЙ!", "The 2nd floor: a maze of corridors… find the button!": "2 этаж: лабиринт из коридоров… найди кнопку!", "A map! There is a small door in the west wall of the forest…": "Карта! В западной стене леса есть маленькая дверь…", "White walls… \"IT HATES THE LIGHT\"…": "Белые стены… «ОНО БОИТСЯ СВЕТА»…", "Press the big red button in the middle… and shine the light on him!": "Нажми большую красную кнопку в центре… и свети на него!", "The button is pressed. Go back down to the forest.": "Кнопка нажата. Спускайся обратно в лес.", "Back in the dark forest…": "Снова в тёмном лесу…", "Fir trees everywhere… there is a map on the wall by the red door": "Ёлки повсюду… у красной двери на стене висит карта", "Banished": "Прогнал", "Continue — Part 2: Room 50": "Продолжить — Часть 2: Комната 50", "Continue — Part 2: the 2nd floor maze": "Продолжить — Часть 2: лабиринт на 2 этаже", "Continue — Part 2: the dark forest": "Продолжить — Часть 2: тёмный лес", "STAFF ONLY": "ТОЛЬКО ДЛЯ ПЕРСОНАЛА", "ROOM 50": "КОМНАТА 50", "DON'T PRESS": "НЕ НАЖИМАТЬ", "2ND FLOOR": "2 ЭТАЖ", "IT HATES\nTHE LIGHT": "ОНО БОИТСЯ\nСВЕТА", "DON'T LET IT\nREACH YOU": "НЕ ДАЙ ЕМУ\nДОБРАТЬСЯ", "SHINE ON IT 50 TIMES": "ПОСВЕТИ НА НЕГО 50 РАЗ", "FIND THE BUTTON": "НАЙДИ КНОПКУ", "DANGER": "ОПАСНО", "FOREST HALL": "ЛЕСНОЙ ЗАЛ", "— MAP —": "— КАРТА —", "RED DOOR": "КРАСНАЯ ДВЕРЬ", "HOUSE": "ДОМИК", "DOOR": "ДВЕРЬ", "NO ENTRY": "ВХОДА НЕТ", "YOU ARE HERE": "ТЫ ЗДЕСЬ", "START": "СТАРТ", "SURVIVE!": "ВЫЖИВИ!", "The game was slow — graphics set lower so you can move fast": "Игра тормозила — графика стала ниже, чтобы ты ходил быстро", "Pictures per second": "Кадров в секунду", "Run": "Бег", "Continue scene": "Продолжить сцену", "The prison": "Тюрьма", "The cave": "Пещера", "The sewer": "Канализация", "The puzzle room": "Комната с головоломкой", "The sea": "Море", "The hospital": "Больница", "The bunker": "Бункер", "The button room": "Комната с кнопками", "Flynn's pool": "Бассейн Флинна", "The long corridor": "Длинный коридор", "The grey prison": "Серая тюрьма", "The prison chase": "Погоня в тюрьме", "The old school": "Старая школа", "The pipe puzzle": "Головоломка с трубами", "The dark forest": "Тёмный лес", "Room 50": "Комната 50", "The 2nd floor maze": "Лабиринт на 2 этаже", "GAME ROOM": "ИГРОВАЯ", "ONE WRONG STEP…": "ОДИН НЕВЕРНЫЙ ШАГ…", "…AND THE CLAW\nTAKES YOU": "…И КЛЕШНЯ\nЗАБЕРЁТ ТЕБЯ", "WRONG STEP\n= THE CLAW": "НЕВЕРНЫЙ ШАГ\n= КЛЕШНЯ", "SHOOT THE TV.\nSTEP ONLY WHERE\nIT SHOWS YOU.": "СТРЕЛЬНИ В ТЕЛЕВИЗОР.\nНАСТУПАЙ ТОЛЬКО ТУДА,\nКУДА ОН ПОКАЖЕТ.", "THE LAST ONE": "ПОСЛЕДНИЙ", "IT IS WATCHING YOU": "ОНА СЛЕДИТ ЗА ТОБОЙ", "A dark green corridor… you hear music box sounds behind the walls…": "Тёмно-зелёный коридор… за стенами играет музыка…", "<i>The shock remote! And it is full.</i>": "<i>Шоковый пульт! И он заряжен.</i>", "Shoot the TV above the far door — tap it!": "Стрельни в телевизор над дальней дверью — нажми на него!", "Shoot the TV above the far door — aim and click!": "Стрельни в телевизор над дальней дверью — прицелься и нажми!", "<i>A long green room… a TV at the far end…</i>": "<i>Длинная зелёная комната… в конце телевизор…</i>", "<i>…thirty buttons on the floor…</i>": "<i>…тридцать кнопок на полу…</i>", "<i>…and the claw. Again.</i>": "<i>…и клешня. Опять.</i>", "Shoot the TV above the far door!": "Стрельни в телевизор над дальней дверью!", "Shoot the TV above the far door": "Стрельни в телевизор над дальней дверью", "Walk (or jump) ONLY on the buttons the TV shows! A wrong one = the claw.": "Иди (или прыгай) ТОЛЬКО по кнопкам, которые показывает телевизор! Не та кнопка = клешня.", "Round 2: a new way. Look at the TV!": "Раунд 2: новый путь. Смотри на телевизор!", "The last round! Careful…": "Последний раунд! Осторожно…", "ALL 3 ROUNDS!": "ВСЕ 3 РАУНДА!", "All 3 rounds done! The door is open… there is a button inside.": "Все 3 раунда пройдены! Дверь открыта… внутри кнопка.", "Round": "Раунд", "done! The door is open — go on to the next room.": "пройден! Дверь открыта — иди в следующую комнату.", "THE CLAW GOT YOU": "КЛЕШНЯ ПОЙМАЛА ТЕБЯ", "Shoot the TV again to try again": "Стрельни в телевизор ещё раз, чтобы попробовать снова", "BUTTON": "КНОПКА", "Far away, button number 3 by the huge red door turned GREEN!": "Далеко, у огромной красной двери, кнопка номер 3 стала ЗЕЛЁНОЙ!", "A dark green corridor… \"ONE WRONG STEP…\"": "Тёмно-зелёный коридор… «ОДИН НЕВЕРНЫЙ ШАГ…»", "Round 2! A new TV, a new claw. Shoot the TV!": "Раунд 2! Новый телевизор, новая клешня. Стрельни в телевизор!", "Round 3 — the last one. Shoot the TV!": "Раунд 3 — последний. Стрельни в телевизор!", "The button is pressed. Go back to the forest.": "Кнопка нажата. Возвращайся в лес.", "A little room… one button on the wall. Press it!": "Маленькая комната… одна кнопка на стене. Нажми её!", "Press the button on the wall!": "Нажми кнопку на стене!", "shoot the TV above the far door!": "стрельни в телевизор над дальней дверью!", "SHOOT ME": "СТРЕЛЬНИ", "LOOK…": "СМОТРИ…", "EXIT": "ВЫХОД", "ALL 3 DONE!": "ВСЁ ПРОЙДЕНО!", "The claw rooms": "Комнаты с клешнёй", "A map! There are doors in the WEST and in the EAST wall of the forest…": "Карта! В ЗАПАДНОЙ и в ВОСТОЧНОЙ стене леса есть двери…", "TV ROOM": "ТЕЛЕВИЗОРЫ", "DON'T BLINK": "НЕ МОРГАЙ", "SHOOT THEM ALL": "СТРЕЛЯЙ ВО ВСЕХ", "FIVE ROUNDS": "ПЯТЬ РАУНДОВ", "Black walls… a long black corridor.": "Чёрные стены… длинный чёрный коридор.", "<i>A black room… a huge TV on the wall…</i>": "<i>Чёрная комната… огромный телевизор на стене…</i>", "<i>…and five little TVs hanging in the dark.</i>": "<i>…и пять маленьких телевизоров висят в темноте.</i>", "Shoot the big TV on the wall!": "Стрельни в большой телевизор на стене!", "Pick up the remote from the black box by the door": "Возьми пульт с чёрного ящика у двери", "Shoot the green READY button on the TV!": "Стрельни в зелёную кнопку READY на телевизоре!", "Shoot the big TV on the wall": "Стрельни в большой телевизор на стене", "5 ROUNDS! Shoot the green READY button on the TV when you are ready.": "5 РАУНДОВ! Стрельни в зелёную кнопку READY, когда будешь готов.", "Shoot every TV once! A TV you got turns GREEN with a tick.": "Попади в каждый телевизор! Тот, в который попал, станет ЗЕЛЁНЫМ с галочкой.", "ALL 5 ROUNDS!": "ВСЕ 5 РАУНДОВ!", "Round 2: faster!": "Раунд 2: быстрее!", "Round 4: very fast!": "Раунд 4: очень быстро!", "The last round: SUPER FAST!": "Последний раунд: СУПЕР БЫСТРО!", "All 5 rounds! The door under the big TV is open…": "Все 5 раундов! Дверь под большим телевизором открыта…", "Press the button!": "Нажми кнопку!", "Far away, button number 4 by the huge red door turned GREEN!": "Далеко, у огромной красной двери, кнопка номер 4 стала ЗЕЛЁНОЙ!", "Black walls… \"DON'T BLINK\"…": "Чёрные стены… «НЕ МОРГАЙ»…", "5 ROUNDS": "5 РАУНДОВ", "calm": "спокойно", "faster": "быстрее", "fast": "быстро", "very fast": "очень быстро", "SUPER FAST": "СУПЕР БЫСТРО", "SHOOT ALL 5 TVs!": "ПОПАДИ ВО ВСЕ 5!", "Go through the door under the big TV… Bittergiggle is waiting.": "Иди в дверь под большим телевизором… там ждёт Биттергиггл.", "The black TV room": "Чёрная комната с телевизорами"};
+  var RU={"Play Part": "Играть", "Settings": "Настройки", "Coming Soon": "Скоро", "Made by Kosavachka Brothers": "Сделано Kosavachka Brothers", "Click anywhere to turn the music on": "Нажми куда угодно, чтобы включить музыку", "Graphics": "Графика", "Language": "Язык", "Music volume": "Громкость музыки", "Voice volume": "Громкость голоса", "Effects volume": "Громкость эффектов", "Mute music": "Выключить музыку", "Back": "Назад", "Best": "Лучшая", "Good": "Хорошая", "Medium": "Средняя", "Bad": "Плохая", "Full detail": "Максимум деталей", "Lighter": "Полегче", "Faster": "Быстрее", "Fastest": "Самая быстрая", "Select part": "Выбери часть", "Part 1": "Часть 1", "Part 2": "Часть 2", "Play": "Играть", "Continue — Location 2: the sewer": "Продолжить — Локация 2: канализация", "Continue — Location 2: the cave": "Продолжить — Локация 2: пещера", "Warning": "Внимание", "This game contains scenes of violence, flashing lights and loud sounds.": "В этой игре есть жестокие сцены, мигающий свет и громкие звуки.", "Player discretion is advised.": "Играй на свой страх и риск.", "Left: move · Right: look": "Слева: идти · Справа: смотреть", "Voice": "Голос", "Sound": "Звук", "Scream": "Крик", "Noise": "Шум", "BREATH": "ДЫХАНИЕ", "SCREAM!": "КРИЧИ!", "Paused": "Пауза", "Resume": "Продолжить", "Back to menu": "В меню", "Did you seriously want to play?": "Ты правда хочешь играть?", "Yes": "Да", "No": "Нет", "Loading": "Загрузка", "Tap to start": "Нажми, чтобы начать", "PART 1": "ЧАСТЬ 1", "Complete": "Пройдено", "Part 2 coming soon": "Часть 2 скоро", "LOCATION 2": "ЛОКАЦИЯ 2", "Location 3 coming soon": "Локация 3 скоро", "Could not start the game: ": "Не удалось запустить игру: ", "CAUGHT": "ПОЙМАЛИ", "GO!": "ВПЕРЁД!", "HOLD YOUR BREATH!": "ЗАДЕРЖИ ДЫХАНИЕ!", "IT GOT YOU": "ОНО ТЕБЯ СХВАТИЛО", "IT HEARD YOU": "ОНО ТЕБЯ УСЛЫШАЛО", "RUN!": "БЕГИ!", "YOU SUFFOCATED": "ТЫ ЗАДОХНУЛСЯ", "YOU WERE HEARD": "ТЕБЯ УСЛЫШАЛИ", "IT RUNS AWAY!": "ОНО УБЕГАЕТ!", "IT GOT SCARED!": "ОНО ИСПУГАЛОСЬ!", "A ladder down… into the sewer": "Лестница вниз… в канализацию", "Climb up the ladder!": "Лезь вверх по лестнице!", "Crawl into the hole — quick!": "Лезь в дыру — быстрее!", "Dead end! SCREAM when it comes close! (Voice → 6)": "Тупик! КРИЧИ, когда оно подойдёт! (Голос → 6)", "Find a way out — there is a hole in the wall": "Найди выход — в стене есть дыра", "Find a way through the fence": "Найди, как пролезть через забор", "If it comes close — SCREAM! (Voice → 6)": "Если оно подойдёт — КРИЧИ! (Голос → 6)", "RUN TO THE HOLE!": "БЕГИ К ДЫРЕ!", "Run to the hole in the wall!": "Беги к дыре в стене!", "Run! Follow the tunnel": "Беги! Беги по тоннелю", "Drag on the screen to look around": "Води пальцем по экрану, чтобы осмотреться", "Click the screen, then move the mouse to look around": "Кликни по экрану и двигай мышкой, чтобы осмотреться", "Shhh… push the joystick gently to sneak": "Тссс… двигай джойстик чуть-чуть, чтобы идти тихо", "Shhh… walk slowly (Shift = run, it is LOUD)": "Тссс… иди медленно (Shift — бег, это ГРОМКО)", "Tap the cage door to open it": "Нажми на дверь клетки, чтобы открыть", "Click the cage door (or press E) to open it": "Кликни по двери клетки (или нажми E), чтобы открыть", "Break the door!": "Выбей дверь!", "Escape! Find the way out": "Беги! Найди выход", "<i>*click*</i>": "<i>*щёлк*</i>", "<i>*hissss*</i>": "<i>*шшшшш*</i>", "<i>Something with claws is walking down here…</i>": "<i>Здесь бродит что-то с клешнями…</i>", "<i>The exit is blocked! But the old grate fell down…</i>": "<i>Выход завалило! Но старая решётка упала…</i>", "<i>You survived the fall… but you left a puddle of blue goo behind.</i>": "<i>Ты выжил после падения… но от тебя осталась лужа синей жидкости.</i>", "<i>Your brother answers you!</i>": "<i>Твой брат отвечает тебе!</i>", "Rise and shine, you disgusting little thing.": "Подъём, мерзкое маленькое создание.", "<i>(the policeman is speaking)</i>": "<i>(полицейский говорит)</i>", "Open the cage": "Открыть клетку", "Hit the door!": "Бей дверь!", "Squeeze through the hole": "Пролезть в дыру", "Talk to Bittergiggle": "Поговорить с Bittergiggle", "Talk to Sir Dadadoo": "Поговорить с Sir Dadadoo", "Climb down the ladder": "Спуститься по лестнице", "Climb out": "Вылезти", "Jump": "Прыжок", "Fire": "Огонь", "Energy": "Энергия", "Continue — Location 3: the puzzle room": "Продолжить — Локация 3: комната с головоломкой", "LOCATION 3": "ЛОКАЦИЯ 3", "To be continued…": "Продолжение следует…", "YOU LOST": "ТЫ ПРОИГРАЛ", "Pick up the remote": "Взять пульт", "Charge the remote": "Зарядить пульт", "Pick up the remote from the floor": "Подними пульт с пола", "Find the charger — the thing with a wire on the floor": "Найди зарядку — штуку с проводом на полу", "Charged! Now shoot the big TV — tap it or press FIRE": "Заряжено! Теперь стреляй в большой телевизор — нажми на него или на кнопку ОГОНЬ", "Charged! Now shoot the big TV — aim and click": "Заряжено! Теперь стреляй в большой телевизор — наведись и кликни", "No energy! Charge the remote": "Нет заряда! Заряди пульт", "Shoot the BIG screen above the door": "Стреляй в БОЛЬШОЙ экран над дверью", "Shoot one of the four small TVs with names": "Стреляй в один из четырёх маленьких телевизоров с именами", "Read the hint and shoot the TV with the right name (tap it)": "Прочитай подсказку и стреляй в телевизор с правильным именем (нажми на него)", "Read the hint and shoot the TV with the right name": "Прочитай подсказку и стреляй в телевизор с правильным именем", "Try again — shoot the big screen": "Попробуй ещё раз — стреляй в большой экран", "Go into the light": "Иди на свет", "<i>A dark green room… televisions, barrels — and a huge claw in the wall.</i>": "<i>Тёмно-зелёная комната… телевизоры, бочки — и огромная клешня в стене.</i>", "<i>The remote is dead. The big screen says: GET ENERGY.</i>": "<i>Пульт разряжен. На большом экране написано: GET ENERGY.</i>", "<i>The door is open. There is a white light behind it…</i>": "<i>Дверь открыта. За ней белый свет…</i>", "SHOOT THIS SCREEN!": "СТРЕЛЯЙ В ЭТОТ ЭКРАН!", "CHARGE THE REMOTE": "ЗАРЯДИ ПУЛЬТ", "FIND THE REMOTE": "НАЙДИ ПУЛЬТ", "ROUND": "РАУНД", "ROUNDS": "РАУНДОВ", "WHO AM I?": "КТО Я?", "SHOOT THE RIGHT NAME": "СТРЕЛЯЙ В ПРАВИЛЬНОЕ ИМЯ", "CORRECT!": "ВЕРНО!", "WRONG!": "НЕВЕРНО!", "ACCESS GRANTED": "ДОСТУП ОТКРЫТ", "THE DOOR IS OPEN": "ДВЕРЬ ОТКРЫТА", "MONSTER QUIZ": "ВИКТОРИНА МОНСТРОВ", "I am a GIANT green strongman. I was sleeping in the corner of the biggest room.": "Я ОГРОМНЫЙ зелёный силач. Я спал в углу самой большой комнаты.", "We are two heads on one body: a turtle and a chameleon.": "Мы — две головы на одном теле: черепаха и хамелеон.", "I am a spider girl with long legs. My room is full of webs.": "Я девочка-паук с длинными ногами. Моя комната вся в паутине.", "I am half kitty and half dinosaur. I was sleeping on the sand.": "Я наполовину кошка, наполовину динозавр. Я спала на песке.", "I am a jester. I love jokes and I am kind — you can talk to me.": "Я шут. Я люблю шутки, и я добрый — со мной можно поговорить.", "I am a polite gentleman. My name starts with the word “Sir”.": "Я вежливый джентльмен. Моё имя начинается со слова «Sir».", "I am a red devil. I grabbed you, but the green gas stopped me.": "Я красный дьявол. Я схватил тебя, но зелёный газ меня остановил.", "I walk in the sewer and I have big claws. I am afraid of screams.": "Я хожу по канализации, и у меня большие клешни. Я боюсь крика.", "We are small and we sat in cages in the prison. You are one of us!": "Мы маленькие и сидели в клетках в тюрьме. Ты — один из нас!", "I woke you up in the prison: “Rise and shine, you disgusting little thing.”": "Я разбудил тебя в тюрьме: «Подъём, мерзкое маленькое создание».", "Continue — Location 3: the sea": "Продолжить — Локация 3: море", "Time": "Время", "Scanners": "Сканеры", "Skip": "Пропустить", "<i>The sea… palm trees and the sun. Where am I?</i>": "<i>Море… пальмы и солнце. Где я?</i>", "Walk to the water": "Подойди к воде", "ENTERING CODE": "ВВОД КОДА", "MISSION": "ЗАДАНИЕ", "PARKOUR ON THE BARRELS!": "ПАРКУР ПО БОЧКАМ!", "DON'T TOUCH THE WATER — OR YOU LOSE!": "НЕ ТРОГАЙ ВОДУ — ИЛИ ПРОИГРАЕШЬ!", "YOU HAVE 5 MINUTES!": "У ТЕБЯ 5 МИНУТ!", "ACTIVATE ALL 5 SCANNERS ON DIFFERENT ISLANDS!": "ВКЛЮЧИ ВСЕ 5 СКАНЕРОВ НА РАЗНЫХ ОСТРОВАХ!", "ALL SCANNERS ACTIVE!": "ВСЕ СКАНЕРЫ ВКЛЮЧЕНЫ!", "TIME IS UP": "ВРЕМЯ ВЫШЛО", "SCANNERS": "СКАНЕРЫ", "SCANNER": "СКАНЕР", "Jump on the barrels! Activate all 5 scanners. Don't touch the water!": "Прыгай по бочкам! Включи все 5 сканеров. Не трогай воду!", "Don't touch the water! Jump from barrel to barrel": "Не трогай воду! Прыгай с бочки на бочку", "Try again! 5 minutes — activate all 5 scanners": "Ещё раз! 5 минут — включи все 5 сканеров", "<i>Stinger Flynn gives you a present: a red card!</i>": "<i>Стингер Флинн дарит тебе подарок — красную карточку!</i>", "Take the red card": "Взять красную карточку", "Jump to the building on the big island": "Прыгай к зданию на большом острове", "Use the red card": "Приложить красную карточку", "Locked — you need a card": "Закрыто — нужна карточка", "You need a key card": "Нужна карточка", "Go inside…": "Заходи внутрь…", "CHAPTER 1": "ГЛАВА 1", "THE END": "КОНЕЦ", "This game made by": "Эту игру сделала", "company": "компания", "and": "и", "Chapter one end": "Конец первой главы", "Go check Chapter 2 — it's already open!": "Заходи в Главу 2 — она уже открыта!", "MONSTERS": "МОНСТРЫ", "Thanks for playing!": "Спасибо, что играл!", "You are the best!": "Ты лучший!", "A big orange one-eyed octopus. He lives in the sea, turned on the TV and gave you the red card.": "Большой оранжевый одноглазый осьминог. Живёт в море, включил телевизор и подарил тебе красную карточку.", "Bittergiggle drank the potion and became a monster. His head opens in two!": "Биттергиггл выпил зелье и стал монстром. Его голова раскрывается надвое!", "Locked": "Закрыто", "Finish Part 1 (all the way to the credits) to open Part 2": "Пройди Часть 1 до самых титров, чтобы открыть Часть 2", "PART 2": "ЧАСТЬ 2", "LOCATION 1": "ЛОКАЦИЯ 1", "PART 2 · LOCATION 1": "ЧАСТЬ 2 · ЛОКАЦИЯ 1", "Run through the door! Don't let him catch you!": "Беги в дверь! Не дай ему тебя поймать!", "Checkpoint": "Чекпоинт", "HE CAUGHT YOU": "ОН ТЕБЯ ПОЙМАЛ", "Run!": "Беги!", "What happened? Go and look…": "Что случилось? Иди посмотри…", "<i>Syringeon healed Bittergiggle… he is normal again.</i>": "<i>Сирингеон вылечил Биттергиггла… он снова обычный.</i>", "Walk along the corridor — there are stairs at the end. Go down.": "Иди по коридору — в конце лестница. Спускайся вниз.", "Continue — Part 2: the bunker": "Продолжить — Часть 2: бункер", "Continue — Part 2: the button room": "Продолжить — Часть 2: комната с кнопками", "PART 2 · LOCATION 2": "ЧАСТЬ 2 · ЛОКАЦИЯ 2", "Walk along the corridor — there are stairs at the end. Go down to the door.": "Иди по коридору — в конце лестница. Спустись к двери.", "Open the door": "Открыть дверь", "A long bunker… walk on, and read the walls.": "Длинный бункер… иди вперёд и читай надписи на стенах.", "Pull the lever": "Потянуть рычаг", "Run! Through the open gate — don't let him catch you!": "Беги! Через открытую решётку — не дай ему поймать тебя!", "A pit! There is a gun on the other side — JUMP!": "Обрыв! На той стороне пистолет — ПРЫГАЙ!", "JUMP!": "ПРЫГАЙ!", "<i>Clawrenzo is dead. There is a door behind you.</i>": "<i>Клоренцо мёртв. Сзади тебя дверь.</i>", "<i>A dark green room… a huge TV, barrels — and 30 big buttons on the floor.</i>": "<i>Тёмно-зелёная комната… огромный телевизор, бочки — и 30 больших кнопок на полу.</i>", "Pick up the remote from the box": "Возьми пульт с ящика", "Take the card": "Взять карту", "Use the card": "Приложить карту", "It needs a key card": "Нужна ключ-карта", "Find the key card first": "Сначала найди ключ-карту", "<i>The shock remote! But it is empty.</i>": "<i>Шок-пульт! Но он разряжен.</i>", "Charge the remote on the charger next to the box": "Заряди пульт на зарядке рядом с ящиком", "Charged! Shoot the big TV — tap it or press FIRE": "Заряжено! Стрельни в большой телевизор — нажми на него или на кнопку ОГОНЬ", "Charged! Shoot the big TV — aim and click": "Заряжено! Стрельни в большой телевизор — прицелься и кликни", "Shoot the BIG TV on the wall": "Стреляй в БОЛЬШОЙ телевизор на стене", "Step ONLY on the numbers shown on the TV. Walk between the other buttons!": "Наступай ТОЛЬКО на номера с телевизора. Остальные кнопки обходи по проходам!", "THE DOCTOR GOT YOU": "ДОКТОР ТЕБЯ ДОСТАЛ", "All 10 rounds done! The door is open — take the key card": "Все 10 раундов пройдены! Дверь открыта — забери ключ-карту", "Open the door with the card": "Открой дверь картой", "Charge the remote again and shoot the TV to try again": "Снова заряди пульт и стрельни в телевизор, чтобы попробовать ещё раз", "round": "раунд", "Continue — Part 2: Location 3": "Продолжить — Часть 2: локация 3", "Continue — Part 2: the long corridor": "Продолжить — Часть 2: длинный коридор", "PART 2 · LOCATION 3": "ЧАСТЬ 2 · ЛОКАЦИЯ 3", "Go through the door. JUMP over the low barriers!": "Иди в дверь. ПЕРЕПРЫГИВАЙ низкие барьеры!", "<i>Something is hitting the wall behind you…</i>": "<i>Что-то бьёт в стену позади тебя…</i>", "RUN! Jump over the barriers!": "БЕГИ! Перепрыгивай барьеры!", "HELLISH BANBAN GOT YOU": "АДСКИЙ БАНБАН ТЕБЯ ПОЙМАЛ", "Save the shots for the big room!": "Береги выстрелы для большой комнаты!", "No energy left — dodge him!": "Заряд кончился — уворачивайся!", "Turn around and SHOOT him with the shock remote!": "Развернись и СТРЕЛЯЙ в него из шок-пульта!", "SHOOT!": "СТРЕЛЯЙ!", "<i>Hellish Banban… turned back into Banban. Hurt, but alive.</i>": "<i>Адский Банбан… снова стал Банбаном. Раненый, но живой.</i>", "A door opened at the far end of the hall — go through it": "В конце зала открылась дверь — иди туда", "Continue — Part 2: Location 4": "Продолжить — Часть 2: локация 4", "Continue — Part 2: the prison chase": "Продолжить — Часть 2: погоня в тюрьме", "LOCATION 4": "ЛОКАЦИЯ 4", "PART 2 · LOCATION 4": "ЧАСТЬ 2 · ЛОКАЦИЯ 4", "Throw": "Бросок", "Take a syringe": "Взять шприц", "A grey prison again… walk along the cells.": "Опять тюрьма, только серая… иди вдоль камер.", "<i>Someone in the cell is watching you…</i>": "<i>Кто-то в камере смотрит на тебя…</i>", "<b>Nabnab</b>  <i>“LET'S BE FRIENDS — HELP ME TO ESCAPE”</i>": "<b>Набнаб</b>  <i>«ДАВАЙ ДРУЖИТЬ — ПОМОГИ МНЕ СБЕЖАТЬ»</i>", "<i>His smile is too wide… You don't like him. You don't trust him.</i>": "<i>Его улыбка слишком широкая… Он тебе не нравится. Ты ему не веришь.</i>", "Take a syringe from the cart — then THROW it at Nabnab!": "Возьми шприц с тележки — и БРОСЬ его в Набнаба!", "Aim at Nabnab and THROW — tap him or press THROW": "Целься в Набнаба и БРОСАЙ — нажми на него или на кнопку БРОСОК", "Missed! Take another syringe from the cart": "Мимо! Возьми ещё один шприц с тележки", "Missed! Grab another syringe from the floor": "Мимо! Подбери ещё один шприц с пола", "Missed!": "Мимо!", "<i>Nabnab is changing…</i>": "<i>Набнаб меняется…</i>", "RUN! Through the gate — down the stairs!": "БЕГИ! Через решётку — вниз по лестнице!", "INJECTED NABNAB GOT YOU": "ИНЪЕЦИРОВАННЫЙ НАБНАБ ТЕБЯ ПОЙМАЛ", "Find the BLUE syringe — the antidote! Then THROW it at him!": "Найди СИНИЙ шприц — противоядие! И БРОСЬ его в него!", "THROW!": "БРОСАЙ!", "The ANTIDOTE! Turn around and THROW it at him!": "ПРОТИВОЯДИЕ! Развернись и БРОСЬ его в него!", "<i>Injected Nabnab… turned back into Nabnab. He is lying in the blue goo.</i>": "<i>Инъецированный Набнаб… снова стал Набнабом. Он лежит в синей жидкости.</i>", "Walk up to Nabnab": "Подойди к Набнабу", "<b>Nabnab</b>": "<b>Набнаб</b>", "A door opened under the EXIT sign — go on…": "Под табличкой EXIT открылась дверь — иди дальше…", "YOU FELL": "ТЫ УПАЛ", "CAREFUL — THE PIT!": "ОСТОРОЖНО — ЯМА!", "Run! At the pit — JUMP!": "Беги! У ямы — ПРЫГАЙ!", "The graphics stopped": "Графика остановилась", "The iPad ran out of graphics memory. Reload the game — your progress is saved.": "У планшета закончилась память для графики. Перезагрузи игру — твоё прохождение сохранено.", "Reload": "Перезагрузить", "LOCATION 5": "ЛОКАЦИЯ 5", "An old school… broken lockers everywhere. Go to the door at the end.": "Старая школа… везде поломанные шкафчики. Иди к двери в конце коридора.", "A maze of bushes… find the way out. Low bushes? Press CROUCH!": "Лабиринт из кустов… найди выход. Низкие кусты? Нажми ПРИСЕСТЬ!", "<i>Someone is sitting in the cage…</i>": "<i>Кто-то сидит в клетке…</i>", "<b>Flumbo</b>": "<b>Фламбо</b>", "Flumbo opened a door — go through it": "Фламбо открыл дверь — иди туда", "The puzzle room…": "Комната с головоломкой…", "<i>Pipes, barrels of liquid, a syringe… and something huge behind the glass.</i>": "<i>Трубы, бочки с жидкостью, шприц… и что-то огромное за стеклом.</i>", "Read the TV. Tap a barrel to fill the syringe, then tap the right pipe": "Читай телевизор. Нажми на бочку, чтобы набрать шприц, потом нажми на нужную трубу", "TAMATAKI & CHAMATAKI ATE YOU": "ТАМАТАКИ И ЧАМАТАКИ СЪЕЛИ ТЕБЯ", "Try again — read the WORDS carefully": "Ещё раз — внимательно читай СЛОВА", "A little door opened — take the key card": "Открылась маленькая дверца — возьми карту", "Take the key card": "Взять карту", "Go back to Flumbo and open his cage with the card": "Вернись к Фламбо и открой его клетку картой", "Open the cage with the card": "Открыть клетку картой", "Flumbo is free. Go back to the puzzle room together": "Фламбо свободен. Идите вместе в комнату с головоломкой", "Hide in the big wardrobe with Flumbo — and close the door!": "Спрячься с Фламбо в большой шкаф — и закрой дверь!", "Hide in the wardrobe with Flumbo": "Спрятаться в шкаф с Фламбо", "<i>Shhh… something is coming.</i>": "<i>Тсс… что-то идёт.</i>", "<i>Where am I…? A huge, bright room. A giant door far ahead.</i>": "<i>Где я…? Огромная светлая комната. Впереди гигантская дверь.</i>", "Follow the road to the giant door": "Иди по дороге к гигантской двери", "Five giant red buttons… what do they do? (to be continued)": "Пять огромных красных кнопок… что они делают? (продолжение следует)", "A little house up here… (to be continued)": "Тут наверху домик… (продолжение следует)", "A huge dark forest… (to be continued)": "Огромный тёмный лес… (продолжение следует)", "Fill the syringe": "Набрать в шприц", "Pour into the pipe": "Залить в трубу", "CLEAR!": "ПРОЙДЕН!", "ALL DONE": "ВСЁ ГОТОВО", "TAKE THE KEY CARD": "ВОЗЬМИ КАРТУ", "READ THE WORDS — NOT THE COLOURS!": "ЧИТАЙ СЛОВА — НЕ СМОТРИ НА ЦВЕТ!", "DO EXACTLY WHAT THE SCREEN SAYS": "ДЕЛАЙ ТОЧНО ТО, ЧТО ГОВОРИТ ЭКРАН", "TAKE THE ": "ВОЗЬМИ ", " LIQUID": " ЖИДКОСТЬ", "POUR IT INTO THE ": "ЗАЛЕЙ В ", " PIPE": " ТРУБУ", "acc:GREEN": "ЗЕЛЁНУЮ", "acc:BLUE": "СИНЮЮ", "acc:RED": "КРАСНУЮ", "acc:YELLOW": "ЖЁЛТУЮ", "acc:RUSTY": "РЖАВУЮ", "acc:PURPLE": "ФИОЛЕТОВУЮ", "sign:GREEN": "ЗЕЛЁНАЯ", "sign:BLUE": "СИНЯЯ", "sign:RED": "КРАСНАЯ", "sign:YELLOW": "ЖЁЛТАЯ", "sign:RUSTY": "РЖАВАЯ", "sign:PURPLE": "ФИОЛЕТ.", "Too low to stand up here": "Тут слишком низко, чтобы встать", "Crouch": "Присесть", "Continue — Part 2: Location 5": "Продолжить — Часть 2: Локация 5", "Continue — Part 2: the pipe puzzle": "Продолжить — Часть 2: головоломка с трубами", "Continue — Part 2: the bright hall": "Продолжить — Часть 2: светлый зал", "A low bush! Press CROUCH to crawl under it": "Низкий куст! Нажми ПРИСЕСТЬ, чтобы пролезть под ним", "<i>Where am I…? A huge dark room… a whole forest inside it.</i>": "<i>Где я…? Огромная тёмная комната… а внутри целый лес.</i>", "Follow the road to the red door": "Иди по дороге к красной двери", "A red door and five giant red buttons… what do they do? (to be continued)": "Красная дверь и пять огромных красных кнопок… что они делают? (продолжение следует)", "Old rusty pipes go up to a little house… JUMP from pipe to pipe!": "Старые ржавые трубы ведут к домику наверху… ПРЫГАЙ с трубы на трубу!", "Fir trees everywhere… a dark forest inside a room (to be continued)": "Везде ёлки… тёмный лес прямо в комнате (продолжение следует)", "Press the button": "Нажать кнопку", "<i>…you feel someone behind you.</i>": "<i>…ты чувствуешь, что кто-то стоит сзади.</i>", "Nabnab is watching you…": "Набнаб смотрит на тебя…", "He left… (to be continued)": "Он ушёл… (продолжение следует)", "A long dark room… there is a button at the far end": "Длинная тёмная комната… в конце на стене кнопка", "DON'T LOOK BEHIND YOU": "НЕ ОБОРАЧИВАЙСЯ", "PRESS": "НАЖМИ", "RUN — or SHOOT the doctor with the remote, TWICE!": "БЕГИ — или СТРЕЛЯЙ в доктора из пульта, ДВА РАЗА!", "He fell! Shoot him AGAIN!": "Он упал! Стреляй ещё раз!", "You beat the doctor! The door is open — take the key card": "Ты победил доктора! Дверь открыта — забери ключ-карту", "<i>…you feel someone watching you.</i>": "<i>…ты чувствуешь, что кто-то на тебя смотрит.</i>", "Nabnab is watching you from behind the corner…": "Набнаб следит за тобой из-за угла…", "He disappeared… Far away, a button by the red door turned GREEN!": "Он исчез… А далеко у красной двери одна кнопка стала ЗЕЛЁНОЙ!", "Ultra": "Ультра", "Glow, smooth edges, rich colours": "Свечение, гладкие края, яркие цвета", "Ultra graphics do not work on this device — using Best": "Ультра графика не работает на этом устройстве — включена Лучшая", "Take the flashlight": "Взять фонарик", "Take the flashlight first": "Сначала возьми фонарик", "Take the flashlight first! It is on the floor by the door.": "Сначала возьми фонарик! Он лежит на полу у двери.", "A long white corridor… where does it go?": "Длинный белый коридор… куда он ведёт?", "The flashlight is yours.": "Фонарик теперь твой.", "A flashlight! Now press the big red button in the middle… if you dare.": "Фонарик! Теперь нажми большую красную кнопку в центре… если не боишься.", "<i>A huge room… fifty metres… square holes in all the walls…</i>": "<i>Огромная комната… пятьдесят метров… квадратные дыры во всех стенах…</i>", "<i>…and a flashlight on the floor.</i>": "<i>…и фонарик на полу.</i>", "SHINE THE LIGHT ON HIM!": "ПОСВЕТИ НА НЕГО!", "He comes out of the holes. Aim the flashlight at him before he reaches you!": "Он вылезает из дыр. Направь на него фонарик, пока он до тебя не добрался!", "Checkpoint! If he gets you, you start from here:": "Сохранение! Если он тебя поймает, начнёшь отсюда:", "Again from": "Снова с", "Keep turning around — he can come from behind.": "Оглядывайся — он может вылезти сзади.", "HELLISH BANBAN ATE YOU": "АДСКИЙ БАНБАН ТЕБЯ СЪЕЛ", "The way to the stairs is open! Go up to the 2nd floor.": "Путь к лестнице открыт! Поднимайся на 2 этаж.", "Far away, another button by the red door turned GREEN!": "Далеко у красной двери ещё одна кнопка стала ЗЕЛЁНОЙ!", "The 2nd floor: a maze of corridors… find the button!": "2 этаж: лабиринт из коридоров… найди кнопку!", "A map! There is a small door in the west wall of the forest…": "Карта! В западной стене леса есть маленькая дверь…", "White walls… \"IT HATES THE LIGHT\"…": "Белые стены… «ОНО БОИТСЯ СВЕТА»…", "Press the big red button in the middle… and shine the light on him!": "Нажми большую красную кнопку в центре… и свети на него!", "The button is pressed. Go back down to the forest.": "Кнопка нажата. Спускайся обратно в лес.", "Back in the dark forest…": "Снова в тёмном лесу…", "Fir trees everywhere… there is a map on the wall by the red door": "Ёлки повсюду… у красной двери на стене висит карта", "Banished": "Прогнал", "Continue — Part 2: Room 50": "Продолжить — Часть 2: Комната 50", "Continue — Part 2: the 2nd floor maze": "Продолжить — Часть 2: лабиринт на 2 этаже", "Continue — Part 2: the dark forest": "Продолжить — Часть 2: тёмный лес", "STAFF ONLY": "ТОЛЬКО ДЛЯ ПЕРСОНАЛА", "ROOM 50": "КОМНАТА 50", "DON'T PRESS": "НЕ НАЖИМАТЬ", "2ND FLOOR": "2 ЭТАЖ", "IT HATES\nTHE LIGHT": "ОНО БОИТСЯ\nСВЕТА", "DON'T LET IT\nREACH YOU": "НЕ ДАЙ ЕМУ\nДОБРАТЬСЯ", "SHINE ON IT 50 TIMES": "ПОСВЕТИ НА НЕГО 50 РАЗ", "FIND THE BUTTON": "НАЙДИ КНОПКУ", "DANGER": "ОПАСНО", "FOREST HALL": "ЛЕСНОЙ ЗАЛ", "— MAP —": "— КАРТА —", "RED DOOR": "КРАСНАЯ ДВЕРЬ", "HOUSE": "ДОМИК", "DOOR": "ДВЕРЬ", "NO ENTRY": "ВХОДА НЕТ", "YOU ARE HERE": "ТЫ ЗДЕСЬ", "START": "СТАРТ", "SURVIVE!": "ВЫЖИВИ!", "The game was slow — graphics set lower so you can move fast": "Игра тормозила — графика стала ниже, чтобы ты ходил быстро", "Pictures per second": "Кадров в секунду", "Run": "Бег", "Continue scene": "Продолжить сцену", "The prison": "Тюрьма", "The cave": "Пещера", "The sewer": "Канализация", "The puzzle room": "Комната с головоломкой", "The sea": "Море", "The hospital": "Больница", "The bunker": "Бункер", "The button room": "Комната с кнопками", "Flynn's pool": "Бассейн Флинна", "The long corridor": "Длинный коридор", "The grey prison": "Серая тюрьма", "The prison chase": "Погоня в тюрьме", "The old school": "Старая школа", "The pipe puzzle": "Головоломка с трубами", "The dark forest": "Тёмный лес", "Room 50": "Комната 50", "The 2nd floor maze": "Лабиринт на 2 этаже", "GAME ROOM": "ИГРОВАЯ", "ONE WRONG STEP…": "ОДИН НЕВЕРНЫЙ ШАГ…", "…AND THE CLAW\nTAKES YOU": "…И КЛЕШНЯ\nЗАБЕРЁТ ТЕБЯ", "WRONG STEP\n= THE CLAW": "НЕВЕРНЫЙ ШАГ\n= КЛЕШНЯ", "SHOOT THE TV.\nSTEP ONLY WHERE\nIT SHOWS YOU.": "СТРЕЛЬНИ В ТЕЛЕВИЗОР.\nНАСТУПАЙ ТОЛЬКО ТУДА,\nКУДА ОН ПОКАЖЕТ.", "THE LAST ONE": "ПОСЛЕДНИЙ", "IT IS WATCHING YOU": "ОНА СЛЕДИТ ЗА ТОБОЙ", "A dark green corridor… you hear music box sounds behind the walls…": "Тёмно-зелёный коридор… за стенами играет музыка…", "<i>The shock remote! And it is full.</i>": "<i>Шоковый пульт! И он заряжен.</i>", "Shoot the TV above the far door — tap it!": "Стрельни в телевизор над дальней дверью — нажми на него!", "Shoot the TV above the far door — aim and click!": "Стрельни в телевизор над дальней дверью — прицелься и нажми!", "<i>A long green room… a TV at the far end…</i>": "<i>Длинная зелёная комната… в конце телевизор…</i>", "<i>…thirty buttons on the floor…</i>": "<i>…тридцать кнопок на полу…</i>", "<i>…and the claw. Again.</i>": "<i>…и клешня. Опять.</i>", "Shoot the TV above the far door!": "Стрельни в телевизор над дальней дверью!", "Shoot the TV above the far door": "Стрельни в телевизор над дальней дверью", "Walk (or jump) ONLY on the buttons the TV shows! A wrong one = the claw.": "Иди (или прыгай) ТОЛЬКО по кнопкам, которые показывает телевизор! Не та кнопка = клешня.", "Round 2: a new way. Look at the TV!": "Раунд 2: новый путь. Смотри на телевизор!", "The last round! Careful…": "Последний раунд! Осторожно…", "ALL 3 ROUNDS!": "ВСЕ 3 РАУНДА!", "All 3 rounds done! The door is open… there is a button inside.": "Все 3 раунда пройдены! Дверь открыта… внутри кнопка.", "Round": "Раунд", "done! The door is open — go on to the next room.": "пройден! Дверь открыта — иди в следующую комнату.", "THE CLAW GOT YOU": "КЛЕШНЯ ПОЙМАЛА ТЕБЯ", "Shoot the TV again to try again": "Стрельни в телевизор ещё раз, чтобы попробовать снова", "BUTTON": "КНОПКА", "Far away, button number 3 by the huge red door turned GREEN!": "Далеко, у огромной красной двери, кнопка номер 3 стала ЗЕЛЁНОЙ!", "A dark green corridor… \"ONE WRONG STEP…\"": "Тёмно-зелёный коридор… «ОДИН НЕВЕРНЫЙ ШАГ…»", "Round 2! A new TV, a new claw. Shoot the TV!": "Раунд 2! Новый телевизор, новая клешня. Стрельни в телевизор!", "Round 3 — the last one. Shoot the TV!": "Раунд 3 — последний. Стрельни в телевизор!", "The button is pressed. Go back to the forest.": "Кнопка нажата. Возвращайся в лес.", "A little room… one button on the wall. Press it!": "Маленькая комната… одна кнопка на стене. Нажми её!", "Press the button on the wall!": "Нажми кнопку на стене!", "shoot the TV above the far door!": "стрельни в телевизор над дальней дверью!", "SHOOT ME": "СТРЕЛЬНИ", "LOOK…": "СМОТРИ…", "EXIT": "ВЫХОД", "ALL 3 DONE!": "ВСЁ ПРОЙДЕНО!", "The claw rooms": "Комнаты с клешнёй", "A map! There are doors in the WEST and in the EAST wall of the forest…": "Карта! В ЗАПАДНОЙ и в ВОСТОЧНОЙ стене леса есть двери…", "TV ROOM": "ТЕЛЕВИЗОРЫ", "DON'T BLINK": "НЕ МОРГАЙ", "SHOOT THEM ALL": "СТРЕЛЯЙ ВО ВСЕХ", "FIVE ROUNDS": "ПЯТЬ РАУНДОВ", "Black walls… a long black corridor.": "Чёрные стены… длинный чёрный коридор.", "<i>A black room… a huge TV on the wall…</i>": "<i>Чёрная комната… огромный телевизор на стене…</i>", "<i>…and five little TVs hanging in the dark.</i>": "<i>…и пять маленьких телевизоров висят в темноте.</i>", "Shoot the big TV on the wall!": "Стрельни в большой телевизор на стене!", "Pick up the remote from the black box by the door": "Возьми пульт с чёрного ящика у двери", "Shoot the green READY button on the TV!": "Стрельни в зелёную кнопку READY на телевизоре!", "Shoot the big TV on the wall": "Стрельни в большой телевизор на стене", "5 ROUNDS! Shoot the green READY button on the TV when you are ready.": "5 РАУНДОВ! Стрельни в зелёную кнопку READY, когда будешь готов.", "Shoot every TV once! A TV you got turns GREEN with a tick.": "Попади в каждый телевизор! Тот, в который попал, станет ЗЕЛЁНЫМ с галочкой.", "ALL 5 ROUNDS!": "ВСЕ 5 РАУНДОВ!", "Round 2: faster!": "Раунд 2: быстрее!", "Round 4: very fast!": "Раунд 4: очень быстро!", "The last round: SUPER FAST!": "Последний раунд: СУПЕР БЫСТРО!", "All 5 rounds! The door under the big TV is open…": "Все 5 раундов! Дверь под большим телевизором открыта…", "Press the button!": "Нажми кнопку!", "Far away, button number 4 by the huge red door turned GREEN!": "Далеко, у огромной красной двери, кнопка номер 4 стала ЗЕЛЁНОЙ!", "Black walls… \"DON'T BLINK\"…": "Чёрные стены… «НЕ МОРГАЙ»…", "5 ROUNDS": "5 РАУНДОВ", "calm": "спокойно", "faster": "быстрее", "fast": "быстро", "very fast": "очень быстро", "SUPER FAST": "СУПЕР БЫСТРО", "SHOOT ALL 5 TVs!": "ПОПАДИ ВО ВСЕ 5!", "Go through the door under the big TV… Bittergiggle is waiting.": "Иди в дверь под большим телевизором… там ждёт Биттергиггл.", "The black TV room": "Чёрная комната с телевизорами", "KEY CARD": "КЛЮЧ-КАРТА", "KEY": "КАРТА", "OPEN": "ОТКРЫТО", "SCAN…": "СКАН…", "LOCKED": "ЗАКРЫТО", "KEEP OUT": "НЕ ВХОДИТЬ", "DON'T GO IN THERE": "НЕ ХОДИ ТУДА", "FIREWORKS — DANGER": "ФЕЙЕРВЕРК — ОПАСНО", "LOAD": "ЗАРЯДИ", "AND FIRE": "И СТРЕЛЯЙ", "EXIT → FOREST": "ВЫХОД → ЛЕС", "RUN": "БЕГИ", "DON'T STOP": "НЕ ОСТАНАВЛИВАЙСЯ", "FASTER": "БЫСТРЕЕ", "IT IS BEHIND YOU": "ОНО СЗАДИ", "KEEP GOING": "НЕ СТОЙ", "ALMOST": "ПОЧТИ", "It opens the door in the WEST wall (STAFF ONLY).": "Она открывает дверь в ЗАПАДНОЙ стене (STAFF ONLY).", "It opens the door in the EAST wall (GAME ROOM).": "Она открывает дверь в ВОСТОЧНОЙ стене (ИГРОВАЯ).", "It opens the 2nd door in the WEST wall (the purple one).": "Она открывает 2-ю дверь в ЗАПАДНОЙ стене (фиолетовую).", "It opens the door in the SOUTH wall, behind the place where you woke up.": "Она открывает дверь в ЮЖНОЙ стене, позади места, где ты проснулся.", "Scan it on the scanner by that door.": "Приложи её к сканеру у этой двери.", "OPEN!": "ОТКРЫТО!", "Take KEY CARD": "Взять КЛЮЧ-КАРТУ", "Scan KEY CARD": "Сканировать КЛЮЧ-КАРТУ", "Card scanner: needs KEY CARD": "Сканер: нужна КЛЮЧ-КАРТА", "Locked — needs KEY CARD": "Закрыто — нужна КЛЮЧ-КАРТА", "Locked. You need KEY CARD": "Закрыто. Нужна КЛЮЧ-КАРТА", "on the scanner next to the door!": "на сканере рядом с дверью!", "You get it in the little house up on the rusty pipes.": "Она в домике наверху, на ржавых трубах.", "You get it on the stairs after the maze on the 2nd floor.": "Она на лестнице после лабиринта на 2-м этаже.", "You get it in the claw rooms, after the last button.": "Она в комнатах с клешнёй, после последней кнопки.", "Bittergiggle in the black TV room gives it to you.": "Её даст Биттергигл в чёрной комнате с телевизорами.", "Take the firework": "Взять фейерверк", "A big firework rocket! Load it into the CANNON!": "Большая ракета-фейерверк! Заряди её в ПУШКУ!", "FIRE!": "ОГОНЬ!", "Wait… it has to be in the doorway": "Подожди… оно должно застрять в проходе", "Load the firework into the cannon": "Зарядить фейерверк в пушку", "The cannon — take the firework first": "Пушка — сначала возьми фейерверк", "Wait until it is stuck in the doorway — then FIRE!": "Подожди, пока оно застрянет в проходе — и СТРЕЛЯЙ!", "Take the firework from the floor by the crate first!": "Сначала возьми фейерверк с пола у ящика!", "EXIT — go back to the forest": "ВЫХОД — назад в лес", "Orange walls… a long, long corridor. It is very quiet…": "Оранжевые стены… длинный-длинный коридор. Очень тихо…", "The cannon is loaded! Press it again to FIRE — right into its mouth!": "Пушка заряжена! Нажми ещё раз — ОГОНЬ прямо ему в рот!", "The cannon is loaded!": "Пушка заряжена!", "<i>…something is breathing in the dark.</i>": "<i>…в темноте кто-то дышит.</i>", "RUN! Follow the arrows!": "БЕГИ! Беги по стрелкам!", "RUN!!! Turn LEFT and follow the arrows — don't stop!": "БЕГИ!!! Поворачивай НАЛЕВО и беги по стрелкам — не останавливайся!", "CHAMATAKI ATE YOU": "ЧАМАТАКИ СЪЕЛ ТЕБЯ", "Again! When it comes out of the dark — turn LEFT and RUN. Follow the arrows to the end!": "Ещё раз! Когда оно выйдет из темноты — поворачивай НАЛЕВО и БЕГИ. Беги по стрелкам до конца!", "BOOM!": "БУМ!", "BOOM!!! Chamataki exploded! The door behind the cannon opened — press the last button!": "БУМ!!! Чаматаки взорвался! Дверь за пушкой открылась — нажми последнюю кнопку!", "ALL 5 BUTTONS ARE GREEN! Take the EXIT and go to the huge red door in the forest…": "ВСЕ 5 КНОПОК ЗЕЛЁНЫЕ! Иди в ВЫХОД и к огромной красной двери в лесу…", "Far away, the top button by the huge red door turned GREEN!": "Далеко, верхняя кнопка у огромной красной двери стала ЗЕЛЁНОЙ!", "Back in the forest. All 5 buttons are green… go to the huge red door at the end of the road!": "Снова в лесу. Все 5 кнопок зелёные… иди к огромной красной двери в конце дороги!", "Back in the forest.": "Снова в лесу.", "It is STUCK in the doorway! Take the FIREWORK by the crate and load the CANNON!": "Оно ЗАСТРЯЛО в проходе! Возьми ФЕЙЕРВЕРК у ящика и заряди ПУШКУ!", "The button is pressed. Take the EXIT back to the forest.": "Кнопка нажата. Иди в ВЫХОД — назад в лес.", "Press the last button behind the cannon!": "Нажми последнюю кнопку за пушкой!", "The orange corridor… be ready to RUN.": "Оранжевый коридор… будь готов БЕЖАТЬ.", "<i>Someone is standing by the red door…</i>": "<i>У красной двери кто-то стоит…</i>", "<i>…Banban?! He has only one eye… and blue spots all over him.</i>": "<i>…Банбан?! У него только один глаз… и он весь в синих пятнах.</i>", "<i>The huge red door is open… what is in there?</i>": "<i>Огромная красная дверь открыта… что там внутри?</i>", "TO BE CONTINUED…": "ПРОДОЛЖЕНИЕ СЛЕДУЕТ…", "He disappeared… A button by the red door turned GREEN — and KEY CARD 2 is lying on the floor here. Take it!": "Он исчез… Кнопка у красной двери стала ЗЕЛЁНОЙ — а тут на полу лежит КЛЮЧ-КАРТА 2. Возьми её!", "All 5 buttons are green…": "Все 5 кнопок зелёные…", "A huge red door and 5 red buttons. Do the rooms one by one to make them all GREEN — start with the little house up on the pipes!": "Огромная красная дверь и 5 красных кнопок. Проходи комнаты по очереди, чтобы все стали ЗЕЛЁНЫМИ — начни с домика наверху на трубах!", "KEY CARD 3 fell onto the stairs — take it on your way down!": "КЛЮЧ-КАРТА 3 упала на лестницу — возьми её, когда будешь спускаться!", "A map! Doors in the WEST, EAST and SOUTH walls… Every door has a card scanner. Start with the little house!": "Карта! Двери в ЗАПАДНОЙ, ВОСТОЧНОЙ и ЮЖНОЙ стенах… У каждой двери сканер для карты. Начни с домика!", "KEY CARD 4 fell on the floor — take it!": "КЛЮЧ-КАРТА 4 упала на пол — возьми её!", "<i>Bittergiggle throws you something… a KEY CARD!</i>": "<i>Биттергигл бросает тебе что-то… КЛЮЧ-КАРТУ!</i>", "Take KEY CARD 5 from the floor!": "Возьми КЛЮЧ-КАРТУ 5 с пола!", "The orange corridor": "Оранжевый коридор"};
   function tr(t){ return lang==='ru' && RU[t]!==undefined ? RU[t] : t; }
   function applyLang(){
     document.documentElement.lang = lang;
@@ -617,7 +619,7 @@ body.no3d .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
   var SCENES=[['start','new','Part 1','The prison'],['cave','continue','Part 1','The cave'],['sewer','continue','Part 1','The sewer'],['puzzle','continue','Part 1','The puzzle room'],['sea','continue','Part 1','The sea'],
     ['part2','part2','Part 2','The hospital'],['bunker','continue','Part 2','The bunker'],['pz2','continue','Part 2','The button room'],['loc3','continue','Part 2',"Flynn's pool"],['loc3c','continue','Part 2','The long corridor'],
     ['loc4','continue','Part 2','The grey prison'],['loc4c','continue','Part 2','The prison chase'],['loc5','continue','Part 2','The old school'],['loc5p','continue','Part 2','The pipe puzzle'],['loc5h','continue','Part 2','The dark forest'],
-    ['loc5b','continue','Part 2','Room 50'],['loc5u','continue','Part 2','The 2nd floor maze'],['loc5k','continue','Part 2','The claw rooms'],['loc5t','continue','Part 2','The black TV room']];
+    ['loc5b','continue','Part 2','Room 50'],['loc5u','continue','Part 2','The 2nd floor maze'],['loc5k','continue','Part 2','The claw rooms'],['loc5t','continue','Part 2','The black TV room'],['loc5e','continue','Part 2','The orange corridor']];
   var SIDS=SCENES.map(function(x){return x[0];});
   function reached(){ var r=null; try{ r=JSON.parse(localStorage.getItem('pp-reached')||'null'); }catch(e){}
     if(!Array.isArray(r)){ r=['start']; var pr=getProg(), last=0; if(pr&&pr.loc===2){ last=SIDS.indexOf(pr.cp==='loc5f'?'loc5u':pr.cp); if(last<0) last=0; } if(p2Open()) last=Math.max(last,SIDS.indexOf('part2')); for(var i=1;i<=last;i++) r.push(SIDS[i]); }
@@ -2160,8 +2162,8 @@ function buildWorld2() {
   for (const k of Object.keys(Bt)) { const [zone, key] = k.split('|'); if (!Bt[k].empty()) L2.statics.push({ mesh: R.fromGeo(Bt[k]), mat: M[key] || M.concrete, zone, key }); delete Bt[k]; }
   { const bg = new Geo(); bg.beam(1, 0.15, 0.55, 16); L2.beamUnit = R.fromGeo(bg); }
   L2.T = T; L2.sky = W1.sky;
-  L2.zoneList = ['cave', 'r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7', 'r8', 'shaft', 'sewer', 'pz', 'sea', 'house', 'hosp', 'bunk', 'pz2', 'f3', 'f4', 'f5s', 'f5m', 'f5r', 'f5p', 'f5h', 'f5c', 'f5b', 'f5u', 'f5k', 'f5t'];
-  L2.neighbors = { cave: ['r1'], r1: ['cave', 'r2'], r2: ['r1', 'r3'], r3: ['r2', 'r4'], r4: ['r3', 'r5'], r5: ['r4', 'r6'], r6: ['r5', 'r7'], r7: ['r6', 'r8'], r8: ['r7', 'shaft'], shaft: ['r8'], sewer: [], pz: [], sea: ['house'], house: ['sea'], hosp: [], bunk: ['pz2'], pz2: ['bunk'], f3: [], f4: [], f5s: ['f5m'], f5m: ['f5s', 'f5r'], f5r: ['f5m', 'f5p'], f5p: ['f5r'], f5h: ['f5c', 'f5k', 'f5t'], f5c: ['f5h', 'f5b'], f5b: ['f5c', 'f5u'], f5u: ['f5b'], f5k: ['f5h'], f5t: ['f5h'] };
+  L2.zoneList = ['cave', 'r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7', 'r8', 'shaft', 'sewer', 'pz', 'sea', 'house', 'hosp', 'bunk', 'pz2', 'f3', 'f4', 'f5s', 'f5m', 'f5r', 'f5p', 'f5h', 'f5c', 'f5b', 'f5u', 'f5k', 'f5t', 'f5e'];
+  L2.neighbors = { cave: ['r1'], r1: ['cave', 'r2'], r2: ['r1', 'r3'], r3: ['r2', 'r4'], r4: ['r3', 'r5'], r5: ['r4', 'r6'], r6: ['r5', 'r7'], r7: ['r6', 'r8'], r8: ['r7', 'shaft'], shaft: ['r8'], sewer: [], pz: [], sea: ['house'], house: ['sea'], hosp: [], bunk: ['pz2'], pz2: ['bunk'], f3: [], f4: [], f5s: ['f5m'], f5m: ['f5s', 'f5r'], f5r: ['f5m', 'f5p'], f5p: ['f5r'], f5h: ['f5c', 'f5k', 'f5t', 'f5e'], f5c: ['f5h', 'f5b'], f5b: ['f5c', 'f5u'], f5u: ['f5b'], f5k: ['f5h'], f5t: ['f5h'], f5e: ['f5h'] };
   return L2;
 }
 function boulder(g, x, z, s, rr) {
@@ -2170,7 +2172,7 @@ function boulder(g, x, z, s, rr) {
   for (const i of t.i) g.i.push(i + b0); g.smoothNormals(b0, g.p.length / 3);
 }
 function zoneAt(x, z) {
-  if (x < -2600) { const rx = x - F5.X, rz = z - F5.Z; if (rx < -230.2) return rz < -228 ? 'f5t' : rx > -269.8 ? 'f5c' : rz > -165.05 ? 'f5u' : 'f5b'; if (rx > -109.9 && rz < -150) return 'f5k'; return rx < -100 ? 'f5h' : rz > -60.15 ? 'f5s' : rz > -102.2 ? 'f5m' : rx > 10.2 ? 'f5p' : 'f5r'; }
+  if (x < -2600) { const rx = x - F5.X, rz = z - F5.Z; if (rx < -230.2) return rz < -228 ? 'f5t' : rx > -269.8 ? 'f5c' : rz > -165.05 ? 'f5u' : 'f5b'; if (rx > -109.9 && rz < -150) return 'f5k'; if (rz > -49.85 && rx < -60) return 'f5e'; return rx < -100 ? 'f5h' : rz > -60.15 ? 'f5s' : rz > -102.2 ? 'f5m' : rx > 10.2 ? 'f5p' : 'f5r'; }
   if (x < -2200) return 'f4';
   if (x < -1800) return 'f3';
   if (x < -1400) return bunkZone(x, z);
@@ -3703,11 +3705,13 @@ const ATMO2 = {
   f5b: { fog: [0.018, 0.018, 0.022], d: 0.011, sky: [0.07, 0.07, 0.075], gnd: [0.045, 0.043, 0.042] },
   f5u: { fog: [0.03, 0.03, 0.028], d: 0.04, sky: [0.08, 0.08, 0.075], gnd: [0.05, 0.048, 0.044] },
   f5k: { fog: [0.02, 0.034, 0.027], d: 0.022, sky: [0.07, 0.1, 0.085], gnd: [0.04, 0.055, 0.046] },
-  f5t: { fog: [0.02, 0.012, 0.03], d: 0.016, sky: [0.09, 0.06, 0.13], gnd: [0.05, 0.035, 0.07] }
+  f5t: { fog: [0.02, 0.012, 0.03], d: 0.016, sky: [0.09, 0.06, 0.13], gnd: [0.05, 0.035, 0.07] },
+  f5e: { fog: [0.045, 0.02, 0.008], d: 0.034, sky: [0.16, 0.08, 0.035], gnd: [0.08, 0.04, 0.02] }
 };
 function render2(dt) {
   const cam = cameraPose(), t = G.clock, zone = zoneAt(cam.x, cam.z), A2 = ATMO2[zone] || ATMO2.cave;
   const vis = new Set([zone].concat(L2.neighbors[zone] || []));
+  if (zone === 'f5e' && cam.z - F5.Z > -24) vis.delete('f5h'); // deep in the orange corridor the forest can't be seen: don't draw it (faster)
   let fog = A2.fog, fd = A2.d;
   const gk = G.gasK || 0; if (gk > 0 && (zone === 'r8' || zone === 'shaft')) { fog = [lerp(fog[0], 0.12, gk), lerp(fog[1], 0.24, gk), lerp(fog[2], 0.08, gk)]; fd = lerp(fd, 0.11, gk); }
   const inPz = zone === 'pz' && PZ.on, wk = inPz ? (G.pzFog || 0) : 0; if (wk > 0) { fog = [lerp(fog[0], 0.96, wk), lerp(fog[1], 0.97, wk), lerp(fog[2], 1, wk)]; fd = lerp(fd, 0.2, wk); }
@@ -4087,6 +4091,7 @@ window.__pp.jump2 = async function (name) {
   if (P5B_CPS.indexOf(name) >= 0) { runStory(() => loc5Start(name)); return; }
   if (P5K_CPS.indexOf(name) >= 0) { runStory(() => loc5Start(name)); return; }
   if (P5T_CPS.indexOf(name) >= 0) { runStory(() => loc5Start(name)); return; }
+  if (P5E_CPS.indexOf(name) >= 0) { runStory(() => loc5Start(name)); return; }
   if (name === 'k5r2' || name === 'k5r3' || name === 'k5fin') { runStory(async () => { await loc5Start('loc5f'); const n = name === 'k5r2' ? 1 : name === 'k5r3' ? 2 : 3; P5K.has = true; P5K.intro = true; for (let i = 0; i < n; i++) { P5K.round = i + 1; k5HallDone(i, true); } const D = L2.f5.k.forestDoor; D.a = 1.5; D.col.on = false; await p5kStartAt('loc5k'); }); return; }
   if (name === 'f5door') { runStory(async () => { await loc5Start('loc5h'); await sleep(0.3); placePlayer(F5.X - 224, F5.Z - 190, Math.PI / 2); }); return; }
   if (name === 'f5fight' || name === 'f5fight48') { runStory(async () => { await loc5Start('loc5b'); await sleep(0.2); P5B.torch = true; L2.f5.b.torch.on = false; if (name === 'f5fight48') P5B.n = 48; placePlayer(F5.X - 293, F5.Z - 190, Math.PI / 2); await p5bStartFight(); }); return; }
@@ -4395,7 +4400,7 @@ async function startLoc2At(cp) {
   if (cp === 'bunker' || cp === 'pz2') { HUD.fade(1, 0); await bunkerStart(cp); return; }
   if (cp === 'loc3' || cp === 'loc3c') { HUD.fade(1, 0); await loc3Start(cp); return; }
   if (cp === 'loc4' || cp === 'loc4c') { HUD.fade(1, 0); await loc4Start(cp); return; }
-  if (cp === 'loc5' || cp === 'loc5p' || cp === 'loc5h' || P5B_CPS.indexOf(cp) >= 0 || P5K_CPS.indexOf(cp) >= 0 || P5T_CPS.indexOf(cp) >= 0) { HUD.fade(1, 0); await loc5Start(cp); return; }
+  if (cp === 'loc5' || cp === 'loc5p' || cp === 'loc5h' || P5B_CPS.indexOf(cp) >= 0 || P5K_CPS.indexOf(cp) >= 0 || P5T_CPS.indexOf(cp) >= 0 || P5E_CPS.indexOf(cp) >= 0) { HUD.fade(1, 0); await loc5Start(cp); return; }
   await ensureLoc2(); enterLoc2();
   if (cp === 'puzzle') { HUD.fade(1, 0); await pzIntro(); return; }
   if (cp === 'sea') { HUD.fade(1, 0); await seaIntro(); return; }
@@ -8069,7 +8074,9 @@ function buildF5() {
     gb(HZ, 'f5Grass').box(A(hx0), -0.3, Bz(hz0), A(hx1), 0.002, Bz(hz1), { tile: 7 });
     gb(HZ, 'f5Black').box(A(hx0), cy, Bz(hz0), A(hx1), cy + 0.5, Bz(hz1));
     { const d0 = F5B.DZ - F5B.DW, d1 = F5B.DZ + F5B.DW; // the west wall has a normal-size door in it (to the white corridor)
-      for (const [x0, z0, x1, z1] of [[hx0 - 0.5, hz0, hx0, F5T.DZ - F5T.DW], [hx0 - 0.5, F5T.DZ + F5T.DW, hx0, d0], [hx0 - 0.5, d1, hx0, hz1], [hx1, hz0, hx1 + 0.5, F5K.DZ - F5K.DW], [hx1, F5K.DZ + F5K.DW, hx1 + 0.5, hz1], [hx0, hz1, hx1, hz1 + 0.5], [hx0, hz0 - 0.5, hx1, hz0]]) { gb(HZ, 'f5YWall').box(A(x0), 0, Bz(z0), A(x1), cy, Bz(z1), { tile: 10 }); col(A(x0), Bz(z0), A(x1), Bz(z1)); }
+      for (const [x0, z0, x1, z1] of [[hx0 - 0.5, hz0, hx0, F5T.DZ - F5T.DW], [hx0 - 0.5, F5T.DZ + F5T.DW, hx0, d0], [hx0 - 0.5, d1, hx0, hz1], [hx1, hz0, hx1 + 0.5, F5K.DZ - F5K.DW], [hx1, F5K.DZ + F5K.DW, hx1 + 0.5, hz1], [hx0, hz1, F5E.DX - F5E.DW, hz1 + 0.5], [F5E.DX + F5E.DW, hz1, hx1, hz1 + 0.5], [hx0, hz0 - 0.5, RX - 8, hz0], [RX + 8, hz0 - 0.5, hx1, hz0]]) { gb(HZ, 'f5YWall').box(A(x0), 0, Bz(z0), A(x1), cy, Bz(z1), { tile: 10 }); col(A(x0), Bz(z0), A(x1), Bz(z1)); }
+      gb(HZ, 'f5YWall').box(A(F5E.DX - F5E.DW), F5E.DH, Bz(hz1), A(F5E.DX + F5E.DW), cy, Bz(hz1 + 0.5), { tile: 10 }); // the door to the orange corridor (south wall)
+      gb(HZ, 'f5YWall').box(A(RX - 8), 26, Bz(hz0 - 0.5), A(RX + 8), cy, Bz(hz0), { tile: 10 }); // above the opening behind the red door
       gb(HZ, 'f5YWall').box(A(hx0 - 0.5), F5B.DH, Bz(d0), A(hx0), cy, Bz(d1), { tile: 10 });
       gb(HZ, 'f5YWall').box(A(hx0 - 0.5), F5T.DH, Bz(F5T.DZ - F5T.DW), A(hx0), cy, Bz(F5T.DZ + F5T.DW), { tile: 10 }); // the door to the black TV room
       gb(HZ, 'f5YWall').box(A(hx1), F5K.DH, Bz(F5K.DZ - F5K.DW), A(hx1 + 0.5), cy, Bz(F5K.DZ + F5K.DW), { tile: 10 }); } // and the east wall has one too (to the game rooms)
@@ -8077,7 +8084,7 @@ function buildF5() {
     gb(HZ, 'f5Asph').box(A(RX - 4), 0.002, Bz(hz0 + 4), A(RX + 4), 0.05, Bz(hz1 - 1), { tile: 6 });
     for (let z = hz1 - 4; z > hz0 + 8; z -= 7) gb(HZ, 'f5Line').box(A(RX - 0.13), 0.05, Bz(z - 3), A(RX + 0.13), 0.062, Bz(z));
     for (const sx of [-1, 1]) { gb(HZ, 'f5Line').box(A(RX + sx * 3.55 - 0.08), 0.05, Bz(hz0 + 4), A(RX + sx * 3.55 + 0.08), 0.058, Bz(hz1 - 1)); gb(HZ, 'f5Curb').box(A(RX + sx * 4 - 0.12), 0, Bz(hz0 + 4), A(RX + sx * 4 + 0.12), 0.16, Bz(hz1 - 1), { tile: 2 }); }
-    for (let z = hz1 - 6; z > hz0 + 10; z -= 3.3) for (const sx of [-1, 1]) { const x = RX + sx * (5.6 + rr() * 0.5), s = 0.75 + rr() * 0.45; if (sx < 0 && (Math.abs(z - F5B.DZ) < 3.2 || Math.abs(z - F5T.DZ) < 3.2)) continue; if (sx > 0 && Math.abs(z - F5K.DZ) < 3.2) continue; const g = gb(HZ, FI ? 'f5BushCard' : 'f5Bush'); if (FI) f5CardBush(g, A(x), Bz(z), s * 0.95, Math.floor(z * 37 + sx * 11)); else { const v0 = g.nv(); g.sphere(s, 10, 7); g.xform(v0, M4.mul(M4.T(A(x), s * 0.6, Bz(z)), M4.S(1.25, 0.75, 1.1))); } col(A(x - s), Bz(z - s), A(x + s), Bz(z + s)); }
+    for (let z = hz1 - 6; z > hz0 + 10; z -= 3.3) for (const sx of [-1, 1]) { const x = RX + sx * (5.6 + rr() * 0.5), s = 0.75 + rr() * 0.45; if (sx < 0 && (Math.abs(z - F5B.DZ) < 3.2 || Math.abs(z - F5T.DZ) < 3.2 || Math.abs(z + 57) < 3.2)) continue; if (sx > 0 && Math.abs(z - F5K.DZ) < 3.2) continue; const g = gb(HZ, FI ? 'f5BushCard' : 'f5Bush'); if (FI) f5CardBush(g, A(x), Bz(z), s * 0.95, Math.floor(z * 37 + sx * 11)); else { const v0 = g.nv(); g.sphere(s, 10, 7); g.xform(v0, M4.mul(M4.T(A(x), s * 0.6, Bz(z)), M4.S(1.25, 0.75, 1.1))); } col(A(x - s), Bz(z - s), A(x + s), Bz(z + s)); }
     // fir trees: a row along the road and a huge dark forest on both sides
     const fir = (x, z, h) => { const tr = gb(HZ, 'f5Bark'), nd = gb(HZ, 'f5Fir'), r0 = FI ? 0.12 + h * 0.011 : 0.18 + h * 0.012; tr.cyl(A(x), 0, Bz(z), r0, h * (FI ? 0.8 : 0.4), 'y', FI ? 12 : 7, FI ? { r1: r0 * 0.2 } : undefined);
       if (FI) { for (let i = 0; i < 10; i++) rr(); f5FirAdd(A(x), Bz(z), h, Math.floor(x * 131 + z * 71)); // a fir like the model: real branches
@@ -8086,13 +8093,16 @@ function buildF5() {
         nd.lathe(0, 0, 0, [[0.001, hh * 0.1, 0], [rad, 0, 0.08], [rad * 0.9, hh * 0.08, 0.15], [rad * 0.55, hh * 0.45, 0.55], [0.001, hh, 1]], 9, { rot: rr() * 3 }); nd.xform(v0, M4.T(A(x), by, Bz(z))); }
       col(A(x - r0 - 0.15), Bz(z - r0 - 0.15), A(x + r0 + 0.15), Bz(z + r0 + 0.15)); K.trees.push({ x: A(x), z: Bz(z), h }); };
     const PKX0 = -158, PKX1 = -112, PKZ0 = -176, PKZ1 = -62; // keep the parkour area clear
-    for (let z = hz1 - 8; z > hz0 + 34; z -= 8 + rr() * 2) for (const sx of [-1, 1]) { const fx = RX + sx * (9.5 + rr() * 1.5), fh = 11 + rr() * 6; if (sx < 0 && (Math.abs(z - F5B.DZ) < 4.5 || Math.abs(z - F5T.DZ) < 4.5)) continue; if (sx > 0 && Math.abs(z - F5K.DZ) < 4.5) continue; fir(fx, z, fh); }
+    for (let z = hz1 - 8; z > hz0 + 34; z -= 8 + rr() * 2) for (const sx of [-1, 1]) { const fx = RX + sx * (9.5 + rr() * 1.5), fh = 11 + rr() * 6; if (sx < 0 && (Math.abs(z - F5B.DZ) < 4.5 || Math.abs(z - F5T.DZ) < 4.5 || z > -64)) continue; if (sx > 0 && Math.abs(z - F5K.DZ) < 4.5) continue; fir(fx, z, fh); }
     for (let x = hx0 + 4; x < hx1 - 3; x += 6.2) for (let z = hz1 - 6; z > hz0 + 6; z -= 6.4) {
       const jx = x + (rr() - 0.5) * 3.4, jz = z + (rr() - 0.5) * 3.4; if (Math.abs(jx - RX) < 14) continue; if (jz > hz0 + 4 && jz < hz0 + 30 && Math.abs(jx - RX) < 34) continue; // the clearing at the red door
-      if (jx > PKX0 && jx < PKX1 && jz > PKZ0 && jz < PKZ1) continue; if (jx < RX - 8 && (Math.abs(jz - F5B.DZ) < 4.6 || Math.abs(jz - F5T.DZ) < 4.6)) continue; if (jx > RX + 8 && Math.abs(jz - F5K.DZ) < 4.6) continue; /* the path to the door in the west wall */ fir(jx, jz, 14 + rr() * 22); }
+      if (jx > PKX0 && jx < PKX1 && jz > PKZ0 && jz < PKZ1) continue; if (jx < RX - 8 && (Math.abs(jz - F5B.DZ) < 4.6 || Math.abs(jz - F5T.DZ) < 4.6)) continue; if (jx > RX + 8 && Math.abs(jz - F5K.DZ) < 4.6) continue; if (jx < RX - 3 && jx > F5E.DX - 6 && jz > -64) continue; /* the paths to the doors */ fir(jx, jz, 14 + rr() * 22); }
     // the red door at the back, a glowing red sign above it and big red round buttons on both sides
-    { const dz = hz0 + 0.02, dw = 8, dh = 26; gb(HZ, 'f5RedDoor').box(A(RX - dw), 0, Bz(dz), A(RX + dw), dh, Bz(dz + 0.6), { tile: 26 }); gb(HZ, 'steel').box(A(RX - dw - 1), 0, Bz(dz), A(RX - dw), dh + 1, Bz(dz + 0.9), { tile: 2 }); gb(HZ, 'steel').box(A(RX + dw), 0, Bz(dz), A(RX + dw + 1), dh + 1, Bz(dz + 0.9), { tile: 2 }); gb(HZ, 'steel').box(A(RX - dw - 1), dh, Bz(dz), A(RX + dw + 1), dh + 1, Bz(dz + 0.9), { tile: 2 });
-      col(A(RX - dw - 1), Bz(dz), A(RX + dw + 1), Bz(dz + 0.9));
+    { const dz = hz0 + 0.02, dw = 8, dh = 26; { const g = new Geo(); g.box(A(RX - dw), 0, Bz(dz), A(RX + dw), dh, Bz(dz + 0.6), { tile: 26 }); K.redDoor = { mesh: R.fromGeo(g), y: 0, col: col(A(RX - dw), Bz(dz - 0.6), A(RX + dw), Bz(dz + 0.9), 'reddoor') }; }
+      // behind it: a huge dark hall (what is in there? …)
+      { const z0 = hz0 - 0.5, z1 = hz0 - 46, bk = gb(HZ, 'f5Black'); bk.box(A(RX - dw), -0.3, Bz(z1), A(RX + dw), 0.002, Bz(hz0), { tile: 6 }); bk.box(A(RX - dw - 0.5), 0, Bz(z1), A(RX - dw), dh, Bz(z0)); bk.box(A(RX + dw), 0, Bz(z1), A(RX + dw + 0.5), dh, Bz(z0)); bk.box(A(RX - dw), dh, Bz(z1), A(RX + dw), dh + 0.5, Bz(z0)); bk.box(A(RX - dw), 0, Bz(z1 - 0.5), A(RX + dw), dh, Bz(z1));
+        K.redStop = col(A(RX - dw), Bz(hz0 - 2.6), A(RX + dw), Bz(hz0 - 2.2), 'redstop'); K.redStop.on = false; } gb(HZ, 'steel').box(A(RX - dw - 1), 0, Bz(dz), A(RX - dw), dh + 1, Bz(dz + 0.9), { tile: 2 }); gb(HZ, 'steel').box(A(RX + dw), 0, Bz(dz), A(RX + dw + 1), dh + 1, Bz(dz + 0.9), { tile: 2 }); gb(HZ, 'steel').box(A(RX - dw - 1), dh, Bz(dz), A(RX + dw + 1), dh + 1, Bz(dz + 0.9), { tile: 2 });
+      col(A(RX - dw - 1), Bz(dz), A(RX - dw), Bz(dz + 0.9)); col(A(RX + dw), Bz(dz), A(RX + dw + 1), Bz(dz + 0.9));
       { const g = new Geo(); g.plane(A(RX), dh + 6, Bz(dz + 0.62), 4.6, 0, 0, 0, 4.6, 0, [0, 0, 1, 1]); L2.signs.push({ mesh: R.fromGeo(g), mat: M.f5Emblem, zone: HZ }); }
       { const g = new Geo(); g.lathe(0, 0, 0, [[2.6, 0, 0], [2.5, 0.35, 0.4], [1.8, 0.75, 0.8], [0.001, 0.9, 1]], 28); K.btnDome = R.fromGeo(g); } // the domes are drawn live: red, or green when done
       M.f5Green = { color: [0.1, 1, 0.2, 1], spec: 2.2, emis: [0.04, 0.5, 0.08] };
@@ -8143,6 +8153,7 @@ function buildF5() {
   buildF5b(); // the door in the forest → the white corridor → the huge room → the 2nd floor
   buildF5k(); // the door in the east wall → 3 rooms with floor buttons, a TV and the claw
   buildF5t(); // the 2nd door in the west wall → the black TV room → Bittergiggle
+  buildF5e(); // the door in the south wall → the long orange corridor → Chamataki and the cannon
 }
 // platform physics for the forest room: stand on the rusty pipes and climb up to the house
 function f5Support(x, z, feet) { let h = 0; for (const p of L2.f5.plats) { if (p.top > feet + 0.5 || p.top <= h) continue;
@@ -8218,6 +8229,7 @@ function preloadLoc5(progress) {
     await f5LoadForest(); // the fir / bush / grass pictures
     if (!MON.models.remote) MON.models.remote = await loadGLB('assets/m_remote.glb.txt', { maxTex: 512, spec: 0.3 }); // the shock remote for the game rooms
     if (AUD.ac) { AUD.makeMusic('melodies', 'assets/melodies.mp3'); AUD.makeMusic('jelly', 'assets/jelly.mp3'); } // "Melodies in the Walls" for the game rooms
+    try { await preloadE5(); } catch (e) { } // Chamataki's sounds and "Jurassic Meow"
     if (AUD.ac) await Promise.all([['fl5a', 'assets/fl5a.mp3'], ['fl5b', 'assets/fl5b.mp3']].map(([n, u]) => AUD.buf[n] ? null : AUD.loadBuf(n, u).catch(() => { })));
     pr(1);
   })();
@@ -8262,19 +8274,19 @@ function p5TvDraw() {
 /* ---------- enter / leave ---------- */
 function p5Enter(cp) {
   buildLazyZone('f5', buildF5);
-  W = L2; G.level = 'p5'; pzLeave(); seaLeave(); p2Leave(); b6Leave(); p3Leave(); p4Leave(); P5.on = true; const inHall = cp === 'loc5h' || P5B_CPS.indexOf(cp) >= 0 || P5K_CPS.indexOf(cp) >= 0 || P5T_CPS.indexOf(cp) >= 0; G.platPhys = inHall ? f5Phys : null; G.stealth = false; G.noise = 0; G.claw = null; G.lampGain = 1; G.extraLights = []; G.maxSpeed = 4.4; G.inter = []; G.redwash = 0; G.interClosest = true;
+  W = L2; G.level = 'p5'; pzLeave(); seaLeave(); p2Leave(); b6Leave(); p3Leave(); p4Leave(); P5.on = true; const inHall = cp === 'loc5h' || P5B_CPS.indexOf(cp) >= 0 || P5K_CPS.indexOf(cp) >= 0 || P5T_CPS.indexOf(cp) >= 0 || P5E_CPS.indexOf(cp) >= 0; G.platPhys = inHall ? f5Phys : null; G.stealth = false; G.noise = 0; G.claw = null; G.lampGain = 1; G.extraLights = []; G.maxSpeed = 4.4; G.inter = []; G.redwash = 0; G.interClosest = true;
   const K = L2.f5; K.endDoor.y = 0; K.endCol.on = true; K.pDoor.y = 0; K.pCol.on = true; K.cage.dx = 0; K.cageCol.on = true; K.nDoor.y = 0; K.nCol.on = true; K.card.on = true; K.glass.ok = true; K.glass.crack = 0; K.glassCol.on = true; K.ward.a = 0; K.ward.fly = 0;
   const fl = fbMake(); Object.assign(fl, { x: K.bed.x, z: K.bed.z + 0.25, y: 0, yaw: 0, mode: 'sit' });
   MON.list = MON.list.filter(m => m.room !== 'p5'); const tama = makeMonster('tama', { x: F5.X + 31.5, z: F5.Z - 112, yaw: -Math.PI / 2, room: 'p5', state: 'idle' }); tama.y = -0.5; tama.scale *= 0.82; tama.base = tama.scale; Object.assign(tama.P, { stand: 1, sleep: 0, run: 0, head: 0, jaw: 0, arms: 0, lean: 0, splay: 0 });
   Object.assign(P5, { phase: inHall ? 'hall' : cp === 'loc5p' ? 'puzzle0' : 'school', fl, tama, nab: null, held: null, round: 0, step: 0, task: null, tv: 'off', hasCard: false, follow: false, said2: false, hint: {}, pour: null, mut: 0, flash: 0, intro: false, pourFx: [], hb: 0, nn: null, nnState: null, nnStep: 0 }); if (K.hbtn) K.hbtn.d = 0;
   if (cp === 'loc5p') { K.endDoor.y = 3.2; K.endCol.on = false; K.pDoor.y = 3.2; K.pCol.on = false; }
   if (cp === 'loc5') { try { localStorage.removeItem('pp-l5'); } catch (e) { } } // a fresh Location 5: all the door buttons are red again
-  p5bReset(); p5kReset(); p5tReset(); p5TvSetup(); P5.tv = 'off'; p5TvDraw(); syrMeshes(); p5Load5();
+  p5bReset(); p5kReset(); p5tReset(); p5eReset(); p5cReset(); p5rReset(); p5TvSetup(); P5.tv = 'off'; p5TvDraw(); syrMeshes(); p5Load5();
   for (const id of ['noise', 'breath', 'scream', 'seahud', 'cardicon', 'energy']) { const e = $g(id); if (e) e.classList.remove('on'); }
   $g('game').classList.add('loc2'); G.loc2Update = p5Update; G.onVoice = null; G.onTap = null; G.onFire = null;
   p5Inter();
 }
-function p5Leave() { if (!P5.on) return; p5bLeave(); p5kLeave(); p5tLeave(); P5.on = false; G.platPhys = null; G.interClosest = false; MON.list = MON.list.filter(m => m.room !== 'p5'); const l = $g('lids'); if (l) l.classList.remove('on', 'open'); }
+function p5Leave() { if (!P5.on) return; p5bLeave(); p5kLeave(); p5tLeave(); p5eLeave(); const ci = $g('cardicon'); if (ci) ci.classList.remove('on'); P5.on = false; G.platPhys = null; G.interClosest = false; MON.list = MON.list.filter(m => m.room !== 'p5'); const l = $g('lids'); if (l) l.classList.remove('on', 'open'); }
 
 async function loc5Start(cp) {
   await ensureLoc5(); p5Enter(cp); saveProgress(cp || 'loc5');
@@ -8283,6 +8295,7 @@ async function loc5Start(cp) {
   if (P5B_CPS.indexOf(cp) >= 0) { try { await ensureHell5(); } catch (e) { } await p5bStartAt(cp); return; }
   if (P5K_CPS.indexOf(cp) >= 0) { await p5kStartAt(cp); return; }
   if (P5T_CPS.indexOf(cp) >= 0) { await p5tStartAt(cp); return; }
+  if (P5E_CPS.indexOf(cp) >= 0) { await p5eStartAt(cp); return; }
   if (cp === 'loc5p') { placePlayer(F5.X + 14, F5.Z - 112, -Math.PI / 2); await sleep(0.3); HUD.fade(0, 1.0); G.busy = false; G.ctrl = true; P5.phase = 'puzzle0'; HUD.hint('The puzzle room…', 3); return; }
   placePlayer(F5.X, F5.Z - 2, 0); G.p.pitch = 0; await sleep(0.3);
   const ec = $g('endcard'); ec.querySelector('b').textContent = tr('PART 2'); ec.querySelector('span').textContent = tr('LOCATION 5'); ec.querySelector('i').textContent = ''; ec.classList.remove('white'); ec.classList.add('on');
@@ -8301,7 +8314,7 @@ function p5Inter() {
   I.push({ id: 'card5', box: [K.card.x - 0.4, 0, K.card.z - 0.4, K.card.x + 0.4, 0.3, K.card.z + 0.4], near: 2.2, reach: 4, label: () => 'Take the key card', enabled: () => P5.on && K.nDoor.y > 2 && K.card.on && !G.busy, run: () => { K.card.on = false; P5.hasCard = true; AUD.ding(); $g('cardicon') && $g('cardicon').classList.add('on'); HUD.hint('Go back to Flumbo and open his cage with the card', 6); } });
   I.push({ id: 'reader5', box: [K.reader.x - 0.3, 0.45, K.reader.z - 0.2, K.reader.x + 0.3, 1.0, K.reader.z + 0.2], near: 2.2, reach: 4, label: () => 'Open the cage with the card', enabled: () => P5.on && P5.hasCard && K.cageCol.on && !G.busy, run: () => runStory(p5OpenCage) });
   I.push({ id: 'ward', box: [K.ward.x0, 0.2, K.ward.z - 0.2, K.ward.x1, 4.6, K.ward.z + 0.1], near: 3.0, reach: 6, label: () => 'Hide in the wardrobe with Flumbo', enabled: () => P5.on && P5.phase === 'hide' && !G.busy, run: () => runStory(p5Wardrobe) });
-  p5bInter(I); p5kInter(I); p5tInter(I);
+  p5bInter(I); p5kInter(I); p5tInter(I); p5eInter(I); p5cInter(I);
   const hb = K.hbtn; if (hb) I.push({ id: 'hbtn5', box: [hb.x - 0.35, hb.y - 0.35, hb.z - 0.15, hb.x + 0.35, hb.y + 0.35, hb.z + 0.1], near: 2.0, reach: 4, label: () => 'Press the button', enabled: () => P5.on && P5.phase === 'hall' && !P5.hb && !G.busy && G.p.y > K.house.top - 1, run: () => runStory(p5HouseButton) });
   G.inter = I;
 }
@@ -8434,12 +8447,12 @@ async function p5WakeUp(fromSave) {
 
 /* ---------- the long house: the button… and Nabnab behind you ---------- */
 const P5_HBTN = 1; // the house button lights the bottom-left button by the red door
-function p5Save5() { try { localStorage.setItem('pp-l5', JSON.stringify(Object.assign({ btn: L2.f5.buttons.map(b => b.on), hb: P5.hb ? 1 : 0 }, p5bSaveData(), p5kSaveData(), p5tSaveData()))); } catch (e) { } }
-function p5Load5() { let d = null; try { d = JSON.parse(localStorage.getItem('pp-l5') || 'null'); } catch (e) { } const K = L2.f5; K.buttons.forEach((b, i) => p5DoorBtn(i, !!(d && d.btn && d.btn[i]), true)); P5.hb = d && d.hb ? 1 : 0; p5bLoad(d); p5kLoad(d); p5tLoad(d); }
+function p5Save5() { try { localStorage.setItem('pp-l5', JSON.stringify(Object.assign({ btn: L2.f5.buttons.map(b => b.on), hb: P5.hb ? 1 : 0 }, p5bSaveData(), p5kSaveData(), p5tSaveData(), p5eSaveData(), p5cSaveData(), p5rSaveData()))); } catch (e) { } }
+function p5Load5() { let d = null; try { d = JSON.parse(localStorage.getItem('pp-l5') || 'null'); } catch (e) { } const K = L2.f5; K.buttons.forEach((b, i) => p5DoorBtn(i, !!(d && d.btn && d.btn[i]), true)); P5.hb = d && d.hb ? 1 : 0; p5bLoad(d); p5kLoad(d); p5tLoad(d); p5eLoad(d); p5cLoad(d); p5rLoad(d); }
 function p5DoorBtn(i, on, quiet) { const b = L2.f5.buttons[i]; if (!b) return; b.on = on; if (b.lamp) b.lamp.c = on ? [0.12, 1.5, 0.25] : [1.4, 0.14, 0.08]; if (!quiet) p5Save5(); }
 async function p5HouseButton() {
   if (P5.hb) return; P5.hb = 1; G.busy = true; G.ctrl = false; HUD.hintOff(); const K = L2.f5, H = K.house, b = K.hbtn;
-  AUD.click(); AUD.blip(0.6); await tween(0.3, k => { b.d = 0.07 * Math.sin(k * Math.PI); }); b.d = 0; p5DoorBtn(P5_HBTN, true);
+  AUD.click(); AUD.blip(0.6); await tween(0.3, k => { b.d = 0.07 * Math.sin(k * Math.PI); }); b.d = 0; p5DoorBtn(P5_HBTN, true); p5cDrop(2);
   await sleep(0.6); for (let k = 0; k < 7; k++) { G.lampGain = k % 2 ? 1 : 0.12; AUD.buzz && AUD.buzz(0.22); await sleep(0.07 + Math.random() * 0.13); } G.lampGain = 0.55;
   // Nabnab: outside, behind the corner of the doorway — only his head and a hand peek in
   const nn = nbMakeP4(); Object.assign(nn, { x: H.cx + 2.05, y: H.top, z: H.fz + 0.6, yaw: Math.PI, roll: -0.36, peek: 1 }); nbSet(nn, 'stand', 0.01); nn.look = 0; P5.nn = nn;
@@ -8455,7 +8468,7 @@ async function p5HouseButton() {
 function p5NabVanish() {
   const nn = P5.nn; if (!nn) return; P5.nn = null; P5.nnState = 'gone'; AUD.whoosh(0.35); AUD.noise(0.6, 0.12, 'bandpass', 900, 200, 1.2); G.shake = Math.max(G.shake, 0.2);
   let k = 0; const fl = () => { G.lampGain = k % 2 ? 1 : 0.2; if (++k < 4) setTimeout(fl, 70); else G.lampGain = 1; }; fl();
-  HUD.hint('He disappeared… Far away, a button by the red door turned GREEN!', 7);
+  HUD.hint(P5C.st[2] === 1 ? 'He disappeared… A button by the red door turned GREEN — and KEY CARD 2 is lying on the floor here. Take it!' : 'He disappeared… Far away, a button by the red door turned GREEN!', 8);
 }
 
 /* ---------- update ---------- */
@@ -8488,7 +8501,7 @@ function p5Update(dt) {
   // the hall: little hints for what comes later
   if (P5.phase === 'hall') {
     const near = (x, z, r) => Math.hypot(p.x - x, p.z - z) < r;
-    if (!P5.hint.btn && K.buttons.some(b => near(b.x, b.z, 26))) { P5.hint.btn = 1; HUD.hint('A red door and five giant red buttons… what do they do? (to be continued)', 6); }
+    if (!P5.hint.btn && K.buttons.some(b => near(b.x, b.z, 26))) { P5.hint.btn = 1; HUD.hint(p5rAll() ? 'All 5 buttons are green…' : 'A huge red door and 5 red buttons. Do the rooms one by one to make them all GREEN — start with the little house up on the pipes!', 8); }
     if (!P5.hint.pipes && near(F5.X - 152, F5.Z - 68, 6)) { P5.hint.pipes = 1; HUD.hint('Old rusty pipes go up to a little house… JUMP from pipe to pipe!', 6); }
     if (!P5.hint.house && p.y > 17 && p.z < K.house.fz - 0.5) { P5.hint.house = 1; HUD.hint('A long dark room… there is a button at the far end', 6); }
     if (!P5.hint.forest && Math.abs(rx + 170) > 16 && p.y < 1) { P5.hint.forest = 1; HUD.hint('Fir trees everywhere… there is a map on the wall by the red door', 5); }
@@ -8503,7 +8516,7 @@ function p5Update(dt) {
   }
   if (P5.nab) { const nb = P5.nab, hv = nb.rig.world[nb.b.heads[0]], h = M4.xform(monsterModel(nb), hv[12], hv[13], hv[14]); L.push({ x: h[0], y: h[1] + 0.4, z: h[2] + 1.8, r: 1.5, g: 1.3, b: 1.15, rad: 8 }); } // light her face
   if (P5.flash > 0) L.push({ x: K.wallBtn.x, y: 1.8, z: K.wallBtn.z + 0.5, r: 0.3 * P5.flash, g: 2 * P5.flash, b: 0.5 * P5.flash, rad: 6 });
-  p5bUpdate(dt, L); p5kUpdate(dt, L); p5tUpdate(dt, L);
+  p5bUpdate(dt, L); p5kUpdate(dt, L); p5tUpdate(dt, L); p5eUpdate(dt, L); p5cUpdate(dt); p5rUpdate(dt);
   G.lampGain = P5.dark ? 0.12 : P5B.lampGain * P5K.lampGain;
   G.extraLights = L;
 }
@@ -8518,15 +8531,16 @@ async function p5Flum2() {
 /* ---------- drawing ---------- */
 function p5Draw(cam, t) {
   const K = L2.f5, M = L2.M, fl = P5.fl, w = K.ward;
-  if (zoneAt(cam.x, cam.z) === 'f5t') { p5tDraw(cam, t); if (cam.x - F5.X > -237) f5FirDraw(cam); return; } // the black TV room
-  if (zoneAt(cam.x, cam.z) === 'f5k') { p5kDraw(cam, t); if (cam.x - F5.X < -96) f5FirDraw(cam); return; } // the game rooms behind the east door
+  if (zoneAt(cam.x, cam.z) === 'f5e') { p5eDraw(cam, t); p5cDraw(cam, t); if (cam.z - F5.Z < -30) { f5FirDraw(cam); p5rDraw(cam, t); } return; } // the orange corridor behind the south door
+  if (zoneAt(cam.x, cam.z) === 'f5t') { p5tDraw(cam, t); p5cDraw(cam, t); if (cam.x - F5.X > -237) { f5FirDraw(cam); p5rDraw(cam, t); } return; } // the black TV room
+  if (zoneAt(cam.x, cam.z) === 'f5k') { p5kDraw(cam, t); p5cDraw(cam, t); if (cam.x - F5.X < -96) f5FirDraw(cam); return; } // the game rooms behind the east door
   if (G.zone === 'f5h' || cam.x - F5.X < -100) { // the forest room: the button cap in the house, and Nabnab
     const b = K.hbtn; if (b && Math.hypot(cam.x - b.x, cam.z - b.z) < 40) { if (!P5.hbMesh) { const g = new Geo(); g.cyl(0, 0, 0, 0.2, 0.12, 'z', 20); P5.hbMesh = R.fromGeo(g); } R.draw(P5.hbMesh, M4.T(b.x, b.y, b.z - b.d), M.f5Red); }
     const nn = P5.nn; if (nn && nn.vis) { nbPoseP4(nn, t); if (nn.peek) { const P = nn.cur, b2 = Math.sin(t * 1.1) * 0.04; P.aL = [[0.82, 0.38, 0.3], [0.15, 0.55, 0.82]]; P.hd = [0.12 + b2, 0.0, 0.42]; P.nk = [0.05, 0, 0.2]; nbApply(nn.rig, P); }
       nn.rig.draw(nn.peek ? M4.place(nn.x, nn.y, nn.z, nn.yaw, 0, nn.roll || 0, NBN_S * nn.s) : nbModelP4(nn, t)); }
     if (K.btnDome) for (const b of K.buttons) if (b.dome) R.draw(K.btnDome, M4.mul(M4.T(b.x, b.y, b.dz), M4.RX(Math.PI / 2)), b.on ? M.f5Green : M.f5Red);
     { const zc = zoneAt(cam.x, cam.z); if (zc === 'f5h' || zc === 'f5c') f5FirDraw(cam); if (zc === 'f5h') f5GrassDraw(cam); }
-    p5bDraw(cam, t); p5kDraw(cam, t); p5tDraw(cam, t); return; }
+    p5bDraw(cam, t); p5kDraw(cam, t); p5tDraw(cam, t); p5eDraw(cam, t); p5cDraw(cam, t); p5rDraw(cam, t); return; }
   R.draw(K.endDoor.edge, M4.T(0, K.endDoor.y, 0), M.bSteel); R.draw(K.endDoor.face, M4.T(0, K.endDoor.y, 0), M.bPlate);
   R.draw(K.pDoor.edge, M4.T(0, K.pDoor.y, 0), M.bSteel); R.draw(K.pDoor.face, M4.T(0, K.pDoor.y, 0), M.bPlate);
   R.draw(K.nDoor.mesh, M4.T(0, K.nDoor.y, 0), M.bSteel);
@@ -8556,10 +8570,11 @@ function p5Fx(cam, t, beams, glows) {
   if (K.card.on && K.nDoor.y > 0.4) glows.push({ x: K.card.x, y: 0.1, z: K.card.z, sx: 0.55 + 0.08 * Math.sin(t * 4), col: [1, 0.85, 0.2, 0.8] });
   if (G.zone === 'f5h') { for (const b of K.buttons) glows.push({ x: b.x, y: b.y, z: b.z + 1.2, sx: 7 + 0.6 * Math.sin(t * 2.4 + b.x), col: b.on ? [0.1, 0.95, 0.2, 0.6] : [0.9, 0.08, 0.04, 0.55] }); glows.push({ x: F5.X - 170, y: 13, z: F5.Z - 298, sx: 22, sy: 16, col: [0.5, 0.06, 0.03, 0.35] }); }
   if (cam.x - F5.X < -100) p5bFx(cam, t, beams, glows);
-  p5kFx(cam, t, beams, glows); p5tFx(cam, t, beams, glows);
+  p5kFx(cam, t, beams, glows); p5tFx(cam, t, beams, glows); p5eFx(cam, t, beams, glows); p5cFx(cam, t, beams, glows); p5rFx(cam, t, beams, glows);
   if (P5.dark) { const cx = (K.ward.x0 + K.ward.x1) / 2, fl = 0.75 + 0.25 * Math.sin(t * 13) * Math.sin(t * 3.1); glows.push({ x: cx, y: 2.3, z: K.ward.z + 0.07, sx: 0.035, sy: 2.1, col: [1 * fl, 0.95 * fl, 0.85 * fl, 1] }); glows.push({ x: cx, y: 0.9, z: K.ward.z + 0.07, sx: 0.12, sy: 0.6, col: [0.5 * fl, 0.45 * fl, 0.4 * fl, 0.6] }); }
 }
 function p5View(cam, t) {
+  if (p5eView(cam, t)) return;
   if (p5kView(cam, t)) return;
   if (p5bView(cam, t)) return;
   if (G.camOv || !P5.on || !(P5.phase === 'puzzle' && (P5.tv === 'task' || P5.held !== null))) return;
@@ -8696,6 +8711,9 @@ const TEX10 = {
     g.strokeStyle = '#a8865a'; g.lineWidth = 6; g.setLineDash([4, 7]); g.beginPath(); g.moveTo(mx(-166), mz(-232)); g.lineTo(mx(-110), mz(-232)); g.stroke(); g.setLineDash([]);
     g.fillStyle = '#3a8a52'; g.fillRect(mx(-110) - 5, mz(-233.2), 10, 2.4 * sc); g.fillStyle = '#2a2016'; g.font = 'bold 20px "DejaVu Sans",sans-serif'; g.fillText(tr('DOOR'), mx(-126), mz(-237));
     g.fillStyle = 'rgba(30,60,40,.85)'; g.fillRect(mx(-109.5), mz(-235.3), (X1 - (-109.5)) * sc + 10, 6.6 * sc); g.fillStyle = '#9dffb0'; g.font = 'bold 18px "DejaVu Sans",sans-serif'; g.textAlign = 'right'; g.fillText(tr('GAME ROOM') + ' →', W - 34, mz(-238)); g.textAlign = 'center';
+    // the door in the south wall (orange) and the path to it
+    g.strokeStyle = '#a8865a'; g.lineWidth = 6; g.setLineDash([4, 7]); g.beginPath(); g.moveTo(mx(-174), mz(-57)); g.lineTo(mx(-200), mz(-57)); g.lineTo(mx(-200), mz(-50)); g.stroke(); g.setLineDash([]);
+    g.fillStyle = '#ff8a1a'; g.fillRect(mx(-201.2), mz(-50) - 5, 2.4 * sc, 10); g.fillStyle = '#c85a0a'; g.font = 'bold 20px "DejaVu Sans",sans-serif'; g.fillText(tr('DOOR'), mx(-212), mz(-60)); g.fillText('↓', mx(-200), mz(-50) + 30);
     // "you are here"
     const yx = mx(-196), yz = fz0 + 18; g.fillStyle = '#e01810'; g.beginPath(); g.arc(yx, yz, 13, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 4; g.stroke();
     g.fillStyle = '#e01810'; g.font = 'bold 24px "DejaVu Sans",sans-serif'; g.textAlign = 'left'; g.fillText(tr('YOU ARE HERE'), yx - 150, yz + 44);
@@ -8928,6 +8946,7 @@ function f5GrassDraw(cam) { // grass only near you: thick close by, thinner furt
     if (rx < -176 && rz + 4 > F5B.DZ - 1.8 && rz < F5B.DZ + 1.8) continue; // not on the path to the door
     if (rx + 4 > -166 && rz + 4 > F5K.DZ - 1.8 && rz < F5K.DZ + 1.8) continue; // nor on the path to the east door
     if (rx < -176 && rz + 4 > F5T.DZ - 1.8 && rz < F5T.DZ + 1.8) continue; // nor on the path to the TV room door
+    if ((rx + 4 > F5E.DX - 1.5 && rx < -173 && rz + 4 > -58.6 && rz < -55.4) || (rx + 4 > F5E.DX - 1.6 && rx < F5E.DX + 1.6 && rz + 4 > -58 && rz < -50)) continue; // nor on the path to the orange door
     const hsh = hash1(gx * 0.37 + gz * 1.91), rot = Math.floor(hsh * 4) * 1.5708, m = M4.mul(M4.T(cx, 0, cz), M4.mul(M4.RY(rot), M4.T(-2, 0, -2)));
     R.draw(d < GD ? (hsh > 0.5 ? K.grassD : K.grassD2) : K.grassS, m, M);
   }
@@ -9165,10 +9184,10 @@ async function p5bWin() {
 async function p5bMazeButton() {
   if (P5B.mz) return; P5B.mz = true; const K5 = L2.f5.b, mb = K5.mbtn; AUD.click(); AUD.blip && AUD.blip(0.6);
   await tween(0.3, k => { mb.d = 0.06 * Math.sin(k * Math.PI); }); mb.d = 0; mb.on = true; if (K5.mLamp) K5.mLamp.c = [0.2, 1.4, 0.3]; AUD.ding && AUD.ding();
-  p5DoorBtn(P5_MBTN, true);
+  p5DoorBtn(P5_MBTN, true); p5cDrop(3);
   await sleep(0.7); for (let k = 0; k < 6; k++) { P5B.lampGain = k % 2 ? 1 : 0.1; AUD.buzz && AUD.buzz(0.22); await sleep(0.06 + Math.random() * 0.1); } P5B.lampGain = 1;
   AUD.roar(0.55, 0.35); G.shake = 0.25;
-  const g = L2.f5.buttons.filter(b => b.on).length; HUD.hint(tr('Far away, another button by the red door turned GREEN!') + ' (' + g + ' / 5)', 7);
+  const g = L2.f5.buttons.filter(b => b.on).length; HUD.hint(tr('Far away, another button by the red door turned GREEN!') + ' (' + g + ' / 5) ' + tr('KEY CARD 3 fell onto the stairs — take it on your way down!'), 9);
 }
 
 /* ---------- every frame ---------- */
@@ -9178,7 +9197,7 @@ function p5bUpdate(dt, L) {
   if (!G.busy && z === 'f5b' && !P5B.intro && rx < -271.2) runStory(p5bRoomIntro);
   if (!G.busy && z === 'f5u' && !P5B.mzIn) { P5B.mzIn = true; saveProgress('loc5u'); HUD.hint('The 2nd floor: a maze of corridors… find the button!', 6); }
   if (!G.busy && z === 'f5h' && P5B.mz && !P5B.back) { P5B.back = true; saveProgress('loc5f'); }
-  if (!G.busy && z === 'f5h' && !P5B.hint.map && Math.hypot(rx + 196, rz + 299) < 9) { P5B.hint.map = 1; HUD.hint('A map! There are doors in the WEST and in the EAST wall of the forest…', 7); }
+  if (!G.busy && z === 'f5h' && !P5B.hint.map && Math.hypot(rx + 196, rz + 299) < 9) { P5B.hint.map = 1; HUD.hint('A map! Doors in the WEST, EAST and SOUTH walls… Every door has a card scanner. Start with the little house!', 8); }
   if (!G.busy && z === 'f5c' && !P5B.hint.cor && rx < -236) { P5B.hint.cor = 1; HUD.hint('White walls… "IT HATES THE LIGHT"…', 5); }
   // the fight
   if (P5B.fight === 'on' || P5B.fight === 'dead') p5bFight(dt, L);
@@ -9590,12 +9609,12 @@ function k5ResetHall(i) {
 async function k5FinalButton() {
   if (P5K.kb) return; P5K.kb = true; const K5 = L2.f5.k, b = K5.fbtn; AUD.click(); AUD.blip && AUD.blip(0.6);
   await tween(0.3, k => { b.d = 0.06 * Math.sin(k * Math.PI); }); b.d = 0; b.on = true; if (K5.fLamp) K5.fLamp.c = [0.2, 1.4, 0.3]; AUD.ding && AUD.ding();
-  p5DoorBtn(P5_KBTN, true);
+  p5DoorBtn(P5_KBTN, true); p5cDrop(4);
   if (AUD.ac) AUD.stopMusic('melodies', 3);
   await sleep(0.7); for (let k = 0; k < 6; k++) { P5K.lampGain = k % 2 ? 1 : 0.1; AUD.buzz && AUD.buzz(0.22); await sleep(0.06 + Math.random() * 0.1); } P5K.lampGain = 1;
   AUD.roar && AUD.roar(0.55, 0.35); G.shake = 0.25; saveProgress('loc5k');
   const g = L2.f5.buttons.filter(x => x.on).length; HUD.big(tr('BUTTON') + ' 3', 'green small', 2.0);
-  HUD.hint(tr('Far away, button number 3 by the huge red door turned GREEN!') + ' (' + g + ' / 5)', 8);
+  HUD.hint(tr('Far away, button number 3 by the huge red door turned GREEN!') + ' (' + g + ' / 5) ' + tr('KEY CARD 4 fell on the floor — take it!'), 9);
 }
 
 /* ---------- every frame ---------- */
@@ -10012,9 +10031,10 @@ async function k6Button() {
   try { await ensureGB(); } catch (e) { } k6Bit(); await sleep(0.5);
   await k6Say('bg22', 3); if (P5T.bit) { P5T.bit.anim = 'Laugh'; P5T.bit.animT = 0; setTimeout(() => { if (P5T.bit && P5T.bit.anim === 'Laugh') { P5T.bit.anim = 'Idle'; P5T.bit.animT = 0; } }, 2400); }
   if (AUD.ac) AUD.stopMusic('jelly', 3);
+  { const bt = P5T.bit, p = G.p; await sleep(0.8); HUD.sub('<i>Bittergiggle throws you something… a KEY CARD!</i>', 'small'); AUD.whoosh && AUD.whoosh(0.4); p5cDrop(5, bt ? { x: lerp(bt.x, p.x, 0.55), y: 0, z: lerp(bt.z, p.z, 0.55) } : null); await sleep(2.2); HUD.subOff(); }
   G.busy = false; G.ctrl = true;
   const g = L2.f5.buttons.filter(x => x.on).length; HUD.big(tr('BUTTON') + ' 4', 'green small', 2.0);
-  HUD.hint(tr('Far away, button number 4 by the huge red door turned GREEN!') + ' (' + g + ' / 5)', 8);
+  HUD.hint(tr('Far away, button number 4 by the huge red door turned GREEN!') + ' (' + g + ' / 5) ' + tr('Take KEY CARD 5 from the floor!'), 9);
 }
 
 /* ---------- every frame ---------- */
@@ -10111,6 +10131,707 @@ async function p5tStartAt(cp) {
   HUD.hint(P5T.done ? (P5T.tb ? 'The button is pressed. Go back to the forest.' : 'Go through the door under the big TV… Bittergiggle is waiting.') : P5K.has ? 'Shoot the big TV on the wall!' : 'Pick up the remote from the black box by the door', 6);
 }
 if (window.__pp) { window.__pp.P5T = P5T; window.__pp.F5T = F5T; window.__pp.k6TvPos = k6TvPos; }
+
+/* ===================== PART 2 · LOCATION 5: the door in the SOUTH wall of the forest → a long orange corridor with many turns, Chamataki, the firework cannon ===================== */
+// all numbers are relative to F5 (like F5RECTS). The corridor runs south (+z) and east (+x) from the forest.
+const F5E = {
+  DX: -200, DW: 1.2, DH: 5.1,                        // the door in the south wall of the forest (2.4 m wide, 5.1 m tall)
+  HW: 2.6, H: 7.2, T: 0.2,                           // the corridor: 5.2 m wide, 7.2 m high; every wall is 0.2 m thick from each side
+  // the way: the 1st turn is at z −18 (straight on there is the dark tunnel where it waits), then turn after turn… to the room with the cannon
+  PATH: [[-200, -49.3], [-200, -18], [-172, -18], [-172, 10], [-146, 10], [-146, -22], [-120, -22], [-120, 28], [-150, 28], [-150, 52], [-96.4, 52]],
+  TZ1: 16,                                           // the dark tunnel goes straight on from the 1st turn up to z 16
+  RM: { x0: -96, x1: -74, z0: 42, z1: 62, h: 11 },  // the end room with the cannon
+  GW: 1.3, GH: 4.2,                                  // the narrow doorway into it (2.6 m wide: too small for it — it gets stuck)
+  BR: { x0: -73.6, x1: -63, z0: 47.4, z1: 56.6, h: 5 }, // behind the back door: the little room with the last button
+  BW: 1.3, BH: 3.4,                                  // the back door (goes up)
+  CAN: { x: -84.5, z: 52, y: 1.42 },                 // the cannon: the barrel turns on this point
+  FW: { x: -79.5, z: 58.4 },                         // the firework on the floor
+  STOP: -98.6,                                       // where its body stops: only its necks and heads fit through the doorway
+  EX: { x: -68.3, z: 47.4 }                          // the EXIT door in the button room (back to the forest)
+};
+const P5_EBTN = 4; // the last button lights the top button (in the middle, above the red door)
+
+/* ---------- the orange textures ---------- */
+const TEX13 = {
+  wall(seed) { // orange paint on plaster: soft stains, long drips, scuffs, faint panel seams
+    const c = mkCanvas(512, 512), f = fbmFn(seed), f2 = fbmFn(seed + 5), r = rnd(seed + 9), g = c.getContext('2d');
+    paintPixels(c, (u, v) => { const n = f(u * 5, v * 5, 5), m = f2(u * 26, v * 2.2, 3), seam = (u * 2) % 1 < 0.006 || (v * 2) % 1 < 0.004 ? 0.72 : 1, low = 1 - 0.18 * Math.max(0, v - 0.75) * 4;
+      const k = (0.8 + n * 0.32) * seam * (0.9 + m * 0.16) * low; return [238 * k, 112 * k * (0.92 + n * 0.16), 30 * k * (0.8 + m * 0.4)]; });
+    for (let i = 0; i < 26; i++) { const x = r() * 512, y = r() * 300, l = 60 + r() * 200, w = 2 + r() * 5, gr = g.createLinearGradient(0, y, 0, y + l); gr.addColorStop(0, 'rgba(70,24,6,.38)'); gr.addColorStop(1, 'rgba(70,24,6,0)'); g.fillStyle = gr; g.fillRect(x, y, w, l); }
+    for (let i = 0; i < 40; i++) { g.strokeStyle = `rgba(40,14,4,${0.15 + r() * 0.25})`; g.lineWidth = 0.8 + r() * 1.6; const x = r() * 512, y = r() * 512; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - 0.5) * 60, y + (r() - 0.5) * 14); g.stroke(); }
+    for (let i = 0; i < 7; i++) { const x = r() * 512, y = r() * 512, gr = g.createRadialGradient(x, y, 2, x, y, 30 + r() * 60); gr.addColorStop(0, 'rgba(50,20,6,.3)'); gr.addColorStop(1, 'rgba(50,20,6,0)'); g.fillStyle = gr; g.fillRect(x - 100, y - 100, 200, 200); }
+    return c;
+  },
+  low(seed) { // dark burnt-orange tiles with black grout, chipped corners
+    const c = mkCanvas(512, 512), f = fbmFn(seed), r = rnd(seed + 3);
+    const tc = []; for (let i = 0; i < 64; i++) tc.push(0.78 + r() * 0.3);
+    paintPixels(c, (u, v) => { const tu = u * 8, tv = v * 8, fu = tu % 1, fv = tv % 1, gr = fu < 0.05 || fv < 0.05, id = (Math.floor(tu) + Math.floor(tv) * 8) % 64, n = f(u * 9, v * 9, 4);
+      if (gr) return [22 + n * 10, 12 + n * 6, 8]; const k = tc[id] * (0.85 + n * 0.25) * (fu > 0.92 || fv > 0.92 ? 0.82 : 1); return [150 * k, 58 * k, 16 * k]; });
+    return c;
+  },
+  floor(seed) { // dark grey rubber tiles, oily stains
+    const c = mkCanvas(512, 512), f = fbmFn(seed), f2 = fbmFn(seed + 7), g = c.getContext('2d'), r = rnd(seed + 1);
+    paintPixels(c, (u, v) => { const tu = u * 4, tv = v * 4, fu = tu % 1, fv = tv % 1, gr = fu < 0.025 || fv < 0.025, n = f(u * 8, v * 8, 4), st = f2(u * 3, v * 3, 3), dots = ((Math.floor(u * 64) + Math.floor(v * 64)) % 2) ? 1 : 0.94;
+      if (gr) return [14, 12, 11]; const k = (0.75 + n * 0.3) * dots * (1 - Math.max(0, st - 0.55) * 1.2); return [62 * k, 56 * k, 52 * k]; });
+    for (let i = 0; i < 5; i++) { const x = r() * 512, y = r() * 512, gr = g.createRadialGradient(x, y, 2, x, y, 20 + r() * 50); gr.addColorStop(0, 'rgba(90,40,10,.35)'); gr.addColorStop(1, 'rgba(90,40,10,0)'); g.fillStyle = gr; g.fillRect(x - 80, y - 80, 160, 160); }
+    return c;
+  },
+  ceil(seed) { // dark panels
+    const c = mkCanvas(256, 256), f = fbmFn(seed);
+    paintPixels(c, (u, v) => { const fu = (u * 2) % 1, fv = (v * 2) % 1, gr = fu < 0.03 || fv < 0.03, n = f(u * 6, v * 6, 4); if (gr) return [8, 7, 7]; const k = 0.7 + n * 0.4; return [34 * k, 28 * k, 26 * k]; });
+    return c;
+  },
+  rocket() { // the firework: red and white stripes, gold stars
+    const c = mkCanvas(256, 256), g = c.getContext('2d');
+    for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#f4efe6' : '#d0180f'; g.fillRect(0, i * 32, 256, 32); }
+    g.fillStyle = '#ffcf30'; for (let i = 0; i < 14; i++) { const x = (i * 73) % 256, y = (i * 41) % 256; g.beginPath(); for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5 - Math.PI / 2, rr = k % 2 ? 5 : 12; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.fill(); }
+    return c;
+  },
+  card(n) { // a key card: colour by number, KEY CARD, a big number, a gold chip
+    const W = 256, H = 160, c = mkCanvas(W, H), g = c.getContext('2d'), C = F5_CARDCOL[n] || ['#888', '#444'];
+    const gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, C[0]); gr.addColorStop(1, C[1]); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    g.fillStyle = 'rgba(255,255,255,.16)'; g.beginPath(); g.moveTo(0, H * 0.62); g.lineTo(W, H * 0.25); g.lineTo(W, H * 0.4); g.lineTo(0, H * 0.78); g.fill();
+    g.fillStyle = '#e8c45a'; g.fillRect(20, 52, 46, 36); g.strokeStyle = '#8a6a20'; g.lineWidth = 2; g.strokeRect(20, 52, 46, 36); g.beginPath(); g.moveTo(43, 52); g.lineTo(43, 88); g.moveTo(20, 70); g.lineTo(66, 70); g.stroke();
+    g.fillStyle = '#fff'; g.font = 'bold 26px "DejaVu Sans",sans-serif'; g.textAlign = 'left'; g.fillText(tr('KEY CARD'), 20, 34);
+    g.font = 'bold 96px "DejaVu Sans",sans-serif'; g.textAlign = 'right'; g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 8; g.fillText(String(n), W - 18, H - 22); g.shadowBlur = 0;
+    g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(0, H - 14, W, 14); g.lineWidth = 6; g.strokeStyle = 'rgba(255,255,255,.7)'; g.strokeRect(3, 3, W - 6, H - 6);
+    return c;
+  },
+  scanner(n, st) { // the screen of a card scanner: LOCKED (red) / SCAN (yellow) / OPEN (green)
+    const W = 256, H = 192, c = mkCanvas(W, H), g = c.getContext('2d'), col = st === 'open' ? ['#062a10', '#38ff6a'] : st === 'scan' ? ['#2a2006', '#ffd840'] : ['#2a0606', '#ff3a2a'];
+    g.fillStyle = col[0]; g.fillRect(0, 0, W, H); g.fillStyle = col[1]; g.shadowColor = col[1]; g.shadowBlur = 14; g.textAlign = 'center';
+    g.font = 'bold 40px "DejaVu Sans Mono",monospace'; g.fillText(st === 'open' ? tr('OPEN') : st === 'scan' ? tr('SCAN…') : tr('LOCKED'), W / 2, 62);
+    g.shadowBlur = 0; g.strokeStyle = col[1]; g.lineWidth = 4; g.strokeRect(W / 2 - 52, 86, 104, 66); g.font = 'bold 50px "DejaVu Sans",sans-serif'; g.fillText(String(n), W / 2, 138);
+    g.font = 'bold 18px "DejaVu Sans Mono",monospace'; g.fillText(tr('KEY CARD'), W / 2, 178);
+    crtLines(g, W, H, 0.25, 8); return c;
+  }
+};
+const F5_CARDCOL = { 2: ['#2a7bff', '#0c2a8a'], 3: ['#2fd860', '#0b5a24'], 4: ['#b050ff', '#3a0c7a'], 5: ['#ff8a1a', '#a02a04'] };
+
+/* ---------- the corridor as floor rectangles (no two overlap, so no floor or ceiling ever flickers) ---------- */
+function f5eRects() {
+  const B = F5E, P = B.PATH, hw = B.HW, n = P.length - 1, out = [];
+  for (let k = 0; k < n; k++) { const [ax, az] = P[k], [bx, bz] = P[k + 1], dx = Math.sign(bx - ax), dz = Math.sign(bz - az), s0 = k === 0 ? 0 : hw, s1 = k === n - 1 ? 0 : hw;
+    const x0 = ax + dx * s0, z0 = az + dz * s0, x1 = bx + dx * s1, z1 = bz + dz * s1;
+    out.push(dx ? { x0: Math.min(x0, x1), x1: Math.max(x0, x1), z0: az - hw, z1: az + hw, h: B.H, seg: k } : { x0: ax - hw, x1: ax + hw, z0: Math.min(z0, z1), z1: Math.max(z0, z1), h: B.H, seg: k }); }
+  out.push({ x0: P[1][0] - hw, x1: P[1][0] + hw, z0: P[1][1] + hw, z1: B.TZ1, h: B.H - 0.1, tun: true }); // (a little lower: its walls are separate pieces — burnt black)
+  out.push({ x0: B.DX - B.DW, x1: B.DX + B.DW, z0: -50, z1: P[0][1], h: B.DH, door: 'forest', nowall: true, noceil: true });
+  out.push({ x0: P[n][0], x1: B.RM.x0, z0: P[n][1] - B.GW, z1: P[n][1] + B.GW, h: B.GH, door: 'gap', nowall: true });
+  out.push(Object.assign({ room: true }, B.RM));
+  out.push({ x0: B.RM.x1, x1: B.BR.x0, z0: P[n][1] - B.BW, z1: P[n][1] + B.BW, h: B.BH, door: 'back', nowall: true });
+  out.push(Object.assign({ btnRoom: true }, B.BR));
+  return out;
+}
+// the walls: every edge between floor and nothing, found on a 10 cm grid and joined into long straight pieces
+function f5eWalls(rects) {
+  const D = 10, X0 = Math.min(...rects.map(r => r.x0)) - 1, Z0 = Math.min(...rects.map(r => r.z0)) - 1, X1 = Math.max(...rects.map(r => r.x1)) + 1, Z1 = Math.max(...rects.map(r => r.z1)) + 1;
+  const NX = Math.round((X1 - X0) * D), NZ = Math.round((Z1 - Z0) * D), F = new Uint8Array(NX * NZ), NW = new Uint8Array(NX * NZ);
+  for (const r of rects) { const i0 = Math.round((r.x0 - X0) * D), i1 = Math.round((r.x1 - X0) * D), j0 = Math.round((r.z0 - Z0) * D), j1 = Math.round((r.z1 - Z0) * D), h = Math.round(r.h * 10);
+    for (let j = j0; j < j1; j++) for (let i = i0; i < i1; i++) { F[j * NX + i] = h; NW[j * NX + i] = r.nowall ? 1 : 0; } }
+  const runs = [];
+  const scan = (nA, nB, idx, mk) => { for (let a = 1; a < nA; a++) { let run = null; for (let b = 0; b < nB; b++) { const p = idx(a - 1, b), q = idx(a, b), fa = F[p], fb = F[q];
+      let key = 0; if (fa && !fb && !NW[p]) key = fa * 2 + 1; else if (!fa && fb && !NW[q]) key = fb * 2;
+      if (key && run && run.key === key && run.b1 === b) run.b1 = b + 1; else { if (run) runs.push(mk(run)); run = key ? { key, a, b0: b, b1: b + 1 } : null; } }
+    if (run) runs.push(mk(run)); } };
+  // walls across x (a wall at x = const, running along z)
+  scan(NX, NZ, (i, j) => j * NX + i, r => ({ ax: 'x', p: X0 + r.a / D, a0: Z0 + r.b0 / D, a1: Z0 + r.b1 / D, h: (r.key >> 1) / 10, n: r.key & 1 ? -1 : 1 }));
+  // walls across z (a wall at z = const, running along x)
+  scan(NZ, NX, (j, i) => j * NX + i, r => ({ ax: 'z', p: Z0 + r.a / D, a0: X0 + r.b0 / D, a1: X0 + r.b1 / D, h: (r.key >> 1) / 10, n: r.key & 1 ? -1 : 1 }));
+  return runs; // n: which way the wall faces (toward the floor), along its axis
+}
+
+function buildF5e() {
+  const gb = L2.gbFn, col = L2.colFn, lamp = L2.lampFn, sign = L2.signFn, T = L2.T, M = L2.M, X = F5.X, Z = F5.Z, K = L2.f5, B = F5E, HZ = 'f5h', ZE = 'f5e';
+  const A = x => X + x, Bz = z => Z + z, rr = rnd(13131), TW = B.T;
+  const box = (z, key, x0, y0, z0, x1, y1, z1, tile, ao) => gb(z, key).box(A(Math.min(x0, x1)), y0, Bz(Math.min(z0, z1)), A(Math.max(x0, x1)), y1, Bz(Math.max(z0, z1)), { tile: tile || 2, ao });
+  const wcol = (x0, z0, x1, z1, tag) => col(A(Math.min(x0, x1)), Bz(Math.min(z0, z1)), A(Math.max(x0, x1)), Bz(Math.max(z0, z1)), tag);
+  const paint = (text, x, y, zz, rx, rz, hy, col0, fs, w, h) => { if (typeof TEX6 === 'undefined') return; const m = { tex: R.tex(TEX6.paint(text, w || 1024, h || 300, col0 || '#1a0804', fs || 100)), alphaTest: 0.3, cull: false, spec: 0.3 }, g = new Geo(); g.plane(A(x), y, Bz(zz), rx, 0, rz, 0, hy, 0); L2.signs.push({ mesh: R.fromGeo(g), mat: m, zone: ZE }); };
+  Object.assign(T, { f5eWall: R.tex(TEX13.wall(1301)), f5eLow: R.tex(TEX13.low(1303)), f5eFloor: R.tex(TEX13.floor(1305)), f5eCeil: R.tex(TEX13.ceil(1307)), f5eRocket: R.tex(TEX13.rocket()) });
+  Object.assign(M, { f5eWall: { tex: T.f5eWall, spec: 0.35 }, f5eLow: { tex: T.f5eLow, spec: 0.9 }, f5eFloor: { tex: T.f5eFloor, spec: 0.7 }, f5eCeil: { tex: T.f5eCeil, spec: 0.1 },
+    f5eTrim: { tex: T.metal, color: [0.12, 0.1, 0.09, 1], spec: 1.4 }, f5ePil: { tex: T.metal, color: [0.36, 0.2, 0.1, 1], spec: 1.2 }, f5eNeon: { unlit: true, color: [1.5, 0.62, 0.16, 1], emis: [1.2, 0.45, 0.08] },
+    f5eLine: { color: [0.95, 0.62, 0.1, 1], spec: 0.4, decal: true }, f5eDark: { color: [0.02, 0.015, 0.012, 1], spec: 0.1 }, f5ePipe: { tex: T.f5Rust || T.metal, color: [0.85, 0.7, 0.6, 1], spec: 0.6 },
+    f5eIron: { tex: T.metal, color: [0.2, 0.2, 0.22, 1], spec: 2.2 }, f5eWood: { tex: T.woodWall || T.metal, color: [0.55, 0.36, 0.22, 1], spec: 0.3 }, f5eBrass: { tex: T.metal, color: [1.0, 0.72, 0.3, 1], spec: 2.6 },
+    f5eRocket: { tex: T.f5eRocket, spec: 0.8 }, f5eDoorE: { tex: T.metal, color: [0.3, 0.32, 0.3, 1], spec: 1.4 },
+    f5eWallD: { tex: T.f5eWall, color: [0.16, 0.1, 0.08, 1], spec: 0.25 }, f5eLowD: { tex: T.f5eLow, color: [0.14, 0.1, 0.09, 1], spec: 0.5 } }); // burnt black walls in the dark tunnel
+  const K7 = K.e = { rects: f5eRects(), scan: [] };
+
+  /* ----- in the forest: the door in the south wall, an orange lamp, a dirt path from the road ----- */
+  { const x0 = B.DX - B.DW, x1 = B.DX + B.DW;
+    // a steel frame all around the opening (it covers the whole thickness of the wall)
+    for (const [a, b] of [[x0 - 0.18, x0 + 0.04], [x1 - 0.04, x1 + 0.18]]) box(HZ, 'steel', a, 0, -50.16, b, B.DH + 0.18, B.PATH[0][1] + 0.14, 1);
+    box(HZ, 'steel', x0 - 0.18, B.DH - 0.04, -50.16, x1 + 0.18, B.DH + 0.18, B.PATH[0][1] + 0.14, 1);
+    box(ZE, 'f5eWall', x0, B.DH + 0.18, -49.5, x1, B.H, B.PATH[0][1], 2.6); // above the door, on the corridor side
+    const g = new Geo(); g.box(0.02, 0, -0.045, 2.38, B.DH - 0.06, 0.045, { tile: 2.4 }); g.box(2.0, 2.4, 0.045, 2.15, 2.55, 0.2); g.box(2.0, 2.4, -0.2, 2.15, 2.55, -0.045);
+    K7.forestDoor = { mesh: R.fromGeo(g), mat: M.f5eDoorE, hx: A(x0), hz: Bz(-49.78), a: 0 }; K7.forestDoor.col = wcol(x0, -50, x1, B.PATH[0][1], 'edoor');
+    sign(HZ, tr('KEEP OUT'), A(B.DX), B.DH + 0.8, Bz(-50.18), 1.3, 0.32, 0, -1, { w: 512, h: 128, fs: 60, bg: '#2a1206', fg: '#ff9a2a' });
+    lamp(HZ, A(B.DX), B.DH + 1.65, Bz(-50.8), [1.3, 0.62, 0.2], 9, { size: 0.26, mat: 'lampWarm', glow: 1, beam: true, beamLen: 6.5 });
+    // the card scanner by the door
+    K7.scan5 = { n: 5, x: A(x1 + 0.9), y: 1.35, z: Bz(-50), nx: 0, nz: -1 };
+    // the dirt path: from the road, along the trees, to the door
+    { const g2 = gb(HZ, 'f5Dirt'); let prev = null; const pts = []; for (let x = -174.2; x >= -199.4; x -= 0.8) pts.push([x, -57 + Math.sin(x * 0.27) * 0.8 * clamp((-174.5 - x) / 6, 0, 1)]); for (let z = -56.2; z <= -50.05; z += 0.8) pts.push([-200 + Math.sin(z * 0.6) * 0.3 * clamp((-50.5 - z) / 3, 0, 1), z]); pts.push([-200, -50.02]);
+      for (let k = 0; k < pts.length; k++) { const [x, z] = pts[k], [nx2, nz2] = pts[Math.min(k + 1, pts.length - 1)], [px, pz] = pts[Math.max(k - 1, 0)], dx = nx2 - px, dz = nz2 - pz, l = Math.hypot(dx, dz) || 1, w = 1.05 + 0.22 * Math.sin(k * 0.9), ux = -dz / l * w, uz = dx / l * w;
+        const a = g2.v(A(x + ux), 0.014, Bz(z + uz), 0, 1, 0, (x + ux) / 3, (z + uz) / 3), b = g2.v(A(x - ux), 0.014, Bz(z - uz), 0, 1, 0, (x - ux) / 3, (z - uz) / 3); if (prev) g2.quad(prev[0], prev[1], b, a); prev = [a, b]; } }
+    box(HZ, 'f5Truss', -175.2, 0, -59.4, -174.95, 4.2, -59.15, 1); box(HZ, 'f5Truss', -175.9, 4.1, -59.4, -174.95, 4.25, -59.15, 1);
+    lamp(HZ, A(-175.6), 4.0, Bz(-59.27), [1.3, 0.6, 0.2], 6, { size: 0.16, mat: 'lampWarm', glow: 0.9 }); wcol(-175.25, -59.45, -174.9, -59.1);
+  }
+  // the card scanners by the other doors (the house has none: it is the 1st room)
+  // (x, z = the wall face, nx / nz = which way it looks)
+  K7.scans = [{ n: 2, x: A(-230), y: 1.35, z: Bz(F5B.DZ + F5B.DW + 0.9), nx: 1, nz: 0 }, { n: 3, x: A(-110), y: 1.35, z: Bz(F5K.DZ + F5K.DW + 0.9), nx: -1, nz: 0 },
+    { n: 4, x: A(-230), y: 1.35, z: Bz(F5T.DZ + F5T.DW + 0.9), nx: 1, nz: 0 }, K7.scan5];
+  for (const s of K7.scans) { const bb = (d0, d1, y0, y1, hw) => { const x0 = s.x + s.nx * d0, x1 = s.x + s.nx * d1, z0 = s.z + s.nz * d0, z1 = s.z + s.nz * d1; gb(HZ, 'f5eIron').box(Math.min(x0, x1) - (s.nx ? 0 : hw), y0, Math.min(z0, z1) - (s.nz ? 0 : hw), Math.max(x0, x1) + (s.nx ? 0 : hw), y1, Math.max(z0, z1) + (s.nz ? 0 : hw), { tile: 1 }); };
+    bb(0, 0.12, s.y - 0.36, s.y + 0.36, 0.3); bb(0.12, 0.17, s.y - 0.3, s.y - 0.22, 0.17); // the box and the card slot
+    const g = new Geo(); g.plane(s.x + s.nx * 0.123, s.y + 0.08, s.z + s.nz * 0.123, s.nz * 0.22, 0, -s.nx * 0.22, 0, 0.165, 0); s.scr = R.fromGeo(g);
+    s.tex = {}; for (const st of ['lock', 'scan', 'open']) { const t = R.tex(TEX13.scanner(s.n, st), { clamp: true }); s.tex[st] = { tex: t, unlit: true, color: [1.2, 1.2, 1.2, 1], decal: true }; } s.st = 'lock'; }
+
+  /* ----- the corridor, the dark tunnel, the end room, the button room ----- */
+  const rects = K7.rects, runs = f5eWalls(rects);
+  for (const r of rects) { if (r.door === 'forest') { box(ZE, 'f5eFloor', r.x0, -0.3, -50, r.x1, 0.002, r.z1, 2); continue; }
+    box(ZE, 'f5eFloor', r.x0, -0.3, r.z0, r.x1, 0.002, r.z1, r.room ? 3 : 2);
+    if (!r.noceil) box(ZE, r.door ? 'f5eTrim' : 'f5eCeil', r.x0, r.h, r.z0, r.x1, r.h + 0.3, r.z1, 2);
+    if (r.door === 'gap') box(ZE, 'f5eWall', r.x0, r.h + 0.3, r.z0, r.x1, B.RM.h, r.z1, 2.6); // above the narrow doorway
+    if (r.door === 'back') box(ZE, 'f5eWall', r.x0, r.h + 0.3, r.z0, r.x1, B.RM.h, r.z1, 2.6);
+    // ceiling beams across, and the painted line down the middle
+    if (r.seg !== undefined || r.tun) { const along = r.x1 - r.x0 > r.z1 - r.z0 ? 'x' : 'z', L0 = along === 'x' ? r.x0 : r.z0, L1 = along === 'x' ? r.x1 : r.z1;
+      for (let s = L0 + 1.8; s < L1 - 0.5; s += 3.6) { if (along === 'x') box(ZE, 'f5eTrim', s - 0.16, r.h - 0.42, r.z0, s + 0.16, r.h, r.z1, 1); else box(ZE, 'f5eTrim', r.x0, r.h - 0.42, s - 0.16, r.x1, r.h, s + 0.16, 1); }
+      if (!r.tun) { if (along === 'x') box(ZE, 'f5eLine', r.x0, 0.002, (r.z0 + r.z1) / 2 - 0.09, r.x1, 0.01, (r.z0 + r.z1) / 2 + 0.09, 1); else box(ZE, 'f5eLine', (r.x0 + r.x1) / 2 - 0.09, 0.002, r.z0, (r.x0 + r.x1) / 2 + 0.09, 0.01, r.z1, 1); } } }
+  // the walls: dark orange tiles below, a black trim, orange paint above, a glowing orange strip near the top, pillars, pipes
+  for (const w of runs) {
+    const len = w.a1 - w.a0, n = w.n, isX = w.ax === 'x', out = -n, P1 = B.PATH[1], dark = isX ? Math.abs(w.p - P1[0]) < B.HW + 0.5 && w.a0 > P1[1] + B.HW - 0.2 : Math.abs((w.a0 + w.a1) / 2 - P1[0]) < 1 && w.p > P1[1] + B.HW + 1, tall = w.h > 6 && !dark; // out: away from the floor; dark: the walls of the dark tunnel
+    const wb = (key, y0, y1, d0, d1, a0, a1, tile) => { const p0 = w.p + out * d0, p1 = w.p + out * d1; if (isX) box(ZE, key, p0, y0, a0, p1, y1, a1, tile); else box(ZE, key, a0, y0, p0, a1, y1, p1, tile); };
+    wb(dark ? 'f5eLowD' : 'f5eLow', 0, 1.1, 0, TW, w.a0, w.a1, 2.4); wb(dark ? 'f5eWallD' : 'f5eWall', 1.1, w.h, 0, TW, w.a0, w.a1, 2.6); wb('f5eTrim', 1.1, 1.22, -0.035, TW, w.a0, w.a1, 1);
+    if (isX) wcol(w.p, w.a0, w.p + out * TW, w.a1); else wcol(w.a0, w.p, w.a1, w.p + out * TW);
+    if (len < 1.2) continue;
+    if (tall) wb('f5eNeon', w.h - 0.66, w.h - 0.58, -0.07, 0, w.a0 + 0.05, w.a1 - 0.05, 1);
+    const nearTurn = s => { const wx = isX ? w.p : s, wz = isX ? s : w.p; return B.PATH.some(([x, z], k) => k > 0 && Math.hypot(wx - x, wz - z) < B.HW * 1.5); }; // keep the walls at the turns clear (the big arrows are painted there)
+    if (tall && len > 4) { for (let s = w.a0 + 3.2; s < w.a1 - 1.5; s += 6.8) { if (nearTurn(s)) continue; wb('f5ePil', 0, w.h, -0.17, 0, s - 0.25, s + 0.25, 1); wb('hazard', 0, 0.8, -0.18, 0, s - 0.26, s + 0.26, 1); if (isX) wcol(w.p, s - 0.25, w.p - out * 0.17, s + 0.25); else wcol(s - 0.25, w.p, s + 0.25, w.p - out * 0.17); } }
+    if (tall && len > 2) { const pp = w.p - out * 0.3; if (isX) gb(ZE, 'f5ePipe').cyl(A(pp), w.h - 1.05, Bz(w.a0), 0.12, len, 'z', 10, { tile: 1 }); else gb(ZE, 'f5ePipe').cyl(A(w.a0), w.h - 1.05, Bz(pp), 0.12, len, 'x', 10, { tile: 1 }); }
+  }
+  // the doorway frames (steel, over the whole thickness of the wall, so the edges are clean)
+  const frame = (x0, z0, x1, z1, h, alongX) => { // the opening spans x0..x1 (alongX) or z0..z1, through the wall z0..z1 / x0..x1
+    if (alongX) { for (const [a, b] of [[x0 - 0.14, x0 + 0.05], [x1 - 0.05, x1 + 0.14]]) box(ZE, 'f5eTrim', a, 0, z0 - 0.12, b, h + 0.14, z1 + 0.12, 1); box(ZE, 'f5eTrim', x0 - 0.14, h - 0.05, z0 - 0.12, x1 + 0.14, h + 0.14, z1 + 0.12, 1); }
+    else { for (const [a, b] of [[z0 - 0.14, z0 + 0.05], [z1 - 0.05, z1 + 0.14]]) box(ZE, 'f5eTrim', x0 - 0.12, 0, a, x1 + 0.12, h + 0.14, b, 1); box(ZE, 'f5eTrim', x0 - 0.12, h - 0.05, z0 - 0.14, x1 + 0.12, h + 0.14, z1 + 0.14, 1); } };
+  { const P = B.PATH, zc = P[P.length - 1][1]; frame(P[P.length - 1][0], zc - B.GW, B.RM.x0, zc + B.GW, B.GH, false); frame(B.RM.x1, zc - B.BW, B.BR.x0, zc + B.BW, B.BH, false);
+    for (const s of [-1, 1]) box(ZE, 'hazard', B.RM.x0 + 0.01, 0, zc + s * (B.GW + 0.4) - 0.12, B.RM.x0 + 0.07, B.GH + 0.3, zc + s * (B.GW + 0.4) + 0.12, 1); }
+  // lamps down the middle of the corridor (none in the dark tunnel), a few of them flicker
+  { const P = B.PATH; let cnt = 0; for (let k = 0; k < P.length - 1; k++) { const [ax, az] = P[k], [bx, bz] = P[k + 1], L = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / L, dz = (bz - az) / L;
+      for (let s = k === 0 ? 5 : 3.5; s < L - 1; s += 8.5) { const x = ax + dx * s, z = az + dz * s, f = (cnt * 7) % 11 === 3 ? 1 : (cnt * 5) % 13 === 4 ? 2 : 0; cnt++;
+        lamp(ZE, A(x), B.H - 0.56, Bz(z), [1.25, 0.84, 0.5], 8.5, { size: 0.42, cord: 0.44, mat: 'lampWarm', glow: 0.8, f, beam: true, beamLen: 5.2 }); } } }
+  // the turns: a big painted arrow on the wall in front of you, scratches, words
+  { const P = B.PATH, words = ['RUN', "DON'T STOP", 'FASTER', 'IT IS BEHIND YOU', 'RUN!', 'KEEP GOING', 'ALMOST', 'RUN'];
+    for (let k = 1; k < P.length - 1; k++) { const fi = [Math.sign(P[k][0] - P[k - 1][0]), Math.sign(P[k][1] - P[k - 1][1])], fo = [Math.sign(P[k + 1][0] - P[k][0]), Math.sign(P[k + 1][1] - P[k][1])], right = [-fi[1], fi[0]], toR = fo[0] === right[0] && fo[1] === right[1];
+      if (k === 1) continue; // the 1st turn: the dark tunnel is straight on (no wall there)
+      const cx = P[k][0] + fi[0] * (B.HW - 0.03), cz = P[k][1] + fi[1] * (B.HW - 0.03), rx = right[0], rz = right[1];
+      paint(toR ? '→' : '←', cx, 3.3, cz, rx * 1.6, rz * 1.6, 1.1, '#1a0804', 230, 512, 300);
+      paint(tr(words[(k - 2) % words.length]), cx, 5.1, cz, rx * 2.3, rz * 2.3, 0.62, '#7a0c04', 110, 1024, 280);
+    } }
+  // claw marks along the way (the walls it scratched)
+  if (M.f5bClaw) for (const w of runs) { if (w.h < 6 || w.a1 - w.a0 < 8 || rr() < 0.45) continue; const s = w.a0 + 2 + rr() * (w.a1 - w.a0 - 4), y = 1.6 + rr() * 2.2, sz = 0.9 + rr() * 0.6, g = new Geo(), pf = w.p + w.n * 0.025;
+    if (B.PATH.some(([x, z]) => Math.hypot((w.ax === 'x' ? w.p : s) - x, (w.ax === 'x' ? s : w.p) - z) < B.HW * 1.6)) continue;
+    if (w.ax === 'x') g.plane(A(pf), y, Bz(s), 0, 0, w.n > 0 ? -sz : sz, 0, sz, 0); else g.plane(A(s), y, Bz(pf), w.n > 0 ? sz : -sz, 0, 0, 0, sz, 0); L2.signs.push({ mesh: R.fromGeo(g), mat: M.f5bClaw, zone: ZE }); }
+  // the dark tunnel: black floor stains, a broken lamp at its mouth, the words on the side
+  { const P1 = B.PATH[1], x = P1[0]; paint(tr("DON'T GO IN THERE"), x + B.HW - 0.03, 3.0, P1[1] + 6, 0, 2.2, 0.62, '#7a0c04', 100, 1024, 260);
+    for (let k = 0; k < 6; k++) box(ZE, 'f5eDark', x - 2 + rr() * 3, 0.003, P1[1] + 5 + k * 4 + rr() * 2, x - 1 + rr() * 3, 0.009, P1[1] + 6 + k * 4 + rr() * 2, 1);
+    }
+
+  /* ----- the end room: the cannon, the firework, the back door ----- */
+  { const RM = B.RM, zc = B.PATH[B.PATH.length - 1][1];
+    for (const [x, z] of [[RM.x0 + 5, RM.z0 + 5], [RM.x0 + 5, RM.z1 - 5], [RM.x1 - 5, RM.z0 + 5], [RM.x1 - 5, RM.z1 - 5]]) lamp(ZE, A(x), RM.h - 1.3, Bz(z), [1.2, 0.9, 0.6], 12, { size: 0.6, cord: 1.2, mat: 'lampWarm', glow: 0.9, beam: true, beamLen: 9 });
+    // a ring of hazard paint on the floor around the cannon
+    for (const [a, b, c2, d] of [[-3.2, -3.2, 3.2, -3.0], [-3.2, 3.0, 3.2, 3.2], [-3.2, -3.0, -3.0, 3.0], [3.0, -3.0, 3.2, 3.0]]) box(ZE, 'hazard', B.CAN.x + a, 0.002, B.CAN.z + b, B.CAN.x + c2, 0.012, B.CAN.z + d, 1);
+    // the cannon: a wooden carriage, 2 big iron wheels; the barrel is drawn live (it aims)
+    { const cx = B.CAN.x, cz = B.CAN.z; box(ZE, 'f5eWood', cx - 1.2, 0.35, cz - 0.55, cx + 1.4, 1.0, cz + 0.55, 1); box(ZE, 'f5eWood', cx + 0.9, 0.0, cz - 0.4, cx + 2.4, 0.4, cz + 0.4, 1); box(ZE, 'f5eIron', cx - 0.25, 1.0, cz - 0.62, cx + 0.25, 1.5, cz - 0.5, 1); box(ZE, 'f5eIron', cx - 0.25, 1.0, cz + 0.5, cx + 0.25, 1.5, cz + 0.62, 1);
+      for (const s of [-1, 1]) { const wz = cz + s * 0.78; gb(ZE, 'f5eIron').cyl(A(cx - 0.2), 0.78, Bz(wz - 0.08), 0.78, 0.16, 'z', 24, { caps: true }); gb(ZE, 'f5eBrass').cyl(A(cx - 0.2), 0.78, Bz(wz - 0.13), 0.2, 0.26, 'z', 14, { caps: true });
+        for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5; gb(ZE, 'f5eBrass').cyl(A(cx - 0.2 + Math.cos(a) * 0.66), 0.78 + Math.sin(a) * 0.66, Bz(wz - 0.1), 0.05, 0.2, 'z', 6, { caps: true }); } } // rivets
+      wcol(cx - 1.3, cz - 0.95, cx + 2.4, cz + 0.95, 'cannon');
+      const bg = new Geo(); bg.lathe(0, 0, 0, [[0.001, -0.62, 0], [0.42, -0.6, 0.05], [0.46, -0.45, 0.1], [0.4, -0.3, 0.15], [0.36, 0.3, 0.35], [0.31, 1.6, 0.7], [0.36, 1.72, 0.8], [0.36, 1.86, 0.9], [0.24, 1.86, 0.95], [0.2, 0.5, 1]], 26);
+      // the lathe runs along +y: lay it along +z (forward)
+      for (let i = 0; i < bg.p.length; i += 3) { const y = bg.p[i + 1], z = bg.p[i + 2]; bg.p[i + 1] = -z; bg.p[i + 2] = y; const ny = bg.n[i + 1], nz = bg.n[i + 2]; bg.n[i + 1] = -nz; bg.n[i + 2] = ny; }
+      K7.barrel = R.fromGeo(bg); const rg = new Geo(); for (const z of [-0.2, 0.55, 1.2]) rg.cyl(0, 0, z, 0.43 - z * 0.04, 0.09, 'z', 26, { caps: true }); rg.cyl(0, 0, -0.75, 0.13, 0.2, 'z', 12, { caps: true }); K7.barrelRings = R.fromGeo(rg);
+      K7.cannon = { x: A(cx), y: B.CAN.y, z: Bz(cz), yaw: -Math.PI / 2, pitch: -0.08, len: 1.86 }; }
+    // the firework rocket (drawn live: on the floor, in your hand, in the barrel, in the air)
+    { const g = new Geo(); g.cyl(0, 0, -0.45, 0.13, 0.9, 'z', 16, { caps: true, tile: 1 }); K7.rocketBody = R.fromGeo(g);
+      const c = new Geo(); c.lathe(0, 0, 0, [[0.14, 0, 0], [0.12, 0.12, 0.3], [0.06, 0.26, 0.7], [0.001, 0.34, 1]], 16); for (let i = 0; i < c.p.length; i += 3) { const y = c.p[i + 1], z = c.p[i + 2]; c.p[i + 1] = -z; c.p[i + 2] = y + 0.45; const ny = c.n[i + 1], nz = c.n[i + 2]; c.n[i + 1] = -nz; c.n[i + 2] = ny; } K7.rocketNose = R.fromGeo(c);
+      const s = new Geo(); s.cyl(0, 0, -1.4, 0.022, 1.0, 'z', 6); for (let k = 0; k < 4; k++) { const v0 = s.nv(); s.box(-0.006, 0.1, -0.5, 0.006, 0.26, -0.2); s.xform(v0, M4.RZ(k * Math.PI / 2)); } K7.rocketStick = R.fromGeo(s);
+      K7.fw = { x: A(B.FW.x), z: Bz(B.FW.z) }; }
+    // a little crate the firework lies by, a sign
+    box(ZE, 'f5eWood', B.FW.x + 0.6, 0, B.FW.z - 0.6, B.FW.x + 1.6, 0.9, B.FW.z + 0.6, 1); wcol(B.FW.x + 0.6, B.FW.z - 0.6, B.FW.x + 1.6, B.FW.z + 0.6);
+    sign(ZE, tr('FIREWORKS — DANGER'), A(B.FW.x + 1.1), 1.25, Bz(B.FW.z - 0.62), 0.5, 0.16, 0, -1, { w: 512, h: 160, fs: 52, bg: '#2a0806', fg: '#ffcf30' });
+    paint(tr('LOAD'), RM.x1 - 0.03, 6.2, zc - 4.5, 0, 2.2, 0.8, '#7a0c04', 120, 1024, 300); paint(tr('AND FIRE'), RM.x1 - 0.03, 6.2, zc + 4.5, 0, 2.2, 0.8, '#7a0c04', 120, 1024, 300);
+    // the back door (goes up) and the button room behind it
+    { const g = new Geo(); g.box(A(RM.x1 + 0.12), 0, Bz(zc - B.BW), A(RM.x1 + 0.3), B.BH, Bz(zc + B.BW), { tile: 1 }); K7.backDoor = { mesh: R.fromGeo(g), y: 0, col: wcol(RM.x1, zc - B.BW, B.BR.x0, zc + B.BW, 'eback') };
+      const lg = new Geo(); lg.box(A(RM.x1 - 0.06), B.BH + 0.5, Bz(zc - 0.2), A(RM.x1), B.BH + 0.9, Bz(zc + 0.2)); K7.backLamp = R.fromGeo(lg); }
+    const BR = B.BR; lamp(ZE, A((BR.x0 + BR.x1) / 2), BR.h - 0.1, Bz(zc), [1.0, 0.95, 0.85], 7, { size: 0.4, mat: 'lamp', beam: true, beamLen: 4 });
+    { const bx = BR.x1, y = 1.15; box(ZE, 'steel', bx - 0.12, y - 0.42, zc - 0.42, bx, y + 0.42, zc + 0.42, 1); const g = new Geo(); g.lathe(0, 0, 0, [[0.3, 0, 0], [0.3, 0.08, 0.2], [0.27, 0.14, 0.4], [0.16, 0.2, 0.75], [0.001, 0.22, 1]], 22);
+      K7.btn = { mesh: R.fromGeo(g), x: A(bx - 0.12), y, z: Bz(zc), d: 0, on: false }; sign(ZE, tr('PRESS'), A(bx - 0.01), y + 0.7, Bz(zc), 0.42, 0.13, -1, 0, { w: 256, h: 80, fs: 44, bg: '#1a1410', fg: '#ffd070' });
+      lamp(ZE, A(bx - 0.6), BR.h - 0.6, Bz(zc), [1.3, 0.25, 0.15], 4, { size: 0.2, mat: 'lampRed', glow: 1 }); K7.btnLamp = L2.lamps[L2.lamps.length - 1]; }
+    paint('5', BR.x1 - 0.03, 3.4, zc + 2.8, 0, 1.0, 1.0, '#d81408', 300, 512, 512);
+    // the EXIT door (to the forest)
+    { const ex = B.EX; box(ZE, 'f5eDoorE', ex.x - 0.75, 0, ex.z, ex.x + 0.75, 2.4, ex.z + 0.08, 1); box(ZE, 'f5eTrim', ex.x - 0.88, 0, ex.z, ex.x + 0.88, 2.52, ex.z + 0.04, 1); box(ZE, 'f5eBrass', ex.x + 0.5, 1.0, ex.z + 0.08, ex.x + 0.62, 1.12, ex.z + 0.16, 1);
+      sign(ZE, tr('EXIT → FOREST'), A(ex.x), 2.85, Bz(ex.z + 0.03), 0.8, 0.2, 0, 1, { w: 512, h: 128, fs: 54, bg: '#0a3a1a', fg: '#9dffb0' }); lamp(ZE, A(ex.x), 3.25, Bz(ex.z + 0.3), [0.6, 1.2, 0.7], 4, { size: 0.18, mat: 'lampGreen', glow: 0.8 });
+      K7.exit = { x: A(ex.x), z: Bz(ex.z + 0.1) }; }
+  }
+}
+
+/* ===================== PART 2 · LOCATION 5: the rooms go IN ORDER (key cards + scanners), the orange corridor (Chamataki chases you, the firework cannon), Banban at the red door ===================== */
+const P5E_CPS = ['loc5e'];
+MCONF.chama = Object.assign({}, MCONF.tama, { H: 4.6 });
+
+/* ======================================================================= */
+/* the key cards: card n opens the door of room n. Room 1 (the little house) has no scanner.                  */
+/* ======================================================================= */
+// which button by the red door every room lights: 1 house, 2 room 50 + maze, 3 the claw rooms, 4 the TV room, 5 the orange corridor
+const P5_ROOMBTN = { 1: 1, 2: 3, 3: 2, 4: 0, 5: 4 };
+const P5_CARDWHERE = { 2: 'It opens the door in the WEST wall (STAFF ONLY).', 3: 'It opens the door in the EAST wall (GAME ROOM).', 4: 'It opens the 2nd door in the WEST wall (the purple one).', 5: 'It opens the door in the SOUTH wall, behind the place where you woke up.' };
+const P5C = { st: { 2: 0, 3: 0, 4: 0, 5: 0 }, spot: {}, fall: {}, scanning: 0, mesh: null, mats: {} }; // st: 0 not yet, 1 lying on the floor, 2 in your pocket, 3 used (the door is open for you)
+
+function p5cReset() { P5C.st = { 2: 0, 3: 0, 4: 0, 5: 0 }; P5C.spot = {}; P5C.fall = {}; P5C.scanning = 0; p5cHud(); }
+function p5cLoad(d) {
+  P5C.st = { 2: 0, 3: 0, 4: 0, 5: 0 }; P5C.spot = {}; P5C.fall = {};
+  if (d && Array.isArray(d.cd)) { for (let n = 2; n <= 5; n++) P5C.st[n] = clamp(d.cd[n - 2] | 0, 0, 3); }
+  else if (d && d.btn) { // an older save: every room you already did (or the room before it) keeps its door open
+    const done = r => !!d.btn[P5_ROOMBTN[r]]; for (let n = 2; n <= 5; n++) if (done(n - 1) || done(n)) P5C.st[n] = 3; }
+  for (let n = 2; n <= 5; n++) if (P5C.st[n] === 1) p5cPlace(n);
+  p5cHud();
+}
+function p5cSaveData() { return { cd: [2, 3, 4, 5].map(n => P5C.st[n]) }; }
+function p5cHud() { const e = $g('cardicon'); if (!e) return; let n = 0; for (let k = 2; k <= 5; k++) if (P5C.st[k] === 2) n = k; e.classList.toggle('on', !!n); if (n) { e.setAttribute('data-n', n); e.setAttribute('data-l', tr('KEY') + ' ' + n); e.style.setProperty('--cc', (F5_CARDCOL[n] || ['#f33'])[0]); } }
+function p5cOk(n) { return P5C.st[n] === 3; }
+// where every card lies
+function p5cPlace(n) {
+  const K = L2.f5; if (!K) return; let s = null;
+  if (n === 2 && K.hbtn) s = { x: K.hbtn.x + 0.6, y: K.house.top, z: K.hbtn.z + 1.8 };
+  if (n === 3) { const B = F5B, k = 20, run = (B.SX1 - B.SX0) / 40; s = { x: F5.X + B.SX0 + (k - 0.5) * run, y: k * B.SY / 40, z: F5.Z + (B.SZ0 + B.SZ1) / 2 }; }
+  if (n === 4 && K.k) { const b = K.k.fbtn; s = { x: b.x - 2.6, y: 0, z: b.z + 1.1 }; }
+  if (n === 5 && K.t) { const b = K.t.bitSpot || K.t.btn; s = P5C.spot[5] || { x: b.x + 1.6, y: 0, z: b.z + 1.2 }; }
+  if (s) P5C.spot[n] = s;
+}
+// a card appears: it falls from above, spinning, with a sparkle
+function p5cDrop(n, at) {
+  if (P5C.st[n] >= 1) return; P5C.st[n] = 1; if (at) P5C.spot[n] = at; else p5cPlace(n); P5C.fall[n] = { t: 0, h: 2.2 };
+  const s = P5C.spot[n]; if (s) spawnDust(s.x, s.y + 0.6, s.z, 26, { spread: 0.8, h: 1.2, v: 2.2, up: 1.6, size: 0.12, grow: -0.05, life: 1.1, a: 0.9, c: F5_CARDCOL[n] ? p5cRGB(n) : [1, 0.9, 0.4], add: true, g: 2 });
+  AUD.ding && AUD.ding(); setTimeout(() => { AUD.ac && AUD.chargeUp && AUD.chargeUp(0.5); }, 200); p5Save5();
+}
+function p5cRGB(n) { const h = (F5_CARDCOL[n] || ['#ffcc33'])[0], v = parseInt(h.slice(1), 16); return [((v >> 16) & 255) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255]; }
+function p5cTake(n) {
+  if (P5C.st[n] !== 1) return; P5C.st[n] = 2; AUD.clink(0.8); AUD.ding && AUD.ding(); p5cHud(); p5Save5();
+  HUD.big(tr('KEY CARD') + ' ' + n, 'green small', 1.6);
+  HUD.hint(tr('KEY CARD') + ' ' + n + '! ' + tr(P5_CARDWHERE[n]) + ' ' + tr('Scan it on the scanner by that door.'), 9);
+}
+async function p5cScan(n) {
+  if (P5C.st[n] !== 2 || P5C.scanning) return; const S = L2.f5.e.scans.find(s => s.n === n); if (!S) return; P5C.scanning = n; S.st = 'scan';
+  AUD.click(); for (let i = 0; i < 5; i++) { AUD.scanTick && AUD.scanTick(); await sleep(0.16); }
+  S.st = 'open'; AUD.scanDone && AUD.scanDone(); P5C.st[n] = 3; P5C.scanning = 0; p5cHud(); p5Save5(); HUD.flash(0.15, 0.4, '#7dff8a');
+  HUD.hint(tr('KEY CARD') + ' ' + n + ' — ' + tr('OPEN!'), 3);
+  await sleep(0.35);
+  if (n === 2) { try { await ensureHell5(); } catch (e) { } await p5bOpenForest(); } else if (n === 3) await p5kOpenForest(); else if (n === 4) await p5tOpenForest(); else if (n === 5) await p5eOpenForest();
+}
+function p5cInter(I) {
+  const K = L2.f5, K7 = K && K.e; if (!K7) return;
+  // the cards on the floor
+  for (const n of [2, 3, 4, 5]) I.push({ id: 'kcard' + n, get box() { const s = P5C.spot[n] || { x: 0, y: -99, z: 0 }; return [s.x - 0.45, s.y, s.z - 0.45, s.x + 0.45, s.y + 0.5, s.z + 0.45]; }, near: 2.4, reach: 4.5,
+    label: () => tr('Take KEY CARD') + ' ' + n, enabled: () => P5.on && P5C.st[n] === 1 && !G.busy && !(P5C.fall[n] && P5C.fall[n].t < 0.9), run: () => p5cTake(n) });
+  // the scanners
+  for (const S of K7.scans) { const n = S.n, w = 0.32, ax = S.x + S.nx * 0.2, az = S.z + S.nz * 0.2; I.push({ id: 'scan' + n, box: [Math.min(S.x, ax) - (S.nx ? 0.04 : w), S.y - 0.4, Math.min(S.z, az) - (S.nz ? 0.04 : w), Math.max(S.x, ax) + (S.nx ? 0.04 : w), S.y + 0.4, Math.max(S.z, az) + (S.nz ? 0.04 : w)], near: 2.6, reach: 4.5,
+    label: () => P5C.st[n] === 2 ? tr('Scan KEY CARD') + ' ' + n : tr('Card scanner: needs KEY CARD') + ' ' + n, enabled: () => P5.on && P5C.st[n] !== 3 && !G.busy && !P5C.scanning,
+    run: () => { if (P5C.st[n] === 2) { runStory(() => p5cScan(n)); return; } AUD.buzz && AUD.buzz(0.3); HUD.hint(tr('Locked. You need KEY CARD') + ' ' + n + '. ' + tr(p5cWhy(n)), 6); } }); }
+  // the doors stay shut until their card is scanned
+  const lockOf = { fdoor5: 2, kdoor5: 3, tdoor5: 4, edoor5: 5 };
+  for (const it of I) { const n = lockOf[it.id]; if (!n) continue; const en = it.enabled; it.enabled = () => en() && p5cOk(n); }
+  const doors = [['fdoor5', 2], ['kdoor5', 3], ['tdoor5', 4], ['edoor5', 5]];
+  for (const [id, n] of doors) { const d = I.find(x => x.id === id); if (!d) continue; I.push({ id: id + 'L', box: d.box, near: d.near, reach: d.reach, label: () => tr('Locked — needs KEY CARD') + ' ' + n, enabled: () => P5.on && !p5cOk(n) && !G.busy && !P5C.scanning,
+    run: () => { AUD.latch(0.8); AUD.buzz && AUD.buzz(0.25); HUD.hint(P5C.st[n] === 2 ? tr('Scan KEY CARD') + ' ' + n + ' ' + tr('on the scanner next to the door!') : tr('Locked. You need KEY CARD') + ' ' + n + '. ' + tr(p5cWhy(n)), 6); } }); }
+}
+function p5cWhy(n) { return { 2: 'You get it in the little house up on the rusty pipes.', 3: 'You get it on the stairs after the maze on the 2nd floor.', 4: 'You get it in the claw rooms, after the last button.', 5: 'Bittergiggle in the black TV room gives it to you.' }[n]; }
+function p5cMeshes() {
+  if (P5C.mesh) return; const g = new Geo(); g.box(-0.21, -0.008, -0.135, 0.21, 0.008, 0.135, { tile: 1 }); P5C.mesh = R.fromGeo(g);
+  const f = new Geo(); f.plane(0, 0.0085, 0, 0.2, 0, 0, 0, 0, -0.127); P5C.face = R.fromGeo(f);
+  for (const n of [2, 3, 4, 5]) { const t = R.tex(TEX13.card(n), { clamp: true }); P5C.mats[n] = { tex: t, spec: 1.2, emis: [0.12, 0.12, 0.12], decal: true }; P5C.mats['e' + n] = { color: p5cRGB(n).map(v => v * 0.5).concat([1]), spec: 1.0 }; }
+}
+function p5cDraw(cam, t) {
+  p5cMeshes(); const K7 = L2.f5 && L2.f5.e;
+  for (const n of [2, 3, 4, 5]) { if (P5C.st[n] !== 1) continue; const s = P5C.spot[n]; if (!s || Math.hypot(cam.x - s.x, cam.z - s.z) > 45) continue; const f = P5C.fall[n];
+    const k = f ? clamp(f.t / 0.9, 0, 1) : 1, y = s.y + 0.16 + 0.05 * Math.sin(t * 2.2 + n) + (f ? f.h * (1 - k) * (1 - k) : 0), spin = t * 1.1 + n + (f ? (1 - k) * 9 : 0);
+    const Mc = M4.mul(M4.T(s.x, y, s.z), M4.mul(M4.RY(spin), M4.RX(0.32 * Math.sin(t * 1.4 + n))));
+    R.draw(P5C.mesh, Mc, P5C.mats['e' + n]); R.draw(P5C.face, Mc, P5C.mats[n]); }
+  if (K7 && (G.zone === 'f5h' || cam.x - F5.X < -100)) for (const S of K7.scans) { if (Math.hypot(cam.x - S.x, cam.z - S.z) > 40) continue; S.st = P5C.scanning === S.n ? 'scan' : P5C.st[S.n] === 3 ? 'open' : 'lock'; R.draw(S.scr, null, S.tex[S.st]); }
+}
+function p5cFx(cam, t, beams, glows) {
+  for (const n of [2, 3, 4, 5]) { if (P5C.st[n] !== 1) continue; const s = P5C.spot[n]; if (!s || Math.hypot(cam.x - s.x, cam.z - s.z) > 45) continue; const c = p5cRGB(n), p = 0.75 + 0.25 * Math.sin(t * 4);
+    glows.push({ x: s.x, y: s.y + 0.2, z: s.z, sx: 0.8 * p, col: [c[0], c[1], c[2], 0.75] }); glows.push({ x: s.x, y: s.y + 0.02, z: s.z, sx: 1.3, col: [c[0] * 0.5, c[1] * 0.5, c[2] * 0.5, 0.5] });
+    if (QL().beams && L2.beamUnit) beams.push({ mesh: L2.beamUnit, model: M4.mul(M4.place(s.x, s.y + 3.2, s.z, 0, Math.PI / 2, 0, 1), M4.S(0.7, 0.7, 3.2)), col: [c[0] * 0.5, c[1] * 0.5, c[2] * 0.5, 0.18] }); }
+  const K7 = L2.f5 && L2.f5.e; if (K7 && (G.zone === 'f5h' || cam.x - F5.X < -100)) for (const S of K7.scans) { if (Math.hypot(cam.x - S.x, cam.z - S.z) > 30) continue; const c = S.st === 'open' ? [0.2, 1, 0.35] : S.st === 'scan' ? [1, 0.85, 0.2] : [1, 0.12, 0.08], bl = S.st === 'lock' ? 0.6 + 0.4 * Math.sin(t * 5) : 1;
+    glows.push({ x: S.x + S.nx * 0.2, y: S.y + 0.08, z: S.z + S.nz * 0.2, sx: 0.55, col: [c[0] * 0.5, c[1] * 0.5, c[2] * 0.5, 0.5 * bl] }); }
+}
+function p5cUpdate(dt) { for (const n in P5C.fall) { const f = P5C.fall[n]; f.t += dt; if (f.t > 1.2) delete P5C.fall[n]; } }
+
+/* ======================================================================= */
+/* the orange corridor: Chamataki chases you, the cannon, the last button                                      */
+/* ======================================================================= */
+const P5E = { phase: 'off', seen: {}, mon: null, flares: [], ms: { br: 'L', s: 0 }, held: false, loaded: false, ed: false, eb: false, busyDoor: false, roarT: 0, sndT: 0, t0: 0, eyes: 0, rk: null, light: null, aim: null, recoil: 0, fuse: 0, path: null, said: {} };
+let p5ePromise = null;
+function preloadE5() {
+  if (p5ePromise) return p5ePromise;
+  p5ePromise = (async () => { if (AUD.ac) { AUD.makeMusic('jmeow', 'assets/jmeow.mp3'); await Promise.all([['cham8', 'assets/cham8.mp3'], ['cham23', 'assets/cham23.mp3'], ['chamboom', 'assets/chamboom.mp3']].map(([n, u]) => AUD.buf[n] ? null : AUD.loadBuf(n, u).catch(() => { }))); } })();
+  p5ePromise.catch(e => { console.error(e); p5ePromise = null; });
+  return p5ePromise;
+}
+function p5eReset() {
+  const K7 = L2.f5 && L2.f5.e; if (!K7) return;
+  Object.assign(P5E, { phase: 'off', seen: {}, held: false, loaded: false, ed: false, eb: false, busyDoor: false, roarT: 0, sndT: 0, eyes: 0, rk: null, light: null, aim: null, recoil: 0, fuse: 0, said: {} });
+  K7.forestDoor.a = 0; K7.forestDoor.col.on = true; K7.backDoor.y = 0; K7.backDoor.col.on = true; K7.btn.on = false; K7.btn.d = 0; if (K7.btnLamp) K7.btnLamp.c = [1.4, 0.3, 0.2];
+  K7.cannon.yaw = -Math.PI / 2; K7.cannon.pitch = -0.08;
+  if (MON.models.tama && !P5E.mon) { const m = makeMonster('chama', { x: F5.X + F5E.DX, z: F5.Z + 13, yaw: Math.PI, room: 'p5e', state: 'idle' }); MON.list = MON.list.filter(q => q !== m); m.base = m.scale; P5E.mon = m; }
+  k7Hide();
+}
+function k7Hide() { const m = P5E.mon; if (!m) return; m.vis = false; m.tint = null; if (m.base) m.scale = m.base; m.x = F5.X + F5E.DX; m.z = F5.Z + 13; m.yaw = Math.PI; Object.assign(m.P, { stand: 1, sleep: 0, run: 0, head: 0, jaw: 0, arms: 0, lean: 0, splay: 0 }); P5E.ms = { br: 'L', s: F5.Z + 13 }; }
+function p5eLoad(d) {
+  const K7 = L2.f5 && L2.f5.e; if (!K7 || !d) return;
+  P5E.ed = !!d.ed; P5E.eb = !!d.eb;
+  if (P5E.ed) { P5E.phase = 'gone'; K7.backDoor.y = F5E.BH + 0.1; K7.backDoor.col.on = false; }
+  if (P5E.eb) { P5E.phase = 'done'; K7.btn.on = true; if (K7.btnLamp) K7.btnLamp.c = [0.2, 1.4, 0.3]; }
+}
+function p5eSaveData() { return { ed: P5E.ed ? 1 : 0, eb: P5E.eb ? 1 : 0 }; }
+function p5eLeave() { if (AUD.ac) AUD.stopMusic('jmeow', 0.3); if (P5E.phase === 'chase' || P5E.phase === 'stuck' || P5E.phase === 'appear') { P5E.phase = 'wait'; k7Hide(); } P5E.held = false; P5E.loaded = false; G.maxSpeed = 4.4; }
+
+/* ---------- the path it runs along ---------- */
+function k7Path() {
+  if (P5E.path) return P5E.path; const P = F5E.PATH.slice(1).map(([x, z]) => [F5.X + x, F5.Z + z]), cum = [0];
+  for (let i = 1; i < P.length; i++) cum.push(cum[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+  const L = cum[cum.length - 1], sStop = L - (F5E.PATH[F5E.PATH.length - 1][0] - F5E.STOP); return (P5E.path = { P, cum, L, sStop, zJ: F5.Z + F5E.PATH[1][1], xJ: F5.X + F5E.PATH[1][0] });
+}
+function k7At(s) { const { P, cum } = k7Path(); s = clamp(s, 0, cum[cum.length - 1]); let i = 1; while (i < P.length - 1 && cum[i] < s) i++; const l = cum[i] - cum[i - 1] || 1, k = (s - cum[i - 1]) / l;
+  return { x: lerp(P[i - 1][0], P[i][0], k), z: lerp(P[i - 1][1], P[i][1], k), dx: (P[i][0] - P[i - 1][0]) / l, dz: (P[i][1] - P[i - 1][1]) / l, i, toEnd: cum[i] - s, fromStart: s - cum[i - 1] }; }
+function k7Proj(x, z) { const { P, cum } = k7Path(); let best = 1e9, bs = 0; for (let i = 1; i < P.length; i++) { const ax = P[i - 1][0], az = P[i - 1][1], bx = P[i][0], bz = P[i][1], dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz, t = clamp(((x - ax) * dx + (z - az) * dz) / l2, 0, 1), d = Math.hypot(ax + dx * t - x, az + dz * t - z); if (d < best) { best = d; bs = cum[i - 1] + t * Math.sqrt(l2); } } return bs; }
+// where are you on its way: 'L' = the straight line through the 1st turn (from the forest door into the dark tunnel), 'M' = the long way after the turn
+function k7Where(x, z) { const W = k7Path(), rx = x - F5.X, rz = z - F5.Z; if (Math.abs(rx - F5E.DX) < F5E.HW + 0.4 && (rz < F5E.PATH[1][1] - F5E.HW || rz > F5E.PATH[1][1] + F5E.HW)) return { br: 'L', s: z }; return { br: 'M', s: k7Proj(x, z) }; }
+function k7Dist(a, b) { const W = k7Path(); if (a.br === b.br) return Math.abs(a.s - b.s); const da = a.br === 'L' ? Math.abs(a.s - W.zJ) : a.s, db = b.br === 'L' ? Math.abs(b.s - W.zJ) : b.s; return da + db; }
+function k7Pos(ms) { const W = k7Path(); if (ms.br === 'L') return { x: W.xJ, z: ms.s, dx: 0, dz: 0 }; return k7At(ms.s); }
+// its 2 heads (Chama is the 1st one)
+function k7Head(i) { const m = P5E.mon; if (!m) return [0, 0, 0]; const hb = m.b.heads[i || 0], w = m.rig.world[hb]; return M4.xform(monsterModel(m), w[12], w[13], w[14]); }
+function k7Mouth() { const m = P5E.mon, h = k7Head(0), jb = m.b.jaws[0]; let j = h; if (jb >= 0) { const w = m.rig.world[jb]; j = M4.xform(monsterModel(m), w[12], w[13], w[14]); } const fx = Math.sin(m.yaw), fz = Math.cos(m.yaw); return [(h[0] + j[0]) / 2 + fx * 0.35, (h[1] + j[1]) / 2, (h[2] + j[2]) / 2 + fz * 0.35]; }
+
+/* ---------- things you can press / take ---------- */
+function p5eInter(I) {
+  const K7 = L2.f5 && L2.f5.e; if (!K7) return; const D = K7.forestDoor, C = K7.cannon, fw = K7.fw, b = K7.btn, ex = K7.exit;
+  I.push({ id: 'edoor5', box: [D.hx, 0.4, D.hz - 0.4, D.hx + 2.4, 3.0, D.hz + 0.4], near: 3.2, reach: 5, label: () => 'Open the door', enabled: () => P5.on && D.a === 0 && !G.busy && !P5E.busyDoor && P5E.phase !== 'chase' && P5E.phase !== 'appear', run: () => runStory(p5eOpenForest) });
+  I.push({ id: 'efw5', box: [fw.x - 0.6, 0, fw.z - 0.6, fw.x + 0.6, 0.4, fw.z + 0.6], near: 2.4, reach: 4.5, label: () => 'Take the firework', enabled: () => P5.on && !P5E.ed && !P5E.held && !P5E.loaded && !G.busy, run: () => { P5E.held = true; AUD.clink(0.6); AUD.whoosh && AUD.whoosh(0.2); HUD.hint('A big firework rocket! Load it into the CANNON!', 5); } });
+  I.push({ id: 'ecan5', box: [C.x - 1.4, 0.3, C.z - 1.0, C.x + 2.2, 1.9, C.z + 1.0], near: 3.0, reach: 5,
+    label: () => P5E.loaded ? (P5E.phase === 'stuck' ? 'FIRE!' : 'Wait… it has to be in the doorway') : P5E.held ? 'Load the firework into the cannon' : 'The cannon — take the firework first',
+    enabled: () => P5.on && !P5E.ed && !G.busy && P5E.phase !== 'fire',
+    run: () => { if (P5E.loaded) { if (P5E.phase === 'stuck') runStory(k7Fire); else HUD.hint('Wait until it is stuck in the doorway — then FIRE!', 4); return; } if (P5E.held) { runStory(k7Load); return; } HUD.hint('Take the firework from the floor by the crate first!', 4); } });
+  I.push({ id: 'ebtn5', box: [b.x - 0.4, b.y - 0.4, b.z - 0.4, b.x + 0.25, b.y + 0.4, b.z + 0.4], near: 2.4, reach: 4.5, label: () => 'Press the button', enabled: () => P5.on && P5E.ed && !P5E.eb && !G.busy, run: () => runStory(k7Button) });
+  I.push({ id: 'eexit5', box: [ex.x - 0.8, 0.2, ex.z - 0.2, ex.x + 0.8, 2.4, ex.z + 0.3], near: 2.6, reach: 4.5, label: () => 'EXIT — go back to the forest', enabled: () => P5.on && P5E.ed && !G.busy, run: () => runStory(k7Exit) });
+}
+async function p5eOpenForest() {
+  const K7 = L2.f5.e, D = K7.forestDoor; if (D.a !== 0 || P5E.busyDoor) return; P5E.busyDoor = true;
+  try { await preloadE5(); } catch (e) { }
+  AUD.creak && AUD.creak(1.6, 0.9); AUD.latch(1); await tween(1.4, k => { D.a = -1.5 * smooth(k); if (k > 0.4) D.col.on = false; }); P5E.busyDoor = false;
+  if (!P5E.ed) HUD.hint('Orange walls… a long, long corridor. It is very quiet…', 5);
+}
+async function k7Load() {
+  if (!P5E.held || P5E.loaded) return; G.busy = true; P5E.held = false; AUD.clink(0.7); AUD.servo && AUD.servo(0.4); await sleep(0.35); P5E.loaded = true; AUD.latch(1); G.busy = false;
+  HUD.hint(P5E.phase === 'stuck' ? 'The cannon is loaded! Press it again to FIRE — right into its mouth!' : 'The cannon is loaded!', 6);
+}
+
+/* ---------- it comes out of the dark ---------- */
+async function k7Appear() {
+  if (P5E.phase !== 'wait' || G.busy) return; const m = P5E.mon; if (!m) return; P5E.phase = 'appear'; G.busy = true; G.ctrl = false; HUD.hintOff();
+  try { await preloadE5(); } catch (e) { }
+  const W = k7Path(), c0 = cameraPose(); G.camOv = { x: c0.x, y: c0.y, z: c0.z, yaw: c0.yaw, pitch: c0.pitch, roll: 0 }; const o = G.camOv;
+  const look = async (x, y, z, d) => { const a0 = o.yaw, p0 = o.pitch, ty = Math.atan2(-(x - o.x), -(z - o.z)), tp = Math.atan2(y - o.y, Math.hypot(x - o.x, z - o.z)); await tween(d, k => { o.yaw = angLerp(a0, ty, k); o.pitch = lerp(p0, tp, k); }); };
+  k7Hide(); m.vis = true; m.x = W.xJ; m.z = F5.Z + 14; m.yaw = Math.PI; P5E.eyes = 0;
+  // you step into the middle of the turn and look into the dark tunnel
+  { const s0 = { x: o.x, z: o.z, yaw: o.yaw, pitch: o.pitch }, tx = W.xJ - 0.6, tz = W.zJ - 0.4, ty = Math.atan2(-(W.xJ - tx), -(F5.Z + 6 - tz)), tp = Math.atan2(2.4 - o.y, F5.Z + 6 - tz);
+    await tween(1.2, k => { o.x = lerp(s0.x, tx, k); o.z = lerp(s0.z, tz, k); o.yaw = angLerp(s0.yaw, ty, k); o.pitch = lerp(s0.pitch, tp, k); }); }
+  AUD.heart && AUD.heart(0.8); HUD.sub('<i>…something is breathing in the dark.</i>', 'small');
+  await tween(1.4, k => { P5E.eyes = k; }); await sleep(0.3); AUD.heart && AUD.heart(1);
+  if (AUD.ac && AUD.buf.cham8) AUD.play('cham8', 1.6); else AUD.roar(1, 1); G.shake = 0.8; HUD.subOff(); m.P.jaw = 1;
+  // it walks out of the dark…
+  await tween(2.4, k => { m.z = F5.Z + 14 - 13 * k; m.P.run = 0.55; m.ph += 0.06; m.P.jaw = 0.6 + 0.4 * Math.sin(G.clock * 7); m.P.head = 0.15 * Math.sin(G.clock * 3); P5E.eyes = 1 - k * 0.7; o.pitch = lerp(o.pitch, Math.atan2(2.8 - o.y, Math.hypot(m.x - o.x, m.z - o.z)), 0.08); updMonster(m, 0); }, t => t);
+  // …the door behind you slams shut
+  { const D = L2.f5.e.forestDoor; if (D.a !== 0) { await tween(0.25, k => { D.a = lerp(-1.5, 0, k); }, t => t * t); D.a = 0; D.col.on = true; AUD.slam ? AUD.slam(1.2) : AUD.bang(1.2); G.shake = 0.9; } }
+  HUD.big('RUN!', 'red', 1.6); if (AUD.ac) { AUD.makeMusic('jmeow', 'assets/jmeow.mp3'); AUD.playMusic('jmeow', 0.95, 0.4); }
+  await look(F5.X + F5E.PATH[2][0], 2.0, o.z, 0.45); // …and turn to the corridor on the left
+  placePlayer(o.x, o.z, o.yaw); G.p.pitch = o.pitch; G.camOv = null; G.busy = false; G.ctrl = true;
+  P5E.ms = { br: 'L', s: m.z }; P5E.phase = 'chase'; P5E.t0 = G.clock; P5E.sndT = 1.2; P5E.eyes = 0; saveProgress('loc5e');
+  HUD.hint(P5E.said.run ? 'RUN! Follow the arrows!' : 'RUN!!! Turn LEFT and follow the arrows — don\'t stop!', 6); P5E.said.run = 1;
+}
+async function k7Caught() {
+  if (P5E.phase !== 'chase' && P5E.phase !== 'stuck') return; if (G.busy) return; P5E.phase = 'dead'; G.busy = true; G.ctrl = false; HUD.hintOff(); P5E.held = false;
+  const m = P5E.mon, c0 = cameraPose(); G.camOv = { x: c0.x, y: c0.y, z: c0.z, yaw: c0.yaw, pitch: c0.pitch, roll: 0 }; const o = G.camOv;
+  const ty = Math.atan2(-(m.x - o.x), -(m.z - o.z)); m.yaw = Math.atan2(o.x - m.x, o.z - m.z); const D0 = Math.hypot(m.x - o.x, m.z - o.z), want = 2.9;
+  const look = (k, a0, p0) => { const q = k7Head(0), yw = Math.atan2(-(q[0] - o.x), -(q[2] - o.z)), pt = Math.atan2(q[1] - o.y, Math.hypot(q[0] - o.x, q[2] - o.z)); o.yaw = a0 === undefined ? yw : angLerp(a0, yw, k); o.pitch = p0 === undefined ? pt : lerp(p0, pt, k); };
+  if (AUD.ac && AUD.buf.cham8) AUD.play('cham8', 1.5); else AUD.roar(1, 1); G.shake = 1.4;
+  { const x0 = m.x, z0 = m.z, ux = (o.x - m.x) / (D0 || 1), uz = (o.z - m.z) / (D0 || 1), tx = o.x - ux * want, tz = o.z - uz * want; await tween(0.35, k => { m.x = lerp(x0, tx, k); m.z = lerp(z0, tz, k); m.P.run = 1; m.ph += 0.2; updMonster(m, 0); look(k, c0.yaw, c0.pitch); }); }
+  await tween(0.9, k => { m.P.run = 0; m.P.jaw = 0.8 + 0.2 * Math.sin(G.clock * 24); m.P.head = lerp(0, 0.5, k); m.P.lean = lerp(0, 0.5, k); updMonster(m, 0); look(); G.shake = Math.max(G.shake, 0.8); });
+  AUD.tear(); HUD.flash(0.9, 0.4, '#8a0000'); $g('crack').style.opacity = 0.6; G.shake = 2; await sleep(0.3); AUD.tear(); AUD.smash && AUD.smash();
+  if (AUD.ac) AUD.stopMusic('jmeow', 1.2);
+  HUD.fade(1, 0.25); await sleep(0.6); HUD.big('CHAMATAKI ATE YOU', 'red small', 2.4); await sleep(2.4);
+  $g('crack').style.opacity = 0; G.camOv = null; k7Hide(); P5E.loaded = false; P5E.held = false;
+  const K7 = L2.f5.e; K7.forestDoor.a = -1.5; K7.forestDoor.col.on = false;
+  placePlayer(F5.X + F5E.DX, F5.Z - 44, Math.PI); G.p.pitch = 0; P5E.phase = 'wait';
+  HUD.fade(0, 0.8); await sleep(0.4); G.busy = false; G.ctrl = true;
+  HUD.hint('Again! When it comes out of the dark — turn LEFT and RUN. Follow the arrows to the end!', 6);
+}
+
+/* ---------- the cannon ---------- */
+async function k7Fire() {
+  if (P5E.phase !== 'stuck' || !P5E.loaded || G.busy) return;
+  try { await k7FireRun(); } catch (e) { if (e === CANCEL) throw e; console.error(e); // never get stuck: finish it anyway
+    const m = P5E.mon; if (m) { m.vis = false; m.tint = null; } P5E.rk = null; P5E.fuse = 0; P5E.ed = true; P5E.phase = 'gone'; const bd = L2.f5.e.backDoor; bd.y = F5E.BH + 0.1; bd.col.on = false; p5Save5();
+    if (G.camOv) { const o = G.camOv; placePlayer(o.x, o.z, o.yaw); } G.camOv = null; G.busy = false; G.ctrl = true; }
+}
+async function k7FireRun() {
+  P5E.phase = 'fire'; G.busy = true; G.ctrl = false; HUD.hintOff(); const K7 = L2.f5.e, C = K7.cannon, m = P5E.mon;
+  const c0 = cameraPose(); G.camOv = { x: c0.x, y: c0.y, z: c0.z, yaw: c0.yaw, pitch: c0.pitch, roll: 0 }; const o = G.camOv;
+  // the camera goes behind the cannon, a little to the side
+  { const cx = C.x + 3.6, cy = 2.5, cz = C.z + 2.2, mo = k7Mouth(), ty = Math.atan2(-(mo[0] - cx), -(mo[2] - cz)), tp = Math.atan2(mo[1] - 0.6 - cy, Math.hypot(mo[0] - cx, mo[2] - cz)), s = { x: o.x, y: o.y, z: o.z, yaw: o.yaw, pitch: o.pitch };
+    await tween(1.1, k => { o.x = lerp(s.x, cx, k); o.y = lerp(s.y, cy, k); o.z = lerp(s.z, cz, k); o.yaw = angLerp(s.yaw, ty, k); o.pitch = lerp(s.pitch, tp, k); }); }
+  // it roars with its mouth wide open… the barrel turns to the mouth
+  if (AUD.ac && AUD.buf.cham23) AUD.play('cham23', 1.3); m.P.jaw = 1;
+  { const mo = k7Mouth(), y0 = C.yaw, p0 = C.pitch, ty = Math.atan2(mo[0] - C.x, mo[2] - C.z), tp = -Math.atan2(mo[1] - C.y, Math.hypot(mo[0] - C.x, mo[2] - C.z)); AUD.servo && AUD.servo(0.7);
+    await tween(0.8, k => { C.yaw = angLerp(y0, ty, k); C.pitch = lerp(p0, tp, k); m.P.jaw = 0.85 + 0.15 * Math.sin(G.clock * 12); updMonster(m, 0); }); }
+  // the fuse
+  P5E.fuse = 1; for (let i = 0; i < 7; i++) { AUD.sizzle && AUD.sizzle(1.2); await sleep(0.15); } P5E.fuse = 0;
+  // BOOM
+  const mz = k7Muzzle(); AUD.boom && AUD.boom(); AUD.bang(1.5); G.shake = 1.0; P5E.recoil = 1; P5E.flashT = 0.18; P5E.loaded = false;
+  spawnDust(mz[0], mz[1] - 0.3, mz[2], 22, { spread: 0.6, h: 0.6, v: 2.4, up: 1.2, size: 0.9, grow: 1.4, life: 2.2, a: 0.45, c: [0.42, 0.38, 0.34] });
+  { const t0 = mz, t1 = k7Mouth(), dur = 0.62; P5E.rk = { x: t0[0], y: t0[1], z: t0[2], yaw: C.yaw, pitch: C.pitch };
+    await tween(dur, k => { const tg = k7Mouth(), x = lerp(t0[0], tg[0], k), y = lerp(t0[1], tg[1], k) + Math.sin(k * Math.PI) * 0.6, z = lerp(t0[2], tg[2], k), r = P5E.rk;
+      r.yaw = Math.atan2(x - r.x, z - r.z) || r.yaw; r.pitch = -Math.atan2(y - r.y, Math.hypot(x - r.x, z - r.z)); r.x = x; r.y = y; r.z = z;
+      for (let q = 0; q < 3; q++) G.parts.push({ x, y, z, vx: (Math.random() - 0.5) * 1.4, vy: (Math.random() - 0.2) * 1.4, vz: (Math.random() - 0.5) * 1.4, s: 0.16 + Math.random() * 0.14, grow: -0.1, life: 0.5, max: 0.5, a: 0.95, c: Math.random() < 0.5 ? [1, 0.8, 0.3] : [1, 0.45, 0.12], add: true, g: 1 });
+      if (Math.random() < 0.5) G.parts.push({ x, y, z, vx: 0, vy: 0.3, vz: 0, s: 0.35, grow: 0.9, life: 1.4, max: 1.4, a: 0.25, c: [0.5, 0.46, 0.42], add: false, g: -0.2 });
+      o.yaw = angLerp(o.yaw, Math.atan2(-(x - o.x), -(z - o.z)), 0.12); }, t => t); }
+  P5E.rk = null; AUD.thud(1.2);
+  // it swallowed it… it glows from the inside…
+  { const sc0 = m.base || m.scale, x0 = m.x; AUD.rumble && AUD.rumble(1.2, 0.7);
+    await tween(1.1, k => { m.tint = [1 + k * 2.2, 1 + k * 1.0, 1 + k * 0.25]; m.scale = sc0 * (1 + 0.16 * k * k + 0.02 * Math.sin(G.clock * 40) * k); m.P.jaw = 0.3 + 0.7 * Math.abs(Math.sin(G.clock * 18)) * k; m.P.head = 0.3 * Math.sin(G.clock * 22) * k; m.x = x0 + (Math.random() - 0.5) * 0.1 * k; updMonster(m, 0); G.shake = Math.max(G.shake, 0.4 + k * 0.9);
+      const mo = k7Mouth(); P5E.light = { x: mo[0], y: mo[1], z: mo[2], r: 3.2 * k, g: 1.5 * k, b: 0.4 * k, rad: 16 };
+      if (Math.random() < k) G.parts.push({ x: mo[0], y: mo[1], z: mo[2], vx: (Math.random() - 0.5) * 3, vy: Math.random() * 2, vz: (Math.random() - 0.5) * 3, s: 0.12, grow: 0, life: 0.5, max: 0.5, a: 1, c: [1, 0.8, 0.4], add: true, g: 4 }); });
+    m.scale = sc0; m.x = x0; }
+  if (AUD.ac && AUD.buf.chamboom) AUD.play('chamboom', 1.7); else { AUD.crash(); AUD.boom && AUD.boom(); }
+  // KABOOM: fire, smoke, and fireworks everywhere
+  const mo = k7Mouth(), cx = mo[0] + 0.6, cyy = mo[1], cz = mo[2]; // (just inside the room, where its heads were)
+  m.vis = false; m.tint = null; HUD.flash(0.95, 0.9, '#ffe0b0'); G.shake = 2.6; P5E.boomT = 0; P5E.boomAt = [cx, cyy, cz];
+  k7Burst(cx, cyy, cz, 'flash'); k7Burst(cx, cyy, cz, 'fire'); k7Burst(cx, cyy, cz, 'ring'); k7Burst(cx, cyy + 0.5, cz, 'stars', [1, 0.35, 0.2]); k7Burst(cx, cyy, cz, 'smoke'); k7Burst(cx, cyy, cz, 'bits');
+  if (AUD.ac) AUD.stopMusic('jmeow', 1.5);
+  // …and the firework inside it goes off: big coloured bursts high up in the room
+  const cols = [[0.3, 1, 0.4], [0.35, 0.6, 1], [1, 0.9, 0.3], [1, 0.35, 0.9], [0.3, 1, 1], [1, 0.5, 0.15], [0.7, 0.4, 1]], C0 = F5E.CAN;
+  for (let i = 0; i < 7; i++) { await sleep(0.26 + Math.random() * 0.2); const bx = F5.X + lerp(-94, -86, Math.random()), bz = F5.Z + C0.z + (Math.random() - 0.5) * 12, by = 5.5 + Math.random() * 4; k7Burst(bx, by, bz, 'stars', cols[i]); P5E.flares.push({ x: bx, y: by, z: bz, c: cols[i], k: 1 }); AUD.bang(0.3 + Math.random() * 0.25); setTimeout(() => AUD.clicks && AUD.clicks(0.8), 500); G.shake = Math.max(G.shake, 0.45); }
+  await sleep(1.6);
+  P5E.ed = true; P5E.phase = 'gone'; p5Save5(); saveProgress('loc5e');
+  // the door behind the cannon opens
+  { const s = { x: o.x, y: o.y, z: o.z, yaw: o.yaw, pitch: o.pitch }, bd = K7.backDoor, tx = F5.X + F5E.RM.x1, tz = F5.Z + F5E.PATH[F5E.PATH.length - 1][1];
+    await tween(1.0, k => { o.yaw = angLerp(s.yaw, Math.atan2(-(tx - o.x), -(tz - o.z)), k); o.pitch = lerp(s.pitch, Math.atan2(1.8 - o.y, Math.hypot(tx - o.x, tz - o.z)), k); });
+    AUD.doorOpen ? AUD.doorOpen(1.6) : AUD.creak(1.6, 1); AUD.rumble && AUD.rumble(1.6, 0.4); await tween(1.8, k => { bd.y = (F5E.BH + 0.1) * k; if (k > 0.6) bd.col.on = false; }); }
+  placePlayer(o.x, o.z, o.yaw); G.p.pitch = o.pitch; G.camOv = null; G.busy = false; G.ctrl = true;
+  HUD.big('BOOM!', 'green small', 1.6); HUD.hint('BOOM!!! Chamataki exploded! The door behind the cannon opened — press the last button!', 8);
+}
+function k7Muzzle() { const C = L2.f5.e.cannon, l = C.len + 0.1, cp = Math.cos(C.pitch); return [C.x + Math.sin(C.yaw) * cp * l, C.y - Math.sin(C.pitch) * l, C.z + Math.cos(C.yaw) * cp * l]; }
+function k7Burst(x, y, z, kind, col) {
+  const Q = QL().parts, n = k => Math.max(4, Math.round(k * Q));
+  if (kind === 'flash') { G.parts.push({ x, y, z, vx: 0, vy: 0, vz: 0, s: 9, grow: 30, life: 0.6, max: 0.6, a: 1, c: [1, 0.9, 0.7], add: true, g: 0 }); G.parts.push({ x, y, z, vx: 0, vy: 0, vz: 0, s: 5, grow: 10, life: 1.3, max: 1.3, a: 1, c: [1, 0.55, 0.2], add: true, g: -0.5 }); }
+  if (kind === 'fire') { for (let i = 0; i < n(130); i++) { const a = Math.random() * 6.28, e = Math.random() * 2 - 1, v = 2 + Math.random() * 9, r = Math.sqrt(1 - e * e), h = Math.random(); G.parts.push({ x, y, z, vx: Math.cos(a) * r * v, vy: e * v + 1.5, vz: Math.sin(a) * r * v, s: 1.4 + Math.random() * 1.8, grow: 3.0, life: 0.9 + Math.random() * 1.1, max: 2.0, a: 1, c: h < 0.25 ? [1, 0.95, 0.75] : h < 0.6 ? [1, 0.62, 0.18] : [1, 0.35, 0.08], add: true, g: -1.8 }); } }
+  if (kind === 'ring') { for (let i = 0; i < n(56); i++) { const a = i / 56 * 6.28; G.parts.push({ x, y: y - 0.8, z, vx: Math.cos(a) * 16, vy: 0.4, vz: Math.sin(a) * 16, s: 0.7, grow: 1.5, life: 0.55, max: 0.55, a: 0.8, c: [1, 0.8, 0.55], add: true, g: 0 }); } }
+  if (kind === 'stars') { for (let i = 0; i < n(110); i++) { const a = Math.random() * 6.28, e = Math.random() * 2 - 1, v = 6 + Math.random() * 3.5, r = Math.sqrt(1 - e * e), c = Math.random() < 0.22 ? [1, 1, 0.9] : col; G.parts.push({ x, y, z, vx: Math.cos(a) * r * v, vy: e * v + 1, vz: Math.sin(a) * r * v, s: 0.26 + Math.random() * 0.22, grow: -0.06, life: 1.6 + Math.random() * 1.0, max: 2.6, a: 1, c, add: true, g: 2.6 }); }
+    G.parts.push({ x, y, z, vx: 0, vy: 0, vz: 0, s: 5, grow: 10, life: 0.4, max: 0.4, a: 0.85, c: col, add: true, g: 0 }); }
+  if (kind === 'smoke') { for (let i = 0; i < n(42); i++) G.parts.push({ x: x + (Math.random() - 0.5) * 2, y: y + (Math.random() - 0.5) * 1.5, z: z + (Math.random() - 0.5) * 2, vx: (Math.random() - 0.5) * 3.5, vy: 0.6 + Math.random() * 1.8, vz: (Math.random() - 0.5) * 3.5, s: 1.8 + Math.random() * 1.6, grow: 1.6, life: 4 + Math.random() * 2.5, max: 6.5, a: 0.6, c: [0.12, 0.1, 0.09], add: false, g: -0.15 }); }
+  if (kind === 'bits') { for (let i = 0; i < n(70); i++) { const a = Math.random() * 6.28, v = 3 + Math.random() * 7; G.parts.push({ x, y, z, vx: Math.cos(a) * v, vy: 2 + Math.random() * 6, vz: Math.sin(a) * v, s: 0.12 + Math.random() * 0.16, grow: 0, life: 1.6 + Math.random(), max: 2.6, a: 0.95, c: Math.random() < 0.5 ? [0.85, 0.35, 0.65] : [0.95, 0.55, 0.3], add: false, g: 9 }); } }
+}
+async function k7Button() {
+  if (P5E.eb) return; P5E.eb = true; const K7 = L2.f5.e, b = K7.btn; AUD.click(); AUD.blip && AUD.blip(0.6);
+  await tween(0.3, k => { b.d = 0.07 * Math.sin(k * Math.PI); }); b.d = 0; b.on = true; if (K7.btnLamp) K7.btnLamp.c = [0.2, 1.4, 0.3]; AUD.ding && AUD.ding(); HUD.flash(0.2, 0.4, '#7dff8a');
+  p5DoorBtn(P5_EBTN, true); P5E.phase = 'done'; saveProgress('loc5e');
+  await sleep(0.6); AUD.roar && AUD.roar(0.55, 0.35); G.shake = 0.25;
+  const g = L2.f5.buttons.filter(x => x.on).length; HUD.big(tr('BUTTON') + ' 5', 'green small', 2.0);
+  if (g >= 5) { p5rPreload(); HUD.hint('ALL 5 BUTTONS ARE GREEN! Take the EXIT and go to the huge red door in the forest…', 9); }
+  else HUD.hint(tr('Far away, the top button by the huge red door turned GREEN!') + ' (' + g + ' / 5)', 8);
+}
+async function k7Exit() {
+  G.busy = true; G.ctrl = false; HUD.hintOff(); AUD.creak && AUD.creak(0.8, 0.6); HUD.fade(1, 0.6); await sleep(0.8);
+  const K7 = L2.f5.e; K7.forestDoor.a = 0; K7.forestDoor.col.on = true; placePlayer(F5.X + F5E.DX + 0.6, F5.Z - 53.2, 0); G.p.pitch = 0.02; G.zone = 'f5h';
+  await sleep(0.4); HUD.fade(0, 0.8); AUD.latch(1); await sleep(0.3); G.busy = false; G.ctrl = true;
+  const g = L2.f5.buttons.filter(x => x.on).length; HUD.hint(g >= 5 ? 'Back in the forest. All 5 buttons are green… go to the huge red door at the end of the road!' : 'Back in the forest.', 7);
+}
+
+/* ---------- every frame ---------- */
+function p5eUpdate(dt, L) {
+  const K7 = L2.f5 && L2.f5.e; if (!K7 || !P5.on) return; const p = G.p, rx = p.x - F5.X, rz = p.z - F5.Z, inE = G.zone === 'f5e', m = P5E.mon;
+  if (inE && !G.busy && !P5E.seen.cor) { P5E.seen.cor = 1; saveProgress('loc5e'); }
+  if (inE && P5E.phase === 'off' && !P5E.ed) P5E.phase = 'wait';
+  if (P5E.phase === 'wait' && m && !G.busy && inE && Math.abs(rx - F5E.DX) < 3 && rz > F5E.PATH[1][1] - 5.5 && rz < F5E.PATH[1][1] + 1) runStory(k7Appear);
+  P5E.recoil = Math.max(0, P5E.recoil - dt * 3); if (P5E.flashT) P5E.flashT = Math.max(0, P5E.flashT - dt);
+  // the chase
+  if (m && (P5E.phase === 'chase' || P5E.phase === 'stuck') && !G.busy) {
+    const W = k7Path(), me = P5E.ms, tg = k7Where(p.x, p.z), d = k7Dist(me, tg), inRoom = rx > F5E.RM.x0 + 0.2;
+    const ramp = clamp((G.clock - P5E.t0) / 1.5, 0, 1); let spd = clamp(3.6 + (d - 7) * 0.34, 3.3, 9) * ramp; const pos0 = k7Pos(me);
+    if (me.br === 'M') { const a = k7At(me.s); if (a.toEnd < 3 || a.fromStart < 3) spd *= 0.88; }
+    let mv = spd * dt;
+    if (me.br === tg.br) { const dd = tg.s - me.s; me.s += Math.sign(dd) * Math.min(Math.abs(dd), mv); }
+    else { const goal = me.br === 'L' ? W.zJ : 0, dd = goal - me.s, st = Math.min(Math.abs(dd), mv); me.s += Math.sign(dd) * st; if (Math.abs(goal - me.s) < 1e-4) { me.br = me.br === 'L' ? 'M' : 'L'; me.s = me.br === 'L' ? W.zJ : 0; } }
+    if (me.br === 'M') me.s = Math.min(me.s, W.sStop);
+    const pos = k7Pos(me), dx = pos.x - pos0.x, dz = pos.z - pos0.z, moved = Math.hypot(dx, dz);
+    m.x = pos.x; m.z = pos.z; if (moved > 1e-4) m.yaw = angLerp(m.yaw, Math.atan2(dx, dz), Math.min(1, dt * 7));
+    const P = m.P; P.run += ((moved > 1e-4 ? 1 : 0) - P.run) * Math.min(1, dt * 5); P.lean = 0.2 * P.run; P.jaw = d < 6 ? 0.85 : 0.35 + 0.3 * Math.sin(m.t * 4); P.head = 0.12 * Math.sin(m.t * 2.6);
+    const prev = m.ph; m.ph += dt * spd * 6 / Math.max(2, m.conf.H * 0.45) * P.run;
+    if (Math.floor(prev / Math.PI) !== Math.floor(m.ph / Math.PI)) { const cl = clamp(1 - d / 30, 0, 1); G.shake = Math.max(G.shake, 0.3 * cl); AUD.thud && AUD.thud(0.25 + 0.4 * cl); }
+    P5E.sndT -= dt; if (P5E.sndT <= 0 && AUD.ac && AUD.buf.cham23) { P5E.sndT = 3.4 + Math.random() * 1.6; AUD.play('cham23', clamp(1.3 - d / 40, 0.4, 1.3)); }
+    // stuck in the doorway: it can't get into the room
+    if (me.br === 'M' && me.s >= W.sStop - 0.05 && inRoom) { if (P5E.phase !== 'stuck') { P5E.phase = 'stuck'; AUD.smash && AUD.smash(); G.shake = 0.8; if (!P5E.said.stuck) { P5E.said.stuck = 1; HUD.hint('It is STUCK in the doorway! Take the FIREWORK by the crate and load the CANNON!', 8); } } P.head = 0.38 + 0.12 * Math.sin(m.t * 3); P.jaw = 0.7 + 0.3 * Math.sin(m.t * 5); P.run = Math.max(0, P.run - dt * 4); P5E.roarT -= dt; if (P5E.roarT <= 0) { P5E.roarT = 4 + Math.random() * 2; if (AUD.ac && AUD.buf.cham23) AUD.play('cham23', 0.9); G.shake = Math.max(G.shake, 0.25); } }
+    else if (P5E.phase === 'stuck' && !inRoom) P5E.phase = 'chase';
+    if (d < 2.9 && !inRoom) runStory(k7Caught);
+  }
+  if (m && m.vis) updMonster(m, dt);
+  // you run faster in here
+  if (inE && (P5E.phase === 'chase' || P5E.phase === 'stuck')) G.maxSpeed = 5.2; else if (G.maxSpeed === 5.2) G.maxSpeed = 4.4;
+  if (!inE && AUD.ac && AUD.isPlaying('jmeow') && P5E.phase !== 'chase' && P5E.phase !== 'stuck' && P5E.phase !== 'fire') AUD.stopMusic('jmeow', 1);
+  // lights: the explosion, the rocket, the fuse, the muzzle
+  if (P5E.light) { const l = P5E.light; L.push({ x: l.x, y: l.y, z: l.z, r: l.r, g: l.g, b: l.b, rad: l.rad }); if (P5E.phase !== 'fire') { l.r *= Math.exp(-dt * 1.8); l.g *= Math.exp(-dt * 1.8); l.b *= Math.exp(-dt * 1.8); if (l.r < 0.02) P5E.light = null; } }
+  if (P5E.boomAt) { P5E.boomT += dt; const k = Math.exp(-P5E.boomT * 1.3), b = P5E.boomAt; L.push({ x: b[0], y: b[1], z: b[2], r: 6 * k, g: 3 * k, b: 1 * k, rad: 26 }); if (P5E.boomT > 4) P5E.boomAt = null; }
+  if (P5E.rk) L.push({ x: P5E.rk.x, y: P5E.rk.y, z: P5E.rk.z, r: 2.4, g: 1.4, b: 0.5, rad: 8 });
+  for (let i = P5E.flares.length - 1; i >= 0; i--) { const f = P5E.flares[i]; f.k -= dt * 0.7; if (f.k <= 0) { P5E.flares.splice(i, 1); continue; } if (i >= P5E.flares.length - 3) L.push({ x: f.x, y: f.y, z: f.z, r: f.c[0] * 3 * f.k, g: f.c[1] * 3 * f.k, b: f.c[2] * 3 * f.k, rad: 18 }); }
+  if (P5E.flashT > 0) { const mz = k7Muzzle(); L.push({ x: mz[0], y: mz[1], z: mz[2], r: 5, g: 3, b: 1.2, rad: 12 }); }
+  if (P5E.eyes > 0.05 && m) { const h = k7Head(0); L.push({ x: h[0], y: h[1], z: h[2] - 1.5, r: 0.8 * P5E.eyes, g: 0.3 * P5E.eyes, b: 0.05, rad: 5 }); }
+  if (P5E.phase === 'appear') { const W = k7Path(), f = hash1(Math.floor(G.clock * 11)) > 0.35 ? 1 : 0.15; L.push({ x: W.xJ, y: 5.6, z: W.zJ + 7, r: 1.5 * f, g: 0.85 * f, b: 0.45 * f, rad: 15 }); } // a broken lamp in the tunnel flickers on: you see it coming
+}
+
+/* ---------- drawing ---------- */
+function p5eDraw(cam, t) {
+  const K7 = L2.f5 && L2.f5.e; if (!K7) return; const M = L2.M, D = K7.forestDoor;
+  if (Math.hypot(cam.x - D.hx, cam.z - D.hz) < 90) R.draw(D.mesh, M4.mul(M4.T(D.hx, 0, D.hz), M4.RY(D.a)), D.mat);
+  if (zoneAt(cam.x, cam.z) !== 'f5e') return;
+  const m = P5E.mon; if (m && m.vis) drawMonster(m);
+  // the cannon barrel (it aims and kicks back), the rocket
+  const C = K7.cannon, kick = P5E.recoil * P5E.recoil * 0.45, Mb = M4.mul(M4.T(C.x - Math.sin(C.yaw) * kick, C.y, C.z - Math.cos(C.yaw) * kick), M4.mul(M4.RY(C.yaw), M4.RX(C.pitch)));
+  R.draw(K7.barrel, Mb, M.f5eIron); R.draw(K7.barrelRings, Mb, M.f5eBrass);
+  const rocket = Mr => { R.draw(K7.rocketBody, Mr, M.f5eRocket); R.draw(K7.rocketNose, Mr, M.f5Red || M.toyRed); R.draw(K7.rocketStick, Mr, M.f5eWood); };
+  if (!P5E.ed && !P5E.held && !P5E.loaded && !P5E.rk) rocket(M4.mul(M4.T(K7.fw.x, 0.14, K7.fw.z), M4.mul(M4.RY(0.5), M4.RZ(0))));
+  if (P5E.loaded) rocket(M4.mul(Mb, M4.T(0, 0, 1.3)));
+  if (P5E.rk) { const r = P5E.rk; rocket(M4.mul(M4.T(r.x, r.y, r.z), M4.mul(M4.RY(r.yaw), M4.RX(r.pitch)))); }
+  // the back door, its lamp, the button
+  R.draw(K7.backDoor.mesh, M4.T(0, K7.backDoor.y, 0), M.f5eDoorE); R.draw(K7.backLamp, null, P5E.ed ? M.lampGreen : M.lampRed);
+  const b = K7.btn; R.draw(b.mesh, M4.mul(M4.T(b.x - b.d, b.y, b.z), M4.RZ(Math.PI / 2)), b.on ? (M.f5Green || { color: [0.1, 1, 0.2, 1] }) : (M.f5Red || { color: [1, 0.1, 0.1, 1] }));
+}
+function p5eFx(cam, t, beams, glows) {
+  const K7 = L2.f5 && L2.f5.e; if (!K7 || zoneAt(cam.x, cam.z) !== 'f5e') return; const m = P5E.mon;
+  // its eyes in the dark
+  const eyes = P5E.phase === 'stuck' || P5E.phase === 'fire' ? Math.max(P5E.eyes, 0.75) : P5E.eyes;
+  if (eyes > 0.02 && m && m.vis) for (let i = 0; i < 2; i++) { const h = k7Head(i), fx = Math.sin(m.yaw), fz = Math.cos(m.yaw), fl = 0.85 + 0.15 * Math.sin(t * 9 + i); for (const s of [-1, 1]) glows.push({ x: h[0] + fx * 0.5 + fz * s * 0.22, y: h[1] + 0.25, z: h[2] + fz * 0.5 - fx * s * 0.22, sx: 0.22, col: [1 * fl, 0.55 * fl, 0.1, eyes] }); }
+  // the fuse sparks, the muzzle flash
+  if (P5E.fuse > 0) { const C = K7.cannon, bx = C.x - Math.sin(C.yaw) * 0.55, bz = C.z - Math.cos(C.yaw) * 0.55; glows.push({ x: bx, y: C.y + 0.45, z: bz, sx: 0.35 + 0.15 * Math.random(), col: [1, 0.8, 0.3, 1] }); if (Math.random() < 0.6) G.parts.push({ x: bx, y: C.y + 0.45, z: bz, vx: (Math.random() - 0.5) * 2, vy: Math.random() * 2, vz: (Math.random() - 0.5) * 2, s: 0.05, grow: 0, life: 0.4, max: 0.4, a: 1, c: [1, 0.85, 0.4], add: true, g: 6 }); }
+  if (P5E.flashT > 0) { const mz = k7Muzzle(), k = P5E.flashT / 0.18; glows.push({ x: mz[0], y: mz[1], z: mz[2], sx: 3.2 * k, col: [1, 0.75, 0.35, k] }); }
+  if (P5E.rk) glows.push({ x: P5E.rk.x, y: P5E.rk.y, z: P5E.rk.z, sx: 0.9, col: [1, 0.7, 0.3, 1] });
+  if (P5E.boomAt) { const b = P5E.boomAt, k = Math.exp(-P5E.boomT * 1.6); glows.push({ x: b[0], y: b[1], z: b[2], sx: 9 * k + 1, col: [1, 0.55, 0.2, 0.8 * k] }); }
+  // the cannon when it is loaded: a little spark on the fuse
+  if (P5E.loaded && !P5E.fuse) { const C = K7.cannon; glows.push({ x: C.x - Math.sin(C.yaw) * 0.55, y: C.y + 0.42, z: C.z - Math.cos(C.yaw) * 0.55, sx: 0.12 + 0.05 * Math.sin(t * 20), col: [1, 0.6, 0.2, 0.7] }); }
+  // a soft glow on the firework while it lies there
+  if (!P5E.ed && !P5E.held && !P5E.loaded && !P5E.rk) glows.push({ x: K7.fw.x, y: 0.2, z: K7.fw.z, sx: 0.9 + 0.15 * Math.sin(t * 3), col: [1, 0.55, 0.2, 0.45] });
+}
+function p5eView(cam, t) { // the firework in your hands
+  if (!P5E.held || G.camOv || !P5.on) return false; const K7 = L2.f5.e, M = L2.M, p = G.p, sp = Math.min(1, Math.hypot(p.vx, p.vz) / 3);
+  const off = M4.place(0.22 + Math.sin(p.bob || 0) * 0.01 * sp, -0.3 + Math.abs(Math.cos(p.bob || 0)) * 0.008 * sp, -0.62, 0.35, 0.25, -0.2, 0.55);
+  const Mv = M4.mul(M4.place(cam.x, cam.y, cam.z, cam.yaw, cam.pitch, cam.roll || 0, 1), off);
+  R.useMain(); R.clearDepth(); R.draw(K7.rocketBody, Mv, M.f5eRocket); R.draw(K7.rocketNose, Mv, M.f5Red || M.toyRed); R.draw(K7.rocketStick, Mv, M.f5eWood); return true;
+}
+async function p5eStartAt(cp) {
+  const K7 = L2.f5.e, D = K7.forestDoor; P5.fl.vis = false; P5.phase = 'hall'; G.platPhys = f5Phys; HUD.fade(1, 0);
+  try { await preloadE5(); } catch (e) { }
+  D.a = -1.5; D.col.on = false; P5E.seen.cor = 1; if (P5C.st[5] < 3) P5C.st[5] = 3;
+  if (P5E.ed) { placePlayer(F5.X + F5E.CAN.x + 3.5, F5.Z + F5E.CAN.z - 1.5, -Math.PI / 2); }
+  else { P5E.phase = 'wait'; k7Hide(); placePlayer(F5.X + F5E.DX, F5.Z - 45, Math.PI); }
+  G.p.pitch = 0.05; await sleep(0.3); HUD.fade(0, 1.0); G.busy = false; G.ctrl = true;
+  HUD.hint(P5E.eb ? 'The button is pressed. Take the EXIT back to the forest.' : P5E.ed ? 'Press the last button behind the cannon!' : 'The orange corridor… be ready to RUN.', 6);
+}
+
+/* ======================================================================= */
+/* Banban at the red door: when all 5 buttons are green, he opens it                                          */
+/* ======================================================================= */
+const P5R = { open: false, busy: false, ban: null, dust: 0 };
+let p5rPromise = null;
+function p5rPreload() {
+  if (p5rPromise) return p5rPromise;
+  p5rPromise = (async () => { if (!MON.models.injured) MON.models.injured = await loadGLB('assets/m_injured.glb.txt', { maxTex: 1024, spec: 0.4, noFix: true }); })();
+  p5rPromise.catch(e => { console.error(e); p5rPromise = null; });
+  return p5rPromise;
+}
+function p5rAll() { const K = L2.f5; return !!(K && K.buttons.length && K.buttons.every(b => b.on)); }
+function p5rReset() { P5R.open = false; P5R.busy = false; P5R.dust = 0; const K = L2.f5; if (K && K.redDoor) { K.redDoor.y = 0; K.redDoor.col.on = true; if (K.redStop) K.redStop.on = false; } if (P5R.ban) P5R.ban.vis = false; }
+function p5rLoad(d) { const K = L2.f5; if (!K || !d) return; P5R.open = !!d.rd; if (P5R.open && K.redDoor) { K.redDoor.y = -26.5; K.redDoor.col.on = false; if (K.redStop) K.redStop.on = true; } if (p5rAll()) p5rPreload(); }
+function p5rSaveData() { return { rd: P5R.open ? 1 : 0 }; }
+// the injured Banban, standing (no eye, blue spots all over)
+const P5R_SPOT = { x: -166.2, z: -295 };
+function p5rMake() {
+  const md = MON.models.injured; if (!md) return null; const rig = new Rig(md), N = s => { for (const k in md.nameIdx) if (k.startsWith(s)) return md.nameIdx[k]; return -1; };
+  const b = { rig, n: { hips: N('Hips'), sp: N('Spine_'), sp1: N('Spine1'), sp2: N('Spine2'), neck: N('Neck'), head: N('Head_'), la: N('LeftArm_'), lf: N('LeftForeArm'), ra: N('RightArm_'), rf: N('RightForeArm'), lu: N('LeftUpLeg'), ll: N('LeftLeg_'), ru: N('RightUpLeg'), rl: N('RightLeg_') },
+    x: F5.X + P5R_SPOT.x, z: F5.Z + P5R_SPOT.z, y: 0, yaw: 0, walk: 0, ph: 0, wave: 0, push: 0, look: 0, vis: true, s: 1 };
+  rig.restore(); rig.update(); let lo = 1e9, hi = -1e9; for (const j of md.skin.joints) { const y = rig.world[j][13]; lo = Math.min(lo, y); hi = Math.max(hi, y); } b.s = 4.6 / Math.max(0.01, (hi - lo) * 1.12); b.lo = lo; return b;
+}
+// the rest pose is an A-pose; rig.rot turns around axes in the model's own space (x = his left, y = up, z = where he looks)
+function p5rPose(b, t) {
+  const r = b.rig, n = b.n; r.restore(); const br = Math.sin(t * 1.3), w = b.walk, sw = Math.sin(b.ph) * 0.42 * w;
+  r.rot(n.sp2, 1, 0, 0, 0.025 * br + 0.2 * b.push);
+  r.rot(n.la, 0, 0, 1, -0.3 + 0.03 * br); r.rot(n.ra, 0, 0, 1, 0.3 - 0.03 * br); // arms closer to the body
+  r.rot(n.la, 1, 0, 0, sw * 0.55 - b.push * 1.35); r.rot(n.ra, 1, 0, 0, -sw * 0.55 - b.push * 1.35); // swing when he walks, up and forward to push the door
+  if (b.wave > 0) { r.rot(n.ra, 0, 0, 1, -b.wave * 2.75); r.rot(n.ra, 1, 0, 0, -b.wave * 0.4); r.rot(n.rf, 0, 0, 1, -b.wave * (0.55 + 0.5 * Math.sin(t * 9))); } // he waves at you
+  r.rot(n.lu, 1, 0, 0, -sw); r.rot(n.ru, 1, 0, 0, sw);
+  r.rot(n.ll, 1, 0, 0, Math.max(0, Math.sin(b.ph + 1.3)) * 0.8 * w); r.rot(n.rl, 1, 0, 0, Math.max(0, Math.sin(b.ph + Math.PI + 1.3)) * 0.8 * w);
+  r.rot(n.head, 0, 1, 0, b.look + 0.08 * Math.sin(t * 0.4)); r.rot(n.head, 1, 0, 0, 0.06 * Math.sin(t * 0.7) - 0.1 * b.push);
+  r.update();
+}
+function p5rModel(b) { return M4.place(b.x, b.y - b.lo * b.s + Math.abs(Math.sin(b.ph)) * 0.05 * b.walk, b.z, b.yaw, 0, 0, b.s); }
+async function p5rOpen() {
+  if (P5R.open || P5R.busy || G.busy) return; P5R.busy = true; G.busy = true; G.ctrl = false; HUD.hintOff();
+  try { const ld = $g('loading'); if (!MON.models.injured) { ld.classList.add('on'); $g('loadmsg').textContent = tr('Loading'); } await p5rPreload(); ld.classList.remove('on'); } catch (e) { $g('loading').classList.remove('on'); }
+  if (!P5R.ban) P5R.ban = p5rMake(); const b = P5R.ban, K = L2.f5; if (!b) { P5R.busy = false; G.busy = false; G.ctrl = true; return; }
+  b.vis = true; b.x = F5.X + P5R_SPOT.x; b.z = F5.Z + P5R_SPOT.z; b.yaw = 0; b.walk = 0; b.look = 0;
+  const c0 = cameraPose(); G.camOv = { x: c0.x, y: c0.y, z: c0.z, yaw: c0.yaw, pitch: c0.pitch, roll: 0 }; const o = G.camOv;
+  const look = async (x, y, z, d) => { const a0 = o.yaw, p0 = o.pitch, ty = Math.atan2(-(x - o.x), -(z - o.z)), tp = Math.atan2(y - o.y, Math.hypot(x - o.x, z - o.z)); await tween(d, k => { o.yaw = angLerp(a0, ty, k); o.pitch = lerp(p0, tp, k); }); };
+  // the camera walks a little closer
+  { P5.hint.btn = 1; const tx = b.x - 2.2, tz = b.z + 9, s = { x: o.x, z: o.z }; const ty = Math.atan2(-(b.x - tx), -(b.z - tz)); await tween(2.0, k => { o.x = lerp(s.x, tx, k); o.z = lerp(s.z, tz, k); o.y = lerp(o.y, 1.65, k * 0.2); o.yaw = angLerp(o.yaw, ty, k * 0.3); }); }
+  await look(b.x, 3.4, b.z, 1.0); AUD.heart && AUD.heart(0.6);
+  HUD.sub('<i>Someone is standing by the red door…</i>', 'small'); await sleep(2.0);
+  await tween(1.2, k => { b.look = 0.0; b.wave = Math.sin(k * Math.PI); });
+  HUD.sub('<i>…Banban?! He has only one eye… and blue spots all over him.</i>', 'small'); await tween(2.2, k => { b.wave = Math.sin(Math.min(1, k * 1.3) * Math.PI) * 0.9; }); b.wave = 0; HUD.subOff();
+  // he turns to the door and walks to the middle of it
+  { const x0 = b.x, z0 = b.z, tx = F5.X - 170, tz = F5.Z - 297.4, yw = Math.atan2(tx - x0, tz - z0); await tween(0.6, k => { b.yaw = angLerp(0, yw, k); });
+    await tween(3.0, k => { b.x = lerp(x0, tx, k); b.z = lerp(z0, tz, k); b.walk = Math.min(1, k * 4, (1 - k) * 4); b.ph += 0.11; o.yaw = angLerp(o.yaw, Math.atan2(-(b.x - o.x), -(b.z - o.z)), 0.05); }, t => t); b.walk = 0;
+    await tween(0.6, k => { b.yaw = angLerp(yw, Math.PI, k); }); }
+  // he puts his hands on the door… and it goes down into the floor
+  await tween(0.7, k => { b.push = k; }); AUD.thud(1.2); G.shake = 0.4; await sleep(0.5);
+  { const D = K.redDoor; AUD.rumble && AUD.rumble(7, 1.0); AUD.slam && AUD.slam(0.8); const s = { x: o.x, y: o.y, z: o.z };
+    await tween(7.0, k => { D.y = -26.5 * smooth(k); G.shake = Math.max(G.shake, 0.35 * Math.sin(k * Math.PI) + 0.1); P5R.dust = Math.sin(k * Math.PI);
+      if (Math.random() < 0.5) spawnDust(F5.X - 170 + (Math.random() - 0.5) * 16, Math.max(0.2, 26 + D.y), F5.Z - 299.4, 2, { spread: 1.5, h: 0.4, v: 0.8, up: 0.3, size: 1.0, grow: 1.2, life: 2.5, a: 0.3, c: [0.42, 0.36, 0.32], g: -0.1 });
+      if (k > 0.1) b.push = Math.max(0, 1 - (k - 0.1) * 3);
+      o.y = lerp(s.y, 3.2, smooth(k)); o.z = lerp(s.z, s.z + 6, smooth(k)); o.pitch = Math.atan2(9 - o.y, Math.hypot(F5.X - 170 - o.x, F5.Z - 300 - o.z)) * smooth(k) + o.pitch * (1 - smooth(k)); });
+    D.col.on = false; if (K.redStop) K.redStop.on = true; }
+  P5R.open = true; p5Save5(); AUD.ding && AUD.ding();
+  // he steps to the side and looks at you
+  { const x0 = b.x, z0 = b.z, tx = F5.X + P5R_SPOT.x, tz = F5.Z + P5R_SPOT.z - 0.5, yw = Math.atan2(tx - x0, tz - z0); await tween(0.5, k => { b.yaw = angLerp(Math.PI, yw, k); });
+    await tween(2.2, k => { b.x = lerp(x0, tx, k); b.z = lerp(z0, tz, k); b.walk = Math.min(1, k * 4, (1 - k) * 4); b.ph += 0.11; }, t => t); b.walk = 0;
+    const yp = Math.atan2(o.x - b.x, o.z - b.z); await tween(0.7, k => { b.yaw = angLerp(yw, yp, k); }); }
+  HUD.sub('<i>The huge red door is open… what is in there?</i>', 'small'); await sleep(3.0); HUD.subOff();
+  placePlayer(o.x, o.z, o.yaw); G.p.pitch = 0; G.camOv = null; G.busy = false; G.ctrl = true; P5R.busy = false;
+  HUD.big('TO BE CONTINUED…', 'small', 4);
+}
+function p5rUpdate(dt) {
+  const K = L2.f5; if (!K || !P5.on) return; const p = G.p, rz = p.z - F5.Z;
+  if (!P5R.open && !P5R.busy && !G.busy && G.zone === 'f5h' && p5rAll() && rz < -258 && p.y < 2) runStory(p5rOpen);
+  if ((p5rAll() || P5R.open) && MON.models.injured && !P5R.ban) P5R.ban = p5rMake();
+  if (P5R.ban && !P5R.busy && P5R.ban.walk === 0) { const b = P5R.ban; if (P5R.open) { const yp = Math.atan2(p.x - b.x, p.z - b.z); b.yaw = angLerp(b.yaw, yp, Math.min(1, dt * 1.5)); } }
+}
+function p5rDraw(cam, t) {
+  const K = L2.f5; if (!K || !K.redDoor) return; const M = L2.M;
+  if (K.redDoor.y > -26.4) R.draw(K.redDoor.mesh, M4.T(0, K.redDoor.y, 0), M.f5RedDoor);
+  const b = P5R.ban; if (b && b.vis && (p5rAll() || P5R.open) && Math.hypot(cam.x - b.x, cam.z - b.z) < 120) { p5rPose(b, t); b.rig.draw(p5rModel(b)); }
+}
+function p5rFx(cam, t, beams, glows) {
+  const K = L2.f5; if (!K || !K.redDoor || G.zone !== 'f5h') return; const op = clamp(-K.redDoor.y / 26.5, 0, 1); if (op <= 0) return;
+  // the dark hall behind it: a deep red glow far inside, mist
+  glows.push({ x: F5.X - 170, y: 9, z: F5.Z - 335, sx: 14 * op, sy: 10 * op, col: [0.7, 0.05, 0.03, 0.5 * op] });
+  for (let i = 0; i < 6; i++) glows.push({ x: F5.X - 170 + Math.sin(t * 0.2 + i * 2) * 5, y: 1 + i * 0.4, z: F5.Z - 306 - i * 5, sx: 6, col: [0.25, 0.05, 0.04, 0.2 * op] });
+}
+if (window.__pp) { window.__pp.P5E = P5E; window.__pp.F5E = F5E; window.__pp.P5C = P5C; window.__pp.P5R = P5R; window.__pp.k7Path = k7Path; }
+if (window.__pp) window.__pp.E5 = { k7Fire, k7Where, k7Dist, k7Load, k7Button, k7Exit, k7Appear, p5cDrop, p5cTake, p5cScan, p5rOpen, p5Save5, p5Inter, k7At, k7Mouth, k7Head };
 
 /* ===================== MENU: the prison comes alive — the policeman dances to "pancrease" ===================== */
 // Beat grid of pancrease.mp3, measured offline: 86.82 BPM, first beat at 0.635 s, a quiet intro, the drop on beat 7,
