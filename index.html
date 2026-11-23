@@ -496,7 +496,7 @@ body.no3d .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
    and every minute while you are in the menu, it reads version.txt from the server; if a newer build is there,
    the page reloads itself with the fresh files (never in the middle of a level — it waits until you are back in the menu). */
 (function(){
-  var B='20261123-132653'; window.PP_BUILD=B;
+  var B='20261123-150216'; window.PP_BUILD=B;
   if(!/\.github\.io$/i.test(location.hostname)) return;
   var of=window.fetch&&window.fetch.bind(window);
   if(of) window.fetch=function(u,o){ if(typeof u==='string'&&!/^[a-z]+:/i.test(u)&&u.indexOf('v=')<0) u+=(u.indexOf('?')<0?'?':'&')+'v='+B; return of(u,o); };
@@ -10435,9 +10435,9 @@ function p5cInter(I) {
     label: () => P5C.st[n] === 2 ? tr('Scan KEY CARD') + ' ' + n : tr('Card scanner: needs KEY CARD') + ' ' + n, enabled: () => P5.on && P5C.st[n] !== 3 && !G.busy && !P5C.scanning,
     run: () => { if (P5C.st[n] === 2) { runStory(() => p5cScan(n)); return; } AUD.buzz && AUD.buzz(0.3); HUD.hint(tr('Locked. You need KEY CARD') + ' ' + n + '. ' + tr(p5cWhy(n)), 6); } }); }
   // the doors stay shut until their card is scanned
-  const lockOf = { fdoor5: 2, kdoor5: 3, tdoor5: 4, edoor5: 5 };
+  const lockOf = { fdoor5: 2, kdoor5: 3, tdoor5: 4, odoor5: 5 }; // (edoor5 is the door into the boss room inside room 2: no card there)
   for (const it of I) { const n = lockOf[it.id]; if (!n) continue; const en = it.enabled; it.enabled = () => en() && p5cOk(n); }
-  const doors = [['fdoor5', 2], ['kdoor5', 3], ['tdoor5', 4], ['edoor5', 5]];
+  const doors = [['fdoor5', 2], ['kdoor5', 3], ['tdoor5', 4], ['odoor5', 5]];
   for (const [id, n] of doors) { const d = I.find(x => x.id === id); if (!d) continue; I.push({ id: id + 'L', box: d.box, near: d.near, reach: d.reach, label: () => tr('Locked — needs KEY CARD') + ' ' + n, enabled: () => P5.on && !p5cOk(n) && !G.busy && !P5C.scanning,
     run: () => { AUD.latch(0.8); AUD.buzz && AUD.buzz(0.25); HUD.hint(P5C.st[n] === 2 ? tr('Scan KEY CARD') + ' ' + n + ' ' + tr('on the scanner next to the door!') : tr('Locked. You need KEY CARD') + ' ' + n + '. ' + tr(p5cWhy(n)), 6); } }); }
 }
@@ -10513,7 +10513,7 @@ function k7Mouth() { const m = P5E.mon, h = k7Head(0), jb = m.b.jaws[0]; let j =
 /* ---------- things you can press / take ---------- */
 function p5eInter(I) {
   const K7 = L2.f5 && L2.f5.e; if (!K7) return; const D = K7.forestDoor, C = K7.cannon, fw = K7.fw, b = K7.btn, ex = K7.exit;
-  I.push({ id: 'edoor5', box: [D.hx, 0.4, D.hz - 0.4, D.hx + 2.4, 3.0, D.hz + 0.4], near: 3.2, reach: 5, label: () => 'Open the door', enabled: () => P5.on && D.a === 0 && !G.busy && !P5E.busyDoor && P5E.phase !== 'chase' && P5E.phase !== 'appear', run: () => runStory(p5eOpenForest) });
+  I.push({ id: 'odoor5', box: [D.hx, 0.4, D.hz - 0.4, D.hx + 2.4, 3.0, D.hz + 0.4], near: 3.2, reach: 5, label: () => 'Open the door', enabled: () => P5.on && D.a === 0 && !G.busy && !P5E.busyDoor && P5E.phase !== 'chase' && P5E.phase !== 'appear', run: () => runStory(p5eOpenForest) });
   I.push({ id: 'efw5', box: [fw.x - 0.6, 0, fw.z - 0.6, fw.x + 0.6, 0.4, fw.z + 0.6], near: 2.4, reach: 4.5, label: () => 'Take the firework', enabled: () => P5.on && !P5E.ed && !P5E.held && !P5E.loaded && !G.busy, run: () => { P5E.held = true; AUD.clink(0.6); AUD.whoosh && AUD.whoosh(0.2); HUD.hint('A big firework rocket! Load it into the CANNON!', 5); } });
   I.push({ id: 'ecan5', box: [C.x - 1.4, 0.3, C.z - 1.0, C.x + 2.2, 1.9, C.z + 1.0], near: 3.0, reach: 5,
     label: () => P5E.loaded ? (P5E.phase === 'stuck' ? 'FIRE!' : 'Wait… it has to be in the doorway') : P5E.held ? 'Load the firework into the cannon' : 'The cannon — take the firework first',
