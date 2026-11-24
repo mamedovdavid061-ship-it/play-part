@@ -497,7 +497,7 @@ body.no3d .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
    and every minute while you are in the menu, it reads version.txt from the server; if a newer build is there,
    the page reloads itself with the fresh files (never in the middle of a level — it waits until you are back in the menu). */
 (function(){
-  var B='20261123-231333'; window.PP_BUILD=B;
+  var B='20261124-083658'; window.PP_BUILD=B;
   if(!/\.github\.io$/i.test(location.hostname)) return;
   var of=window.fetch&&window.fetch.bind(window);
   if(of) window.fetch=function(u,o){ if(typeof u==='string'&&!/^[a-z]+:/i.test(u)&&u.indexOf('v=')<0) u+=(u.indexOf('?')<0?'?':'&')+'v='+B; return of(u,o); };
@@ -5477,7 +5477,7 @@ function creditsHTML() {
   const mons = [['Stinger Flynn', 'A big orange one-eyed octopus. He lives in the sea, turned on the TV and gave you the red card.'], ['Naughtified Bittergiggle', 'Bittergiggle drank the potion and became a monster. His head opens in two!']].concat(QUIZ.map(q => [q.n.split(' ').map(w => w[0] + w.slice(1).toLowerCase()).join(' '), q.q]));
   let h = `<h1>${e(tr('CHAPTER 1'))}</h1><h2>${e(tr('THE END'))}</h2><div class="gap"></div><p class="lbl">${e(tr('This game made by'))}</p><p class="big">Kosavachka Brothers</p><p class="lbl">${e(tr('company'))}</p><div class="gap s"></div><p class="lbl">${e(tr('and'))}</p><p class="big">🕷️NabNab🕸️</p><p class="lbl">YouTuber</p><div class="gap"></div><p class="big">${e(tr('Chapter one end'))}</p><p>${e(tr('Go check Chapter 2 — it\'s already open!'))}</p><div class="gap"></div><h3>${e(tr('MONSTERS'))}</h3>`;
   for (const [n, d] of mons) h += `<div class="mon"><b>${e(n)}</b><span>${e(tr(d))}</span></div>`;
-  h += `<div class="gap"></div><p class="big">${e(tr('Thanks for playing!'))}</p><p class="big">${e(tr('You are the best!'))}</p><div class="gap"></div><p class="lbl">Play Part — Garten of Banban fan game</p>`;
+  h += `<div class="gap"></div><p class="big">${e(tr('Thanks for playing!'))}</p><p class="big">${e(tr('You are the best!'))}</p><div class="gap"></div><p class="lbl">KOSAVACHKA PRE HISTORY — Garten of Banban fan game</p>`;
   return h;
 }
 
@@ -11236,7 +11236,7 @@ function p5vPreload() {
   if (p5vPromise) return p5vPromise;
   p5vPromise = (async () => {
     const jobs = [];
-    if (AUD.ac) { AUD.makeMusic('naught', 'assets/naughtified.mp3'); for (const [n, u] of [['bscream', 'assets/bscream.mp3'], ['varzah', 'assets/varzah.mp3'], ['toad', 'assets/toad.mp3']]) if (!AUD.buf[n]) jobs.push(AUD.loadBuf(n, u).catch(() => { })); }
+    if (AUD.ac) { AUD.makeMusic('naught', 'assets/naughtified.mp3'); AUD.makeMusic('vhall', 'assets/scepterhall.mp3'); for (const [n, u] of [['bscream', 'assets/bscream.mp3'], ['varzah', 'assets/varzah.mp3'], ['toad', 'assets/toad.mp3']]) if (!AUD.buf[n]) jobs.push(AUD.loadBuf(n, u).catch(() => { })); }
     if (!MON.models.toad) jobs.push(loadGLB('assets/m_toad.glb.txt', { maxTex: 1024, spec: 0.35, noFix: true }).then(m => { MON.models.toad = m; }));
     if (!MON.models.varzah) jobs.push(loadGLB('assets/m_varzah.glb.txt', { maxTex: 1024, spec: 0.5, noFix: true }).then(m => { MON.models.varzah = m; }));
     if (!MON.models.scepter) jobs.push(loadGLB('assets/m_scepter.glb.txt', { maxTex: 512, spec: 1.4, noFix: true }).then(m => { MON.models.scepter = m; }));
@@ -11246,7 +11246,7 @@ function p5vPreload() {
   return p5vPromise;
 }
 function p5vReset() { Object.assign(P5V, { stage: 'none', light: 0, hint: {}, glow: 0, scGlow: 0, talk: null }); const V = L2.f5 && L2.f5.v; if (V && V.chest) V.chest.open = 0; for (const k of ['toad', 'varz', 'sc']) if (P5V[k]) P5V[k].vis = false; }
-function p5vLeave() { P5V.stage = 'none'; P5V.light = 0; const f = $g('flash'); if (f) { f.style.transition = 'none'; f.style.opacity = 0; } }
+function p5vLeave() { if (AUD.ac) AUD.stopMusic('vhall', 0.3); P5V.stage = 'none'; P5V.light = 0; const f = $g('flash'); if (f) { f.style.transition = 'none'; f.style.opacity = 0; } }
 
 /* ---------- the characters: built from the models, placed by their feet ---------- */
 // lo = the lowest point of the mesh, H = how tall in the game (m)
@@ -11310,7 +11310,7 @@ async function p5vBlind(o, b) {
   if (b) b.vis = false; P5R.gone = true; P5V.light = 0;
   // (behind the white the camera goes to the door and looks in)
   o.x = RX; o.z = F5.Z - 291; o.y = 1.65; o.yaw = 0; o.pitch = 0.1; placePlayer(o.x, o.z, 0);
-  await sleep(0.6); p5vWhite(0, 3.2, 'ease-out'); p5vSnd(() => AUD.boom()); p5vSnd(() => AUD.humOff(3));
+  await sleep(0.6); p5vWhite(0, 3.2, 'ease-out'); if (AUD.ac) { AUD.makeMusic('vhall', 'assets/scepterhall.mp3'); AUD.playMusic('vhall', 0.7, 4); } p5vSnd(() => AUD.boom()); p5vSnd(() => AUD.humOff(3));
   await tween(3.4, k => { o.z = F5.Z - 291 - 2.5 * k; o.pitch = lerp(0.1, 0.05, k); }, smooth);
   HUD.sub('<i>The light is gone… and so is Banban.</i>', 'small'); await sleep(2.6);
   HUD.sub('<i>Behind the door: a huge hall of blue stone… stairs at the far end.</i>', 'small'); await sleep(3.0); HUD.subOff();
@@ -11380,7 +11380,7 @@ async function p5vScene() {
     await sleep(0.6); await turnTo(RX, EDGE - 0.6, () => toad.x, () => toad.y + 2.2, () => toad.z, 1.4, 60 * D2R); HUD.subOff();
     await Promise.race([run, tween(dur, () => follow(toad.x, toad.y + 2.6, toad.z, 0.25), linear)]); await run; toad.walk = 0;
     await tween(0.5, k => { toad.lookUp = k * 0.3; follow(toad.x, toad.y + 2.9, toad.z, 0.2); });
-    toad.talk = 1; toad.gest = 1; HUD.sub('<b>Sheriff Toadster</b>'); let d = 3; p5vSnd(() => { d = p5vToadVoice(); }); await tween(d, () => follow(toad.x, toad.y + 2.9, toad.z, 0.1), linear); toad.talk = 0; toad.gest = 0; HUD.subOff();
+    if (AUD.ac) AUD.musicTo('vhall', 0.2, 0.5); toad.talk = 1; toad.gest = 1; HUD.sub('<b>Sheriff Toadster</b>'); let d = 3; p5vSnd(() => { d = p5vToadVoice(); }); await tween(d, () => follow(toad.x, toad.y + 2.9, toad.z, 0.1), linear); toad.talk = 0; toad.gest = 0; HUD.subOff(); if (AUD.ac) AUD.musicTo('vhall', 0.7, 1.5);
   }
   // a magic sound behind you: you turn around — the SCEPTER flies up out of the chest, with purple sparks, and shines
   p5vSnd(() => { AUD.tone(300, 1200, 1.6, 'sine', 0.16, 0, true); AUD.tone(600, 2400, 1.4, 'triangle', 0.06, 0.2, true); AUD.noise(1.6, 0.25, 'highpass', 3000, 9000, 1, 0, true, 0.8); });
@@ -11405,6 +11405,7 @@ async function p5vScene() {
       follow(varz.x, 4.0, varz.z, 0.1); }, linear);
     varz.walk = 0; await tween(1.0, k => { varz.lookUp = k * 0.4; follow(varz.x, 4.6, varz.z, 0.1); G.fov = lerp(50 * D2R, 44 * D2R, k); });
     // he talks (his voice: the file "dkskdk"); his jaw moves with it
+    if (AUD.ac) AUD.musicTo('vhall', 0.16, 0.8);
     const r = AUD.play('varzah', 1.5), dur2 = (r && r.dur) || 34.3, env = p5vEnvelope(), t0 = AUD.ac ? AUD.ac.currentTime : 0, cz = o.z, cy = o.y;
     varz.talk = 1; varz.gest = 1; HUD.sub('<b>Varzah</b>');
     await tween(dur2 + 0.3, k => { const tt = AUD.ac ? AUD.ac.currentTime - t0 : k * dur2, i = Math.floor(tt * 30), e = env && i >= 0 && i < env.length ? env[i] : 0.3 * (0.5 + 0.5 * Math.sin(tt * 9));
@@ -11444,7 +11445,7 @@ function creditsHTML2() {
   ];
   let h = `<h1>${e(tr('CHAPTER 2'))}</h1><h2>${e(tr('THE END'))}</h2><div class="gap"></div><p class="lbl">${e(tr('This game made by'))}</p><p class="big">Kosavachka Brothers</p><p class="lbl">${e(tr('company'))}</p><div class="gap s"></div><p class="lbl">${e(tr('and'))}</p><p class="big">🕷️NabNab🕸️</p><p class="lbl">YouTuber</p><div class="gap"></div><p class="big">${e(tr('Chapter two end'))}</p><p>${e(tr('Chapter 3 — coming soon!'))}</p><div class="gap"></div><h3>${e(tr('MONSTERS'))}</h3>`;
   for (const [n, d] of mons) h += `<div class="mon"><b>${e(n)}</b><span>${e(tr(d))}</span></div>`;
-  h += `<div class="gap"></div><p class="big">${e(tr('Thanks for playing!'))}</p><p class="big">${e(tr('You are the best!'))}</p><div class="gap"></div><p class="lbl">Play Part — Garten of Banban fan game</p>`;
+  h += `<div class="gap"></div><p class="big">${e(tr('Thanks for playing!'))}</p><p class="big">${e(tr('You are the best!'))}</p><div class="gap"></div><p class="lbl">KOSAVACHKA PRE HISTORY — Garten of Banban fan game</p>`;
   return h;
 }
 
@@ -11458,6 +11459,8 @@ function p5vUpdate(dt, L) {
     if (!P5V.hint.ch && p.y > F5V.PY - 0.5) { P5V.hint.ch = 1; HUD.hint('A tall wooden chest… open it', 5); }
   }
   if (zone === 'f5v' || P5V.stage === 'chest') p5vPreload();
+  if (AUD.ac && AUD.mus.vhall) { const m = AUD.mus.vhall, want = (P5V.stage === 'hall' || P5V.stage === 'chest') && (zone === 'f5v' || (zone === 'f5h' && p.z - F5.Z < -272 && Math.abs(p.x - F5.X - F5V.RX) < 40));
+    if (want && !m.wanted) AUD.playMusic('vhall', 0.7, 2.5); else if (!want && m.wanted) AUD.stopMusic('vhall', 2); }
   // lights: the open chest, the scepter, the door light
   const C = V.chest; if (P5V.glow > 0) L.push({ x: C.x, y: F5V.PY + 2.4, z: C.z + 0.4, r: 0.9 * P5V.glow, g: 0.3 * P5V.glow, b: 1.4 * P5V.glow, rad: 8 });
   const sc = P5V.sc; if (sc && sc.vis) { const f = 0.85 + 0.15 * Math.sin(t * 7); L.push({ x: sc.x, y: sc.y, z: sc.z + 1.2, r: 1.8 * P5V.scGlow * f, g: 0.5 * P5V.scGlow * f, b: 2.4 * P5V.scGlow * f, rad: 16 }); }
