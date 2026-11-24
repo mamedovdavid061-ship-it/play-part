@@ -497,7 +497,7 @@ body.no3d .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
    and every minute while you are in the menu, it reads version.txt from the server; if a newer build is there,
    the page reloads itself with the fresh files (never in the middle of a level — it waits until you are back in the menu). */
 (function(){
-  var B='20261123-201709'; window.PP_BUILD=B;
+  var B='20261123-205400'; window.PP_BUILD=B;
   if(!/\.github\.io$/i.test(location.hostname)) return;
   var of=window.fetch&&window.fetch.bind(window);
   if(of) window.fetch=function(u,o){ if(typeof u==='string'&&!/^[a-z]+:/i.test(u)&&u.indexOf('v=')<0) u+=(u.indexOf('?')<0?'?':'&')+'v='+B; return of(u,o); };
@@ -1120,7 +1120,7 @@ in vec3 vW; in vec3 vN; in vec2 vUV; in vec3 vC; in float vH; uniform float uWav
 uniform sampler2D uTex; uniform vec4 uColor; uniform vec3 uEmis; uniform float uAlphaTest; uniform float uUnlit; uniform float uSpec;
 uniform vec3 uCam; uniform vec3 uFog; uniform float uFogD; uniform vec3 uSky; uniform vec3 uGnd;
 uniform vec4 uLP[8]; uniform vec3 uLC[8]; uniform float uUltra;
-uniform float uNoFlip; uniform float uNoBump; uniform vec4 uSpP; uniform vec4 uSpD; uniform vec3 uSpC; // a spot light (the flashlight): position+range, direction+cos(cone), colour
+uniform float uNoFlip; uniform float uNoBump; uniform float uRA; uniform vec4 uSpP; uniform vec4 uSpD; uniform vec3 uSpC; // a spot light (the flashlight): position+range, direction+cos(cone), colour
 out vec4 oc;
 float h3(vec3 p){ p=fract(p*0.3183099+vec3(0.71,0.113,0.419)); p*=17.0; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
 float vn(vec3 x){ vec3 i=floor(x), f=fract(x); f=f*f*(3.0-2.0*f);
@@ -1167,7 +1167,8 @@ void main(){
   col=1.0-exp(-col*1.25);
   float f=1.0-exp(-pow(dist*uFogD,2.0)); col=mix(col,uFog,clamp(f,0.0,1.0));
   col+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/200.0;
-  oc=vec4(col,uColor.a*t.a);
+  // ULTRA: the alpha channel tells the reflections pass how shiny this spot of floor is (only surfaces that face up; fades in the fog)
+  oc=vec4(col,uRA<-0.5?uColor.a*t.a:uRA*smoothstep(0.7,0.92,normalize(vN).y)*(1.0-clamp(f,0.0,1.0)));
 }`;
 const VS_SPR = `#version 300 es
 precision highp float;
@@ -1246,7 +1247,7 @@ const R = {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, o.solid ? gl.NEAREST : gl.LINEAR_MIPMAP_LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, o.solid ? gl.NEAREST : gl.LINEAR);
     const wrap = o.clamp ? gl.CLAMP_TO_EDGE : gl.REPEAT; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap);
-    if (this.aniso && !o.solid) gl.texParameterf(gl.TEXTURE_2D, this.aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(this.aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+    if (this.aniso && !o.solid) gl.texParameterf(gl.TEXTURE_2D, this.aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(16, gl.getParameter(this.aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT))); // floors and roads stay sharp far away
     return t;
   },
   mesh(d) { // d: {pos,nor,uv,col,joints,weights,idx}
@@ -1286,7 +1287,7 @@ float lin(float d){ float z=d*2.0-1.0; return 2.0*uP.z*uP.w/(uP.w+uP.z-z*(uP.w-u
 vec3 vpos(vec2 uv){ float l=lin(texture(uDepth,uv).r); return vec3((uv*2.0-1.0)*vec2(uP.x*uP.y,uP.x)*l,-l); }
 void main(){
   float d=texture(uDepth,vUv).r; if(d>0.99999){ o=vec4(1.0); return; }
-  vec3 P=vpos(vUv); if(-P.z>70.0){ o=vec4(1.0); return; }
+  vec3 P=vpos(vUv); if(-P.z>70.0||-P.z<0.2){ o=vec4(1.0); return; }
   vec3 N=normalize(cross(dFdx(P),dFdy(P))); if(dot(N,-P)<0.0) N=-N;
   // the sample turn repeats every 4×4 pixels (not random noise): the blur after it removes it fully, so the shadows don't crawl on the walls when you move
   vec2 fq=mod(floor(gl_FragCoord.xy),4.0); float a=(fq.x*4.0+mod(fq.y*3.0+fq.x,4.0)+0.5)/16.0*6.2831; vec3 rv=vec3(cos(a),sin(a),0.0);
@@ -1296,8 +1297,36 @@ void main(){
     if(su.x<0.0||su.x>1.0||su.y<0.0||su.y>1.0) continue;
     float sz=-lin(texture(uDepth,su).r); float rc=smoothstep(0.0,1.0,R/max(abs(P.z-sz),1e-3)); occ+=(sz>=S.z+0.03+0.0025*(-P.z)?1.0:0.0)*rc; }
   float ao=clamp(1.0-occ/16.0,0.0,1.0); o=vec4(vec3(ao*ao),1.0); }`;
+        // LIGHT SHAFTS: rays of light that stream out of the brightest lamps on the screen (through the fog, between trees and bars)
+        const RAYS = `#version 300 es
+precision mediump float; in vec2 vUv; uniform sampler2D uTex; uniform vec4 uL[3]; uniform vec3 uC[3]; uniform int uN; uniform float uAsp; out vec4 o;
+// only the bright things right around each lamp send out rays (the lamp itself, its glow, the wall it lights up)
+vec3 src(vec2 uv, vec2 lp, float r) { vec3 c = texture(uTex, uv).rgb; float l = max(c.r, max(c.g, c.b)); vec2 q = (uv - lp) * vec2(uAsp, 1.0); return c * smoothstep(0.3, 0.9, l) * exp(-dot(q, q) / (r * r)); }
+void main() { vec3 acc = vec3(0.0);
+  for (int k = 0; k < 3; k++) { if (k >= uN) break; vec2 lp = uL[k].xy, d = lp - vUv; float len = length(d * vec2(uAsp, 1.0)); vec2 st = d * (0.97 / 36.0); vec2 uv = vUv; float w = 1.0; vec3 s = vec3(0.0);
+    for (int i = 0; i < 36; i++) { uv += st; s += src(uv, lp, uL[k].w) * w; w *= 0.97; }
+    acc += s * (1.0 / 36.0) * uC[k] * uL[k].z * (1.0 - smoothstep(0.2, 1.2, len)); }
+  o = vec4(acc, 1.0); }`;
+        // REFLECTIONS: shiny floors mirror the lamps, the walls and the monsters (a ray from each floor pixel goes up into the picture until it hits something)
+        const SSR = `#version 300 es
+precision highp float; in vec2 vUv; uniform sampler2D uTex; uniform sampler2D uDepth; uniform vec4 uP; uniform vec3 uUp; out vec4 o;
+float lin(float d){ float z=d*2.0-1.0; return 2.0*uP.z*uP.w/(uP.w+uP.z-z*(uP.w-uP.z)); }
+vec2 proj(vec3 S){ return (S.xy/(-S.z))/vec2(uP.x*uP.y,uP.x)*0.5+0.5; }
+void main(){
+  float k=texture(uTex,vUv).a, d=texture(uDepth,vUv).r; if(k<0.01||d>0.99999){ o=vec4(0.0,0.0,0.0,1.0); return; }
+  float l=lin(d); vec3 P=vec3((vUv*2.0-1.0)*vec2(uP.x*uP.y,uP.x)*l,-l), V=normalize(P), N=normalize(uUp), Rd=reflect(V,N);
+  float cs=max(dot(-V,N),0.0), F=mix(0.3,1.0,pow(1.0-cs,3.0)); // straight down = a little, far along the floor = a lot (like real polished floors)
+  vec3 S0=P+N*0.03; float t=0.0, st=0.1, pt=0.0; vec2 hit=vec2(-1.0); float hz=0.0;
+  for(int i=0;i<32;i++){ pt=t; t+=st; st*=1.12; vec3 S=S0+Rd*t; if(-S.z<uP.z) break; vec2 su=proj(S); if(su.x<0.0||su.x>1.0||su.y<0.0||su.y>1.0) break;
+    float sd=texture(uDepth,su).r; float sl=lin(sd), rl=-S.z; if(sd<0.99999&&rl>sl+0.015&&rl-sl<max(0.4,st*2.0)){ // the ray went behind something: find the exact spot
+      float a=pt, b=t; for(int j=0;j<6;j++){ float m=(a+b)*0.5; vec3 M=S0+Rd*m; vec2 mu=proj(M); float ml=lin(texture(uDepth,mu).r); if(-M.z>ml+0.015) b=m; else a=m; }
+      vec3 H=S0+Rd*b; hit=proj(H); hz=b; break; } }
+  if(hit.x<0.0){ o=vec4(0.0,0.0,0.0,1.0); return; }
+  vec2 e=min(hit,1.0-hit); float fade=smoothstep(0.0,0.07,e.x)*smoothstep(0.0,0.1,e.y)*(1.0-smoothstep(12.0,28.0,hz))*(1.0-smoothstep(-0.2,0.35,Rd.z));
+  vec3 c=texture(uTex,hit).rgb; c*=1.0+smoothstep(0.6,1.0,max(c.r,max(c.g,c.b)))*0.8; // lamps shine brighter in the floor
+  o=vec4(c*k*F*fade,1.0); }`;
         const COMP = `#version 300 es
-precision highp float; in vec2 vUv; uniform sampler2D uTex; uniform sampler2D uBloom; uniform sampler2D uAO; uniform sampler2D uDepth; uniform sampler2D uDof; uniform sampler2D uStreak;
+precision highp float; in vec2 vUv; uniform sampler2D uTex; uniform sampler2D uBloom; uniform sampler2D uAO; uniform sampler2D uDepth; uniform sampler2D uDof; uniform sampler2D uStreak; uniform sampler2D uWide; uniform sampler2D uRays; uniform sampler2D uRefl;
 uniform vec2 uPx; uniform vec4 uP; uniform mat4 uInvVP; uniform mat4 uPrevVP; uniform float uMB; uniform float uOld; out vec4 o;
 const vec3 L = vec3(0.299, 0.587, 0.114);
 float lin(float d) { float z = d * 2.0 - 1.0; return 2.0 * uP.z * uP.w / (uP.w + uP.z - z * (uP.w - uP.z)); }
@@ -1318,8 +1347,11 @@ void main() {
     vec2 v = (vUv - puv) * uMB; float vl = length(v); if (vl > 0.016) v *= 0.016 / vl; // short and smooth: long blur with few steps made walls look doubled and rippled
     if (vl > 0.003) { vec3 acc = c; for (int i = 0; i < 10; i++) acc += texture(uTex, vUv - v * ((float(i) + 0.5) / 10.0 - 0.5)).rgb; c = acc / 11.0; } }
   c = mix(c, texture(uDof, vUv).rgb, smoothstep(24.0, 75.0, lz) * 0.6); // far away things are soft (depth of field)
+  c += texture(uRefl, vUv).rgb * 1.15; // the reflections in shiny floors
   c *= mix(1.0, texture(uAO, vUv).r, mix(0.75, 0.9, uOld));
-  c += texture(uBloom, vUv).rgb * mix(1.1, 1.25, uOld) + texture(uStreak, vUv).rgb * vec3(0.5, 0.68, 1.0) * mix(0.55, 0.75, uOld);
+  c += texture(uBloom, vUv).rgb * mix(1.0, 1.25, uOld) + texture(uStreak, vUv).rgb * vec3(0.5, 0.68, 1.0) * mix(0.55, 0.75, uOld);
+  c += texture(uWide, vUv).rgb * mix(0.55, 0.3, uOld); // a big soft halo around every light
+  c += texture(uRays, vUv).rgb * 3.2;                    // the light shafts
   float l0 = dot(c, L); c *= mix(1.1, 1.08, uOld); c = mix(c, c * c * (3.0 - 2.0 * clamp(c, 0.0, 1.0)), mix(0.3 * smoothstep(0.12, 0.45, l0), 0.32, uOld)); // film contrast, but the dark parts keep their detail
   c += (1.0 - smoothstep(0.0, 0.12, l0)) * c * 0.35 * (1.0 - uOld); // lift the deep shadows a little so textures never vanish in the dark (uOld = the bright sea look, like before)
   float l = dot(c, L); c = mix(vec3(l), c, 1.2);
@@ -1328,7 +1360,7 @@ void main() {
   o = vec4(clamp(c, 0.0, 1.0), 1.0); }`;
         const mkT = () => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
         this.pp = { fbo: gl.createFramebuffer(), col: mkT(), dep: gl.createRenderbuffer(), b: [0, 1].map(() => ({ fbo: gl.createFramebuffer(), tex: mkT() })), w: 0, h: 0, vao: gl.createVertexArray(),
-          bright: this.mkProg(VSQ, BRIGHT), blur: this.mkProg(VSQ, BLUR), comp: this.mkProg(VSQ, COMP), ssao: this.mkProg(VSQ, SSAO), a: [0, 1].map(() => ({ fbo: gl.createFramebuffer(), tex: mkT() })), s: [0, 1].map(() => ({ fbo: gl.createFramebuffer(), tex: mkT() })), d: [0, 1].map(() => ({ fbo: gl.createFramebuffer(), tex: mkT() })) };
+          bright: this.mkProg(VSQ, BRIGHT), blur: this.mkProg(VSQ, BLUR), comp: this.mkProg(VSQ, COMP), ssao: this.mkProg(VSQ, SSAO), rays: this.mkProg(VSQ, RAYS), ssr: this.mkProg(VSQ, SSR), q: [0, 1].map(() => ({ fbo: gl.createFramebuffer(), tex: mkT() })), r: [0, 1].map(() => ({ fbo: gl.createFramebuffer(), tex: mkT() })), e: [0, 1].map(() => ({ fbo: gl.createFramebuffer(), tex: mkT() })), a: [0, 1].map(() => ({ fbo: gl.createFramebuffer(), tex: mkT() })), s: [0, 1].map(() => ({ fbo: gl.createFramebuffer(), tex: mkT() })), d: [0, 1].map(() => ({ fbo: gl.createFramebuffer(), tex: mkT() })) };
         { const K = []; let sd = 7; const r = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; }; for (let i = 0; i < 16; i++) { let v = [r() * 2 - 1, r() * 2 - 1, r() * 0.9 + 0.1]; const l = Math.hypot(v[0], v[1], v[2]); let sc = i / 16; sc = 0.15 + 0.85 * sc * sc; const k = (0.3 + 0.7 * r()) * sc / l; K.push(v[0] * k, v[1] * k, v[2] * k); } this.pp.K = new Float32Array(K); }
         gl.deleteRenderbuffer(this.pp.dep); this.pp.dep = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.pp.dep); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       }
@@ -1338,8 +1370,10 @@ void main() {
         gl.bindTexture(gl.TEXTURE_2D, P.col); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, P.w, P.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
         gl.bindTexture(gl.TEXTURE_2D, P.dep); gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, P.w, P.h, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
         gl.bindFramebuffer(gl.FRAMEBUFFER, P.fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, P.col, 0); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, P.dep, 0);
-        P.aw = Math.max(2, this.w >> 1); P.ah = Math.max(2, this.h >> 1); for (const b of P.a) { gl.bindTexture(gl.TEXTURE_2D, b.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, P.aw, P.ah, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.bindFramebuffer(gl.FRAMEBUFFER, b.fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, b.tex, 0); }
-        for (const b of P.b.concat(P.s, P.d)) { gl.bindTexture(gl.TEXTURE_2D, b.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, P.bw, P.bh, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.bindFramebuffer(gl.FRAMEBUFFER, b.fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, b.tex, 0); }
+        P.aw = Math.max(2, this.w >> 1); P.ah = Math.max(2, this.h >> 1); for (const b of P.a.concat(P.q)) { gl.bindTexture(gl.TEXTURE_2D, b.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, P.aw, P.ah, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.bindFramebuffer(gl.FRAMEBUFFER, b.fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, b.tex, 0); }
+        P.ew = Math.max(2, this.w >> 3); P.eh = Math.max(2, this.h >> 3);
+        for (const b of P.e) { gl.bindTexture(gl.TEXTURE_2D, b.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, P.ew, P.eh, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.bindFramebuffer(gl.FRAMEBUFFER, b.fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, b.tex, 0); }
+        for (const b of P.b.concat(P.s, P.d, P.r)) { gl.bindTexture(gl.TEXTURE_2D, b.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, P.bw, P.bh, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.bindFramebuffer(gl.FRAMEBUFFER, b.fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, b.tex, 0); }
         gl.bindFramebuffer(gl.FRAMEBUFFER, P.fbo); if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('fbo');
         // smooth edges for real: the scene is drawn with 4 samples per pixel (cheap on iPad), so thin lines, screens and small details don't crawl and flicker when you move
         if (P.ms) { try { gl.deleteFramebuffer(P.ms.fbo); gl.deleteRenderbuffer(P.ms.c); gl.deleteRenderbuffer(P.ms.d); } catch (e) { } P.ms = null; }
@@ -1355,7 +1389,7 @@ void main() {
     } catch (e) { console.warn('ultra graphics off:', e); this.ppFail = true; try { gl.bindFramebuffer(gl.FRAMEBUFFER, null); } catch (e2) { } return false; }
   },
   endPost() {
-    const gl = this.gl; if (!gl || !this.ppBound) return; this.ppBound = false; const P = this.pp;
+    const gl = this.gl; if (!gl) return; gl.depthRange(0, 1); if (!this.ppBound) return; this.ppBound = false; const P = this.pp;
     if (this.ppMs && P.ms) { // fold the 4 samples into one smooth picture (+ depth for the shadows and the blur)
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER, P.ms.fbo); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, P.fbo);
       gl.blitFramebuffer(0, 0, P.w, P.h, 0, 0, P.w, P.h, gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT, gl.NEAREST);
@@ -1365,15 +1399,28 @@ void main() {
     pass(P.bright, P.b[0].fbo, P.bw, P.bh, P.col, u => { gl.uniform2f(u.uPx, 1 / P.w, 1 / P.h); gl.uniform1f(u.uT, this.bloomOld ? 2 : 1); });
     pass(P.blur, P.s[1].fbo, P.bw, P.bh, P.b[0].tex, u => gl.uniform2f(u.uDir, 3 / P.bw, 0)); pass(P.blur, P.s[0].fbo, P.bw, P.bh, P.s[1].tex, u => gl.uniform2f(u.uDir, 9 / P.bw, 0)); // light streaks
     for (const k of [1, 2.2]) { pass(P.blur, P.b[1].fbo, P.bw, P.bh, P.b[0].tex, u => gl.uniform2f(u.uDir, k / P.bw, 0)); pass(P.blur, P.b[0].fbo, P.bw, P.bh, P.b[1].tex, u => gl.uniform2f(u.uDir, 0, k / P.bh)); }
+    // a wide soft halo: the glow once more, at 1/8 size, blurred far
+    pass(P.blur, P.e[0].fbo, P.ew, P.eh, P.b[0].tex, u => gl.uniform2f(u.uDir, 1 / P.bw, 0));
+    for (const k of [1.4, 2.8]) { pass(P.blur, P.e[1].fbo, P.ew, P.eh, P.e[0].tex, u => gl.uniform2f(u.uDir, k / P.ew, 0)); pass(P.blur, P.e[0].fbo, P.ew, P.eh, P.e[1].tex, u => gl.uniform2f(u.uDir, 0, k / P.eh)); }
     pass(P.bright, P.d[0].fbo, P.bw, P.bh, P.col, u => { gl.uniform2f(u.uPx, 1 / P.w, 1 / P.h); gl.uniform1f(u.uT, 0); }); // a soft copy for the depth of field
     pass(P.blur, P.d[1].fbo, P.bw, P.bh, P.d[0].tex, u => gl.uniform2f(u.uDir, 1.5 / P.bw, 0)); pass(P.blur, P.d[0].fbo, P.bw, P.bh, P.d[1].tex, u => gl.uniform2f(u.uDir, 0, 1.5 / P.bh));
+    // light shafts from the brightest lamps on the screen (they fade in and out smoothly, never pop)
+    { const Ls = this.rayLights(); if (Ls.n) { pass(P.rays, P.r[0].fbo, P.bw, P.bh, P.d[0].tex, u => { gl.uniform4fv(u.uL, Ls.l); gl.uniform3fv(u.uC, Ls.c); gl.uniform1i(u.uN, Ls.n); gl.uniform1f(u.uAsp, P.w / P.h); });
+        pass(P.blur, P.r[1].fbo, P.bw, P.bh, P.r[0].tex, u => gl.uniform2f(u.uDir, 1 / P.bw, 0)); pass(P.blur, P.r[0].fbo, P.bw, P.bh, P.r[1].tex, u => gl.uniform2f(u.uDir, 0, 1 / P.bh)); }
+      else { gl.bindFramebuffer(gl.FRAMEBUFFER, P.r[0].fbo); gl.viewport(0, 0, P.bw, P.bh); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); } }
+    if (this.aoOff) { gl.bindFramebuffer(gl.FRAMEBUFFER, P.a[0].fbo); gl.viewport(0, 0, P.aw, P.ah); gl.clearColor(1, 1, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT); } else
     { const th = Math.tan((this.camFov || 1.2) / 2); gl.bindFramebuffer(gl.FRAMEBUFFER, P.a[0].fbo); gl.viewport(0, 0, P.aw, P.ah); gl.useProgram(P.ssao.p); gl.bindTexture(gl.TEXTURE_2D, P.dep); gl.uniform1i(P.ssao.u.uDepth, 0);
       gl.uniform3fv(P.ssao.u.uK, P.K); gl.uniform4f(P.ssao.u.uP, th, P.w / P.h, R_NEAR, this.far || 160); gl.uniform1f(P.ssao.u.uRad, 0.55); gl.drawArrays(gl.TRIANGLES, 0, 3);
       pass(P.blur, P.a[1].fbo, P.aw, P.ah, P.a[0].tex, u => gl.uniform2f(u.uDir, 1 / P.aw, 0)); pass(P.blur, P.a[0].fbo, P.aw, P.ah, P.a[1].tex, u => gl.uniform2f(u.uDir, 0, 1 / P.ah)); }
+    if (this.ssrOff) { gl.bindFramebuffer(gl.FRAMEBUFFER, P.q[0].fbo); gl.viewport(0, 0, P.aw, P.ah); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); }
+    else { const V = this.V, th = Math.tan((this.camFov || 1.2) / 2); gl.bindFramebuffer(gl.FRAMEBUFFER, P.q[0].fbo); gl.viewport(0, 0, P.aw, P.ah); gl.useProgram(P.ssr.p);
+      gl.bindTexture(gl.TEXTURE_2D, P.col); gl.uniform1i(P.ssr.u.uTex, 0); gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, P.dep); gl.uniform1i(P.ssr.u.uDepth, 4); gl.activeTexture(gl.TEXTURE0);
+      gl.uniform4f(P.ssr.u.uP, th, P.w / P.h, R_NEAR, this.far || 160); gl.uniform3f(P.ssr.u.uUp, V ? V[4] : 0, V ? V[5] : 1, V ? V[6] : 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      pass(P.blur, P.q[1].fbo, P.aw, P.ah, P.q[0].tex, u => gl.uniform2f(u.uDir, 1.2 / P.aw, 0)); pass(P.blur, P.q[0].fbo, P.aw, P.ah, P.q[1].tex, u => gl.uniform2f(u.uDir, 0, 1.2 / P.ah)); }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, P.w, P.h); gl.useProgram(P.comp.p);
     gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, P.b[0].tex); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, P.a[0].tex); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, P.col);
-    gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, P.dep); gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, P.d[0].tex); gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, P.s[0].tex); gl.activeTexture(gl.TEXTURE0);
-    gl.uniform1i(P.comp.u.uTex, 0); if (P.comp.u.uOld) gl.uniform1f(P.comp.u.uOld, this.bloomOld ? 1 : 0); gl.uniform1i(P.comp.u.uBloom, 2); gl.uniform1i(P.comp.u.uAO, 3); gl.uniform1i(P.comp.u.uDepth, 4); gl.uniform1i(P.comp.u.uDof, 5); gl.uniform1i(P.comp.u.uStreak, 6);
+    gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, P.dep); gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, P.d[0].tex); gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, P.s[0].tex); gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, P.e[0].tex); gl.activeTexture(gl.TEXTURE8); gl.bindTexture(gl.TEXTURE_2D, P.r[0].tex); gl.activeTexture(gl.TEXTURE9); gl.bindTexture(gl.TEXTURE_2D, P.q[0].tex); gl.activeTexture(gl.TEXTURE0);
+    gl.uniform1i(P.comp.u.uTex, 0); if (P.comp.u.uOld) gl.uniform1f(P.comp.u.uOld, this.bloomOld ? 1 : 0); gl.uniform1i(P.comp.u.uBloom, 2); gl.uniform1i(P.comp.u.uAO, 3); gl.uniform1i(P.comp.u.uDepth, 4); gl.uniform1i(P.comp.u.uDof, 5); gl.uniform1i(P.comp.u.uStreak, 6); gl.uniform1i(P.comp.u.uWide, 7); gl.uniform1i(P.comp.u.uRays, 8); gl.uniform1i(P.comp.u.uRefl, 9);
     { const th = Math.tan((this.camFov || 1.2) / 2), cam = this.cam, pc = this.prevCam, jump = !pc || Math.hypot(cam[0] - pc[0], cam[1] - pc[1], cam[2] - pc[2]) > 1.5;
       gl.uniform4f(P.comp.u.uP, th, P.w / P.h, R_NEAR, this.far || 160); gl.uniformMatrix4fv(P.comp.u.uInvVP, false, M4.inv(this.VP)); gl.uniformMatrix4fv(P.comp.u.uPrevVP, false, this.prevVP || this.VP); gl.uniform1f(P.comp.u.uMB, jump ? 0 : 0.45);
       this.prevVP = new Float32Array(this.VP); this.prevCam = cam.slice(); } gl.uniform2f(P.comp.u.uPx, 1 / P.w, 1 / P.h); gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -1389,10 +1436,10 @@ void main() {
   begin(cam) {
     const gl = this.gl; this.resize(); this.frame++;
     this.ppBound = false; this.ppMs = false; if (this.postOn && this.postReady()) { this.ppMs = !!this.pp.ms; gl.bindFramebuffer(gl.FRAMEBUFFER, this.ppMs ? this.pp.ms.fbo : this.pp.fbo); this.ppBound = true; } else gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    gl.viewport(0, 0, this.w, this.h); gl.clearColor(this.fog[0], this.fog[1], this.fog[2], 1); gl.clearDepth(1);
-    gl.depthMask(true); gl.disable(gl.BLEND); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.viewport(0, 0, this.w, this.h); gl.clearColor(this.fog[0], this.fog[1], this.fog[2], this.ppBound ? 0 : 1); gl.clearDepth(1);
+    gl.depthMask(true); gl.depthRange(0, 1); gl.disable(gl.BLEND); this.xBlend = false; gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     const proj = M4.persp((cam.fov || this.fov), this.w / this.h, R_NEAR, this.far || 160), view = M4.view(cam.x, cam.y, cam.z, cam.yaw, cam.pitch, cam.roll || 0);
-    this.VP = M4.mul(proj, view); this.cam = [cam.x, cam.y, cam.z];
+    this.VP = M4.mul(proj, view); this.V = view; this.cam = [cam.x, cam.y, cam.z];
     const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
     this.camF = [-sy * cp, sp, -cy * cp]; this.camR = [cy, 0, -sy]; this.camU = [sy * sp, cp, cy * sp];
     const U = this.main.u; gl.useProgram(this.main.p);
@@ -1415,18 +1462,24 @@ void main() {
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, mat.tex || this.whiteTex);
     if (mat.cull === false) gl.disable(gl.CULL_FACE); else gl.enable(gl.CULL_FACE);
     { const dc = !!(mat.decal || this.decalAll); if (dc !== this._po) { if (dc) { gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -2); } else gl.disable(gl.POLYGON_OFFSET_FILL); this._po = dc; } if (U.uNoBump) gl.uniform1f(U.uNoBump, dc || mat.noBump ? 1 : 0); } // signs, pictures, stains on walls: always drawn in front of the wall, they never flicker
-    if (mat.blend) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); }
+    if (U.uRA) gl.uniform1f(U.uRA, mat.blend || this.xBlend ? -1 : (this.ppBound && mat.refl) || 0);
+    if (mat.blend) { gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); gl.depthMask(false); }
     gl.bindVertexArray(mesh.vao); gl.drawElements(gl.TRIANGLES, mesh.count, mesh.type, 0);
     if (mat.blend) { gl.disable(gl.BLEND); gl.depthMask(true); }
   },
+  // which floors are shiny on Ultra (polished tiles, the glossy black floor, wet asphalt)
+  tagRefl(M) { if (!M) return; const n = Object.keys(M).length; if (M.__rn === n) return; Object.defineProperty(M, '__rn', { value: n, writable: true, enumerable: false });
+    const T = { hFloor: 0.7, f5tFloor: 0.7, f4Floor: 0.55, f5bFloor: 0.55, f5Floor: 0.5, f5eFloor: 0.45, pzFloor: 0.45, floor: 0.45, tileFloor: 0.4, tileBlueF: 0.45, tileBlue: 0.4, tileDark: 0.35, tileGreen: 0.35, tileRed: 0.35, woodFloor: 0.22, bFloor: 0.2, houseFloor: 0.3, f5Road: 0.3 };
+    for (const k in M) { const m = M[k]; if (!m || typeof m !== 'object' || m.refl !== undefined) continue; if (T[k] !== undefined) m.refl = T[k]; else if (/floor/i.test(k)) m.refl = 0.35; } },
   setFogOff(off) { this.gl.uniform1f(this.main.u.uFogD, off ? 0 : this.fogD); },
   texUpdate(tex, src) { const gl = this.gl; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); gl.generateMipmap(gl.TEXTURE_2D); },
   useMain() { const gl = this.gl; gl.useProgram(this.main.p); gl.depthMask(true); gl.disable(gl.BLEND); gl.enable(gl.CULL_FACE); },
-  clearDepth() { const gl = this.gl; gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT); },
+  // the thing in your hand is drawn in a thin slice right in front of the camera, so it is always on top; the room keeps its depth (Ultra shadows, reflections and the far blur keep working while you hold something)
+  clearDepth() { const gl = this.gl; gl.depthMask(true); gl.depthRange(0, 0.02); },
   /* additive / alpha sprites */
   sprites(list, tex, additive) {
     const gl = this.gl, P = this.spr, U = P.u; gl.useProgram(P.p); gl.enable(gl.BLEND); gl.depthMask(false); gl.disable(gl.CULL_FACE);
-    if (additive) gl.blendFunc(gl.ONE, gl.ONE); else gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    if (additive) gl.blendFuncSeparate(gl.ONE, gl.ONE, gl.ZERO, gl.ONE); else gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); // (the alpha = floor shine stays as it is)
     gl.uniformMatrix4fv(U.uVP, false, this.VP); gl.uniform3fv(U.uCam, this.cam); gl.uniform1f(U.uFogD, this.fogD * (additive ? 1 : 0)); gl.uniform1f(U.uAdd, additive ? 1 : 0);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(U.uTex, 0); gl.bindVertexArray(this.quad);
     for (const s of list) {
@@ -1437,10 +1490,27 @@ void main() {
     gl.depthMask(true); gl.disable(gl.BLEND); gl.enable(gl.CULL_FACE);
   },
   beams(list) { // {mesh, model, col}
-    const gl = this.gl, P = this.beam, U = P.u; gl.useProgram(P.p); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); gl.disable(gl.CULL_FACE);
+    const gl = this.gl, P = this.beam, U = P.u; gl.useProgram(P.p); gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.ONE, gl.ONE, gl.ZERO, gl.ONE); gl.depthMask(false); gl.disable(gl.CULL_FACE);
     gl.uniformMatrix4fv(U.uVP, false, this.VP); gl.uniform3fv(U.uCam, this.cam); gl.uniform1f(U.uFogD, this.fogD); gl.uniform1f(U.uSkin, 0);
     for (const b of list) { gl.uniformMatrix4fv(U.uModel, false, b.model); gl.uniform4fv(U.uColor, b.col); gl.bindVertexArray(b.mesh.vao); gl.drawElements(gl.TRIANGLES, b.mesh.count, b.mesh.type, 0); }
     gl.depthMask(true); gl.disable(gl.BLEND); gl.enable(gl.CULL_FACE); gl.useProgram(this.main.p);
+  },
+  // the lamps that cast light shafts: the brightest ones in front of you (each one fades in and out over a moment, so nothing pops)
+  rayLights() {
+    const L = this.lights, C = this.lightCols, VP = this.VP, cam = this.cam, now = performance.now(), dt = Math.min(0.1, Math.max(0.001, (now - (this.rayT || now)) / 1000)); this.rayT = now;
+    const cache = this.rayCache || (this.rayCache = new Map()); for (const e of cache.values()) e.tg = 0;
+    if (L && C && VP && cam) for (let i = 0; i < 8; i++) { const rad = L[i * 4 + 3]; if (!rad) continue; const x = L[i * 4], y = L[i * 4 + 1], z = L[i * 4 + 2], r = C[i * 3], g = C[i * 3 + 1], b = C[i * 3 + 2], lum = 0.3 * r + 0.59 * g + 0.11 * b;
+      if (lum < 0.22) continue; const d = Math.hypot(x - cam[0], y - cam[1], z - cam[2]); if (d < 2.4 || d > 70) continue;
+      const key = Math.round(x) + ',' + Math.round(y) + ',' + Math.round(z); let e = cache.get(key); if (!e) { e = { s: 0 }; cache.set(key, e); }
+      e.x = x; e.y = y; e.z = z; e.r = r; e.g = g; e.b = b; e.tg = Math.min(1.6, lum) * Math.min(1, rad / 8) / (1 + d / 20); }
+    const out = [];
+    for (const [k, e] of cache) { e.s += (e.tg - e.s) * Math.min(1, dt * 4); if (e.s < 0.004 && e.tg === 0) { cache.delete(k); continue; }
+      const cw = VP[3] * e.x + VP[7] * e.y + VP[11] * e.z + VP[15]; if (cw <= 0.2) continue;
+      const u = (VP[0] * e.x + VP[4] * e.y + VP[8] * e.z + VP[12]) / cw * 0.5 + 0.5, v = (VP[1] * e.x + VP[5] * e.y + VP[9] * e.z + VP[13]) / cw * 0.5 + 0.5;
+      const edge = clamp(Math.min(u + 0.3, 1.3 - u, v + 0.3, 1.3 - v) / 0.35, 0, 1); if (edge <= 0) continue; out.push({ u, v, s: e.s * edge, e, r: clamp(1.6 / Math.max(1, cw), 0.05, 0.24) }); }
+    out.sort((a, b) => b.s - a.s); const n = Math.min(3, out.length), l = this.rayL || (this.rayL = new Float32Array(12)), c = this.rayC || (this.rayC = new Float32Array(9));
+    for (let i = 0; i < n; i++) { const o = out[i], m = Math.max(o.e.r, o.e.g, o.e.b, 1e-3); l[i * 4] = o.u; l[i * 4 + 1] = o.v; l[i * 4 + 2] = o.s; l[i * 4 + 3] = o.r; c[i * 3] = o.e.r / m; c[i * 3 + 1] = o.e.g / m; c[i * 3 + 2] = o.e.b / m; }
+    return { n, l, c };
   },
   setLights(arr) { // arr: [{x,y,z,r,g,b,rad}] up to 8 sorted
     this.lights.fill(0); this.lightCols.fill(0);
@@ -3635,6 +3705,7 @@ function render(dt) {
   if (G.siren) { const k = sirenPulse({ off: 0 }, t); sky = [sky[0] + 0.16 * k, sky[1], sky[2]]; }
   R.sky = sky; R.gnd = gnd;
   gatherLights(cam, t);
+  R.tagRefl(W.M);
   R.begin(cam);
   const gl = R.gl;
   // sky
@@ -3790,6 +3861,7 @@ function render2(dt) {
   gatherLights(cam, t);
   R.far = zone === 'f5h' ? 300 : 160; // the forest room is 250 m long
   R.bloomOld = zone === 'sea'; // the sea keeps its bright, glowing look
+  R.tagRefl(L2.M);
   R.begin(cam);
   const inSea = (zone === 'sea' || zone === 'house') && SE.on; if (inSea) seaSky(cam);
   for (const s of L2.statics) if (vis.has(s.zone)) R.draw(s.mesh, null, s.mat);
@@ -5465,7 +5537,7 @@ function seaWaveH(x, z, t) { let h = 0; for (const [dx, dz, L, A] of [[0.8, 0.6,
   let dmp = 1; for (const I of ISL) { const d = Math.hypot(x - SEA.X - I.x, z - SEA.Z - I.z), a = I.r * 0.95, b = I.r * 1.9 + 4, k = clamp((d - a) / (b - a), 0, 1); dmp = Math.min(dmp, k * k * (3 - 2 * k)); } return h * dmp; }
 function seaWater(cam, t) {
   const S = L2.sea, gl = R.gl; S.waterMat.uvo = [t * 0.011, t * 0.017]; S.water2Mat.uvo = [-t * 0.006, t * 0.009]; S.waterMat.time = S.water2Mat.time = t;
-  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); R.draw(S.water, null, S.waterMat); gl.depthMask(false); R.draw(S.water2, null, S.water2Mat); gl.depthMask(true); gl.disable(gl.BLEND);
+  gl.enable(gl.BLEND); R.xBlend = true; gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); R.draw(S.water, null, S.waterMat); gl.depthMask(false); R.draw(S.water2, null, S.water2Mat); gl.depthMask(true); gl.disable(gl.BLEND); R.xBlend = false;
 }
 function seaFx(cam, t, glows) {
   const S = L2.sea, X = SEA.X, Z = SEA.Z, zone = zoneAt(cam.x, cam.z), sh = [], foam = [];
@@ -7035,8 +7107,8 @@ function p3Draw(cam, t) {
   // pool water (see-through) and light ripples on the ceiling
   if (Math.hypot(cam.x - F3.X, cam.z - F3.Z) < 30) {
     const gl = R.gl; M.f3Water.uvo = [t * 0.02, t * 0.031]; M.f3Water2.uvo = [-t * 0.013, t * 0.017]; M.caustic.uvo = [t * 0.03, -t * 0.021];
-    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); R.draw(K.water, null, M.f3Water); gl.depthMask(false); R.draw(K.water2, null, M.f3Water2);
-    gl.blendFunc(gl.ONE, gl.ONE); R.draw(K.caus, null, M.caustic); gl.depthMask(true); gl.disable(gl.BLEND);
+    gl.enable(gl.BLEND); R.xBlend = true; gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); R.draw(K.water, null, M.f3Water); gl.depthMask(false); R.draw(K.water2, null, M.f3Water2);
+    gl.blendFuncSeparate(gl.ONE, gl.ONE, gl.ZERO, gl.ONE); R.draw(K.caus, null, M.caustic); gl.depthMask(true); gl.disable(gl.BLEND); R.xBlend = false;
   }
 }
 function p3Decals() { if (P3.decals.length) R.sprites(P3.decals.map(d => ({ x: d.x, y: 0.015, z: d.z, sx: d.s, sy: d.s, col: [0.06, 0.75, 0.68, d.a], flat: true })), L2.T.goo || W1.T.glow, false); }
