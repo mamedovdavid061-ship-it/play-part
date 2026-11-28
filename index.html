@@ -515,7 +515,7 @@ body.no3d .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
    and every minute while you are in the menu, it reads version.txt from the server; if a newer build is there,
    the page reloads itself with the fresh files (never in the middle of a level — it waits until you are back in the menu). */
 (function(){
-  var B='20261128-175804'; window.PP_BUILD=B;
+  var B='20261128-182537'; window.PP_BUILD=B;
   if(!/\.github\.io$/i.test(location.hostname)) return;
   var of=window.fetch&&window.fetch.bind(window);
   if(of) window.fetch=function(u,o){ if(typeof u==='string'&&!/^[a-z]+:/i.test(u)&&u.indexOf('v=')<0) u+=(u.indexOf('?')<0?'?':'&')+'v='+B; return of(u,o); };
@@ -3763,6 +3763,7 @@ function render(dt) {
   const blobs = [];
   for (const a of G.actors) if (a.vis) blobs.push({ x: a.x, y: a.y + 0.012, z: a.z, sx: 0.55, sy: 0.55, col: [0, 0, 0, 0.6], flat: true });
   for (const n of G.npcs) blobs.push({ x: n.x, y: n.y + 0.01, z: n.z, sx: 0.4, sy: 0.4, col: [0, 0, 0, 0.5], flat: true });
+  if (G.extraDraw && G.extraBlobs) for (const q of G.extraBlobs) blobs.push(q);
   R.sprites(blobs, W.T.blob, false);
   // dust / particles (alpha)
   const dust = []; for (const q of G.parts) if (!q.add) dust.push({ x: q.x, y: q.y, z: q.z, sx: q.s, col: [q.c[0], q.c[1], q.c[2], q.a * clamp(q.life / q.max, 0, 1)] });
@@ -12751,7 +12752,7 @@ if (window.__pp) { window.__pp.P6 = P6; window.__pp.V6 = { p6Start, p6Scan, p6Ta
 // Beat grid of naughtified.mp3, measured offline: 83.5 BPM, first beat at 0.58 s, a quiet intro, the drop at ~11 s (beat 14.5),
 // the end near beat 97. The song loops every 75.2 s. (The coloured lights pulse with it; Bittergiggle dances his own dance from the model.)
 const MB = { bpm: 83.5, off: 0.58, drop: 14.5, fin: 97, len: 75.18 }; MB.per = 60 / MB.bpm;
-const BGD = { x: 0, z: 0.55, H: 3.0 }; // where Bittergiggle dances (where the policeman used to dance) and how tall he is
+const BGD = { x: 0, z: 0.55, H: 2.15 }; // where Bittergiggle dances (where the policeman used to dance) and how tall he is
 const M3 = { want: false, ready: false, on: false, raf: 0, last: 0, t: 0, free: 0, song: 0, live: false, B: -1, pol: null, P: null, flash: 0, punch: 0, sheet: null, freeze: null, perf: { acc: 0, n: 0 }, err: null };
 
 /* ---------- small vector / quaternion helpers ---------- */
@@ -12994,7 +12995,7 @@ function m3BgMake() { // Bittergiggle and his dance: find his feet (the lowest p
   let lo = 1e9, cx = 0, cz = 0, n = 0;
   for (let i = 0; i < 48; i++) { rig.restore(); if (an) rig.anim(an, dur * i / 48); rig.update(); for (const j of feet) lo = Math.min(lo, rig.world[j][13]); if (hip >= 0) { cx += rig.world[hip][12]; cz += rig.world[hip][14]; n++; } }
   rig.restore(); rig.update(); const foot = (lo < 1e8 ? lo : -3.2) - 0.24, top = head >= 0 ? rig.world[head][13] : foot + 8.6;
-  return { rig, an, dur, s: BGD.H / Math.max(0.5, (top - foot) * 1.14), foot, cx: n ? cx / n : 0, cz: n ? cz / n : 0, t: 0 };
+  return { rig, an, dur, hip, s: BGD.H / Math.max(0.5, (top - foot) * 1.14), foot, cx: n ? cx / n : 0, cz: n ? cz / n : 0, t: 0 };
 }
 function m3Lights(B, live, e) {
   const pol = BGD, even = Math.floor(B) % 2 === 0, intro = live && B < MB.drop, fin = live && B >= MB.fin;
@@ -13013,7 +13014,7 @@ function m3Lights(B, live, e) {
   // beams and glowing fixtures
   const beams = [], glows = [];
   for (const l of L) {
-    const tx = pol.x + l.sw, ty = 1.5, tz = pol.z, dx = tx - l.x, dy = ty - l.y, dz = tz - l.z;
+    const tx = pol.x + l.sw, ty = 1.1, tz = pol.z, dx = tx - l.x, dy = ty - l.y, dz = tz - l.z;
     beams.push({ mesh: W.beamClub, model: M4.place(l.x, l.y, l.z, Math.atan2(dx, dz), Math.atan2(-dy, Math.hypot(dx, dz)), 0, 1), col: [l.c[0] * 0.38, l.c[1] * 0.38, l.c[2] * 0.38, Math.min(0.42, 0.035 + 0.11 * l.k)] });
     glows.push({ x: l.x, y: l.y - 0.12, z: l.z, sx: 0.5 + 0.25 * l.k, col: [l.c[0] * 0.4, l.c[1] * 0.4, l.c[2] * 0.4, Math.min(1, 0.35 + 0.4 * l.k)] });
     l.yaw = Math.atan2(dx, dz); l.pitch = Math.atan2(-dy, Math.hypot(dx, dz));
@@ -13029,16 +13030,22 @@ function m3Lights(B, live, e) {
 }
 function m3Draw() {
   if (!M3.cl) return;
-  const b = M3.bg; if (b) b.rig.draw(M4.mul(M4.place(BGD.x, 0, BGD.z, Math.PI, 0, 0, b.s), M4.T(-b.cx, -b.foot, -b.cz)));
+  const b = M3.bg; G.extraBlobs = null;
+  if (b) {
+    b.rig.draw(M4.mul(M4.place(BGD.x, 0, BGD.z, Math.PI, 0, 0, b.s), M4.T(-b.cx, -b.foot, -b.cz)));
+    // his shadow on the floor follows his hips, so he stands on the tiles instead of floating
+    const h = b.hip >= 0 ? b.rig.world[b.hip] : null, hx = h ? BGD.x - (h[12] - b.cx) * b.s : BGD.x, hz = h ? BGD.z - (h[14] - b.cz) * b.s : BGD.z;
+    G.extraBlobs = [{ x: hx, y: 0.012, z: hz, sx: 1.15, sy: 1.15, col: [0, 0, 0, 0.9], flat: true }];
+  }
   for (const l of M3.cl) R.draw(W.canMesh, M4.place(l.x, l.y, l.z, l.yaw, l.pitch, 0, 1), { color: [0.05, 0.05, 0.06, 1], spec: 0.8, emis: [l.c[0] * 0.08 * l.k, l.c[1] * 0.08 * l.k, l.c[2] * 0.08 * l.k] });
 }
 function m3Camera(B, live) {
   const pol = BGD, t = M3.t, asp = innerWidth / Math.max(1, innerHeight);
   if (M3.sheet) { G.camOv = { x: 0, y: 1.35, z: pol.z - (M3.sheetZ || 4.3), yaw: Math.PI, pitch: 0.02, roll: 0 }; G.fov = 62 * D2R; G.extraLights.push({ x: 0, y: 2.6, z: pol.z - 2.6, r: 2.2, g: 2.2, b: 2.2, rad: 9 }); return; }
   const th = 0.3 * Math.sin(t * 2 * Math.PI / 44) + 0.07 * Math.sin(t * 2 * Math.PI / 13);
-  const rad = (asp < 0.8 ? 6.6 : 5.7) + 0.45 * Math.sin(t * 2 * Math.PI / 29 + 1);
-  const cx = pol.x + Math.sin(th) * rad, cz = pol.z - Math.cos(th) * rad, cy = 1.45 + 0.12 * Math.sin(t * 2 * Math.PI / 19);
-  const tx = pol.x, ty = 1.75, tz = pol.z;
+  const rad = (asp < 0.8 ? 6.0 : 5.2) + 0.4 * Math.sin(t * 2 * Math.PI / 29 + 1);
+  const cx = pol.x + Math.sin(th) * rad, cz = pol.z - Math.cos(th) * rad, cy = 1.25 + 0.1 * Math.sin(t * 2 * Math.PI / 19);
+  const tx = pol.x, ty = 1.2, tz = pol.z;
   let yaw = Math.atan2(-(tx - cx), -(tz - cz));
   const pitch = Math.atan2(ty - cy, Math.hypot(tx - cx, tz - cz));
   yaw += asp > 1.15 ? 0.2 : asp > 0.9 ? 0.1 : 0; // keep him clear of the buttons on the left
@@ -13110,7 +13117,7 @@ function m3Start() {
 }
 function m3Stop() {
   cancelAnimationFrame(M3.raf); M3.on = false;
-  G.extraDraw = null; G.extraBeams = null; G.extraGlows = null; G.extraLights = []; G.camOv = null; G.fov = 74 * D2R; G.lampGain = 1; G.doorLight = 0; M3.cl = null;
+  G.extraDraw = null; G.extraBlobs = null; G.extraBeams = null; G.extraGlows = null; G.extraLights = []; G.camOv = null; G.fov = 74 * D2R; G.lampGain = 1; G.doorLight = 0; M3.cl = null;
 }
 // leave the menu (the game is about to show its own screens)
 function m3Leave() { M3.want = false; m3Stop(); $g('game').classList.remove('menu3d', 'm3on'); M3.shown = false; }
