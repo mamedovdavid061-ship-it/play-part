@@ -515,7 +515,7 @@ body.no3d .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
    and every minute while you are in the menu, it reads version.txt from the server; if a newer build is there,
    the page reloads itself with the fresh files (never in the middle of a level — it waits until you are back in the menu). */
 (function(){
-  var B='20261128-182537'; window.PP_BUILD=B;
+  var B='20261128-184246'; window.PP_BUILD=B;
   if(!/\.github\.io$/i.test(location.hostname)) return;
   var of=window.fetch&&window.fetch.bind(window);
   if(of) window.fetch=function(u,o){ if(typeof u==='string'&&!/^[a-z]+:/i.test(u)&&u.indexOf('v=')<0) u+=(u.indexOf('?')<0?'?':'&')+'v='+B; return of(u,o); };
@@ -11757,7 +11757,7 @@ const F6 = { X: -4400, Z: 0 };
 const F6C = {
   HALL: { x0: -20, x1: -9, z0: -27.5, z1: -24.5, h: 3 },               // the green hall: 11 m long, 3 m deep, 3 m high
   SH: { x0: -20, x1: -9, z0: -24, z1: -18.2, top: 44 }, TOP: 34,         // the elevator shaft (south of the hall); the doors at the top (where you get on)
-  EX: -13.45, EZ: -21.1, ES: 0.3, EF: -3.38, GX: -14.5, GW: 1.2, GH: 2.5, // the elevator and its two doors
+  EX: -13.45, EZ: -21.1, ES: 0.3, EF: -3.38, GX: -14.5, GW: 1.2, GH: 2.7, // the elevator and its two doors
   VOID: { x0: -9, x1: 90, z0: -40, z1: -12 },                            // the black void: the whole east side of the hall is open
   LIFT: { x: -7.14, z: -26 }, LS: 0.22, RAILY: 6.2,                      // the lift over the void: it stops right at the floor; it rides along a rail
   DA: { x: -14.5, z: -27.5, w: 1.1, h: 2.5 },                            // door A (north, 3 m in front of the elevator): a key card you do not have yet
@@ -12080,7 +12080,7 @@ function buildF6() {
    door B (your KEY CARD 5 from Part 2) → the stairs → the hat room: find 15 hats, put them in the little house → KEY CARD 6 → door C → the bush room: catch the 5 little
    Naughty Ones, put them on the pink pillow → the lockpick falls out, the house opens, Varzah looks at you → get into the house in time (or he burns you with a torch) →
    he talks at the big window, his scepter explodes, he runs away → open the little cupboard with the lockpick → KEY CARD 7 → the lift over the void turns on → to be continued. */
-const P6_CPS = ['p3', 'p3h', 'p3b'], F6_TIME = 12, F6_RIDE = 85, F6_TOADH = 2.7; // (the sheriff is 2.7 m tall here: the green hall is only 3 m high)
+const P6_CPS = ['p3', 'p3h', 'p3b'], F6_TIME = 12, F6_RIDE = 85, F6_TOADH = 2.4; // (the sheriff is 2.4 m tall here: he must fit through the 2.7 m elevator door, and the green hall is only 3 m high)
 const P6 = { on: false, stage: 'off', cd: { 5: 2, 6: 0, 7: 0 }, scanning: 0, hats: [], put: 0, fly: [], kids: [], held: null, pil: 0, lp: 0, vdone: false, liftOn: false, hint: {}, varz: null, sc: null, fl: null,
   timer: 0, mus: null, blast: 0, scGlow: 0, torch: 0, lift: 0, lpFall: null, scDown: null, hudKey: null, picking: 0, putting: false, seen: {} };
 const f6x = x => F6.X + x, f6z = z => F6.Z + z;
@@ -12110,7 +12110,7 @@ async function ensurePart3() { const ld = $g('loading'); ld.classList.add('on');
 
 /* ---------- saves ---------- */
 function p6Fresh(cp) { // "Continue scene": that room starts again from its very beginning
-  const d = { cd: [2, 0, 0], hats: '', pil: 0, lp: 0, vd: 0, lift: 0 };
+  const d = { cd: [2, 0, 0], hats: '', pil: 0, lp: 0, vd: 0, lift: 0, tg: cp === 'p3' ? 0 : 1 }; // (in the later rooms the sheriff has already ridden away for good)
   if (cp === 'p3h' || cp === 'p3b') d.cd[0] = 3;
   if (cp === 'p3b') { d.cd[1] = 3; d.hats = '2'.repeat(F6_HATS); }
   try { localStorage.setItem('pp-l6', JSON.stringify(d)); } catch (e) { }
@@ -12153,7 +12153,7 @@ function p6Leave() {
 function p6Apply() {
   const K = L2.f6, D = K.doors, setD = (d, o) => { d.open = o; d.col.on = o < 0.5; };
   setD(D.A, 0); setD(D.B, P6.cd[5] >= 3 ? 1 : 0); setD(D.C, P6.cd[6] >= 3 ? 1 : 0);
-  K.gate.open = 1; K.gate.top = 0; K.gate.col.on = false; K.elev.dy = 0; K.elev.spark = 0; K.elev.fall = 0; K.elev.roll = 0; P6.wreck = true; P6.riding = 0;
+  K.gate.open = 1; K.gate.top = 0; K.gate.col.on = false; K.elev.dy = 0; K.elev.spark = 0; K.elev.fall = 0; K.elev.roll = 0; P6.wreck = true; P6.riding = 0; P6.rideFast = 0;
   K.lift.x = P6.liftOn || !P6.tg ? K.lift.x0 : K.lift.x0 + F6_RIDE;
   K.hatch.open = P6.put >= F6_HATS ? 1 : 0; K.lpDoor.open = P6.pil >= F6_KIDS ? 1 : 0;
   K.hDoor.open = P6.vdone ? 1 : 0; K.hDoor.col.on = !P6.vdone; K.cab.open = P6.lp >= 3 ? 1 : 0;
@@ -12454,6 +12454,9 @@ async function p6LiftOn() {
   try {
     if (!P6.tg) { P6.tg = 1; if (P6.toad) P6.toad.vis = false; LF.x = LF.x0 + F6_RIDE; }
     { const s = { a: o.yaw, p: o.pitch }; await tween(1.1, k => { const [ya, pa] = aim(LF.x0 + 6, 1.6, LF.z); o.yaw = angLerp(s.a, ya, k); o.pitch = lerp(s.p, pa, k); }); }
+    // the sheriff is still riding away? first he goes all the way into the dark (faster now) — the lift only comes back without him
+    if (P6.riding) { P6.rideFast = 1; await until(() => { const [ya, pa] = aim(LF.x, 1.8, LF.z); o.yaw = angLerp(o.yaw, ya, 0.06); o.pitch = lerp(o.pitch, pa, 0.06); return !P6.riding; }); await sleep(0.8); }
+    if (P6.toad) P6.toad.vis = false;
     // the lift turns on… and comes back out of the dark (empty)
     if (AUD.chargeUp) AUD.chargeUp(0.8); AUD.rumble(10, 0.45); AUD.tone(55, 75, 9, 'sawtooth', 0.045, 0, true);
     const x1 = LF.x; await tween(9, k => { P6.lift = Math.min(1, k * 3); LF.x = lerp(x1, LF.x0, 1 - (1 - k) * (1 - k)); const [ya, pa] = aim(LF.x, 1.8, LF.z); o.yaw = angLerp(o.yaw, ya, 0.06); o.pitch = lerp(o.pitch, pa, 0.06); }, linear);
@@ -12473,9 +12476,9 @@ function p6Music(name) {
 async function p6ToadRide() {
   if (P6.tg) return; P6.tg = 1; p6Save(); const LF = L2.f6.lift, td = P6.toad;
   AUD.latch(0.8); AUD.rumble(7, 0.35); AUD.tone(55, 70, 9, 'sawtooth', 0.04, 0, true); HUD.hint('Sheriff Toadster is riding away on the lift… into the dark.', 5);
-  P6.riding = 1; const x0 = LF.x;
-  await tween(17, k => { LF.x = x0 + F6_RIDE * k * k; if (td) td.x = LF.x - 0.45; }, linear);
-  P6.riding = 0; if (td) td.vis = false;
+  P6.riding = 1; P6.rideFast = 0; const x0 = LF.x; let k = 0, last = G.clock;
+  await until(() => { const d = clamp(G.clock - last, 0, 0.1); last = G.clock; k = Math.min(1, k + d / 17 * (P6.rideFast ? 4 : 1)); LF.x = x0 + F6_RIDE * k * k; if (td) td.x = LF.x - 0.45; return k >= 1; });
+  P6.riding = 0; P6.rideFast = 0; if (td) td.vis = false; // (he is gone for good: the lift only ever comes back empty)
 }
 function p6ToadOnLift() { const td = P6.toad, LF = L2.f6.lift; if (!td) return; Object.assign(td, { x: LF.x - 0.45, z: LF.z, y: 0, yaw: Math.PI / 2, walk: 0, vis: !P6.tg, talk: 0, sad: 0.7, look: 0, lookUp: 0, gest: 0 }); }
 function p6Blur(px) { const c = $g('gl'); if (c) c.style.filter = px > 0.05 ? `blur(${px.toFixed(2)}px)` : ''; }
@@ -12549,7 +12552,8 @@ async function p6Intro() {
   // black… then a blurry picture: you lie on the floor and see the sheriff walk away to the lift
   try {
     await sleep(2.0);
-    const lx = f6x(C.GX - 1.9), lz = f6z(C.HALL.z1 - 0.5); o.x = lx; o.z = lz; o.y = 0.3; o.roll = 1.2; o.yaw = -Math.PI / 2 + 0.3; o.pitch = 0.12; G.fov = 70 * D2R;
+    // (you lie on the floor in the middle of the hall, a bit on your side, and look along the hall: the elevator door on the right, the lift at the end)
+    const lx = f6x(C.GX - 2.5), lz = f6z(C.LIFT.z); o.x = lx; o.z = lz; o.y = 0.32; o.roll = 0.42; o.yaw = -Math.PI / 2 - 0.45; o.pitch = 0.16; G.fov = 70 * D2R;
     p6Blur(6); if (AUD.ac && AUD.buf.kikkoi) AUD.play('kikkoi', 1.4); AUD.tone(3200, 3000, 4, 'sine', 0.02, 0, false);
     if (td) Object.assign(td, { x: f6x(C.GX + 0.4), z: f6z(C.EZ - 0.6), y: 0, yaw: Math.PI, walk: 0, vis: true, talk: 0, sad: 0.8, lookUp: 0, look: 0 });
     HUD.fade(0.25, 2.0);
