@@ -547,7 +547,7 @@ body.no3d .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
    and every minute while you are in the menu, it reads version.txt from the server; if a newer build is there,
    the page reloads itself with the fresh files (never in the middle of a level — it waits until you are back in the menu). */
 (function(){
-  var B='20261128-231720'; window.PP_BUILD=B;
+  var B='20261129-105047'; window.PP_BUILD=B;
   if(!/\.github\.io$/i.test(location.hostname)) return;
   var of=window.fetch&&window.fetch.bind(window);
   if(of) window.fetch=function(u,o){ if(typeof u==='string'&&!/^[a-z]+:/i.test(u)&&u.indexOf('v=')<0) u+=(u.indexOf('?')<0?'?':'&')+'v='+B; return of(u,o); };
@@ -12862,6 +12862,7 @@ async function p6Start(cp) {
 }
 async function p6Intro() {
   const K = L2.f6, EL = K.elev, C = F6C, fl = P6.fl, td = P6.toad, H0 = C.TOP; if (window.PP && PP.markReached) PP.markReached('part3');
+  const TH = 3.0; if (td) { td.s0 = td.s0 || td.s; td.s = td.s0 * TH / F6_TOADH; } // (on the open elevator he is bigger: 3 m — nothing there to bump his head on; in the low hall he is 2.4 m again)
   EL.dy = H0; EL.spark = 0; EL.fall = 0; K.gate.open = 0; K.gate.col.on = true; K.gate.top = 1; P6.wreck = false; if (fl) fl.vis = false;
   const px = f6x(C.GX + 0.5), pz = f6z(C.EZ - 0.7); placePlayer(px, pz, 0); G.p.y = 0;
   const o = G.camOv = { x: px, y: H0 + 1.65, z: pz, yaw: 0.1, pitch: 0.05, roll: 0 };
@@ -12881,10 +12882,10 @@ async function p6Intro() {
     p6Music('beakrun'); AUD.rumble(30, 0.3);
     riding = true; ride = tween(40, k => { if (!riding) return; EL.dy = H0 - 40 * 0.55 * k; sync(); }, linear); ride.catch(() => { });
     // the sheriff talks (all the way down)
-    if (td) { const s = { a: o.yaw, p: o.pitch }; await tween(1.2, k => { const [ya, pa] = aim(td.x, td.y + F6_TOADH * 0.86, td.z); o.yaw = angLerp(s.a, ya, k); o.pitch = lerp(s.p, pa, k); }); }
+    if (td) { const s = { a: o.yaw, p: o.pitch }; await tween(1.2, k => { const [ya, pa] = aim(td.x, td.y + TH * 0.86, td.z); o.yaw = angLerp(s.a, ya, k); o.pitch = lerp(s.p, pa, k); }); }
     HUD.sub('<b>Sheriff Toadster</b>'); if (td) { td.talk = 1; td.gest = 0.6; }
     let dur = 8; const v = AUD.ac && AUD.buf.toad3 ? AUD.play('toad3', 1.7) : null; if (v && v.dur) dur = v.dur; else if (!v) dur = p5vToadVoice();
-    { const t0 = G.clock; await until(() => { const e = G.clock - t0; if (td) look(td.x + Math.sin(e * 0.4) * 0.3, td.y + F6_TOADH * 0.86, td.z, 0.04); return e >= dur; }); }
+    { const t0 = G.clock; await until(() => { const e = G.clock - t0; if (td) look(td.x + Math.sin(e * 0.4) * 0.3, td.y + TH * 0.86, td.z, 0.04); return e >= dur; }); }
     if (td) { td.talk = 0; td.gest = 0; } HUD.subOff();
     // BANG — something lands on the roof… Stinger Flynn falls onto the elevator!
     AUD.thud(1); G.shake = 0.5; if (td) td.lookUp = 0.6; await tween(0.5, k => look(o.x - 0.4, EL.dy + 12, o.z + 0.6, 0.12));
@@ -12904,7 +12905,7 @@ async function p6Intro() {
     HUD.fade(1, 0.08); await sleep(0.25); G.shake = 0;
   } finally {
     EL.dy = 0; EL.spark = 0; EL.fall = 0; EL.roll = 0; K.gate.top = 0; K.gate.open = 1; K.gate.col.on = false; P6.wreck = true;
-    if (fl) { fl.onEl = false; fl.y = 0.85; fl.splay = 1; fl.swim = 0.12; fl.vis = true; } if (td) td.onEl = false;
+    if (fl) { fl.onEl = false; fl.y = 0.85; fl.splay = 1; fl.swim = 0.12; fl.vis = true; } if (td) { td.onEl = false; td.s = td.s0; }
   }
   // black… then a blurry picture: you lie on the floor and see the sheriff walk away to the lift
   try {
