@@ -547,7 +547,7 @@ body.no3d .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
    and every minute while you are in the menu, it reads version.txt from the server; if a newer build is there,
    the page reloads itself with the fresh files (never in the middle of a level — it waits until you are back in the menu). */
 (function(){
-  var B='20261128-230256'; window.PP_BUILD=B;
+  var B='20261128-231720'; window.PP_BUILD=B;
   if(!/\.github\.io$/i.test(location.hostname)) return;
   var of=window.fetch&&window.fetch.bind(window);
   if(of) window.fetch=function(u,o){ if(typeof u==='string'&&!/^[a-z]+:/i.test(u)&&u.indexOf('v=')<0) u+=(u.indexOf('?')<0?'?':'&')+'v='+B; return of(u,o); };
@@ -13286,10 +13286,9 @@ async function s1Scene() {
   const ex = F5.X + S.PX, ez = F5.Z + S.DZ + 0.45; S1.eyes = { x: ex, y: 1.2, z: ez, s: 0.95, a: 0, shake: 0 }; const E = S1.eyes;
   AUD.tone(48, 44, 2.2, 'sawtooth', 0.12); tween(0.25, k => { E.a = k; });
   for (let h = 0; h < 4; h++) { AUD.heart(1.1); await sleep(0.42); }
-  // the scream: it rushes at you
-  const sc = AUD.ac && AUD.buf.opila ? AUD.play('opila', 1.6) : { dur: 3.5 }; G.shake = 0.9; E.shake = 1;
-  { const x0 = E.x, y0 = E.y, z0 = E.z, fx = o.x - Math.sin(o.yaw) * 0.95, fz = o.z - Math.cos(o.yaw) * 0.95; await tween(0.42, k => { const s = k * k; E.x = lerp(x0, fx, s); E.z = lerp(z0, fz, s); E.y = lerp(y0, o.y + 0.02, s); E.s = lerp(0.95, 1.5, s); }); }
-  await sleep(Math.max(0.6, (sc.dur || 3.5) - 0.45));
+  // the scream: it stays right there in the doorway and screams (it does not come at you)
+  const sc = AUD.ac && AUD.buf.opila ? AUD.play('opila', 1.6) : { dur: 3.5 }; G.shake = 0.3; E.shake = 0.6; tween(0.3, k => { E.s = lerp(0.95, 1.05, k); });
+  await sleep(Math.max(0.8, sc.dur || 3.5));
   // black. YOU FOUND SECRET ENDING 1
   HUD.fade(1, 0); G.shake = 0; S1.eyes = null; HUD.bars(false);
   try { localStorage.setItem('pp-secret1', '1'); } catch (e) { }
