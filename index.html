@@ -531,7 +531,7 @@ body.no3d .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
    and every minute while you are in the menu, it reads version.txt from the server; if a newer build is there,
    the page reloads itself with the fresh files (never in the middle of a level — it waits until you are back in the menu). */
 (function(){
-  var B='20261128-210630'; window.PP_BUILD=B;
+  var B='20261128-220418'; window.PP_BUILD=B;
   if(!/\.github\.io$/i.test(location.hostname)) return;
   var of=window.fetch&&window.fetch.bind(window);
   if(of) window.fetch=function(u,o){ if(typeof u==='string'&&!/^[a-z]+:/i.test(u)&&u.indexOf('v=')<0) u+=(u.indexOf('?')<0?'?':'&')+'v='+B; return of(u,o); };
@@ -606,7 +606,7 @@ body.no3d .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)};
-  var music=new Audio('assets/naughtified.mp3'); music.loop=true; music.preload='auto';
+  var music=new Audio('assets/menusong.mp3'); music.loop=true; music.preload='auto';
   var vol=.7, muted=false, started=false, menuShown=false;
   var gfx='best', GFXN={ultra:'Ultra',best:'Best',good:'Good',medium:'Medium',bad:'Bad'}, lang='en', vvol=1, fvol=1;
   try{var s=JSON.parse(localStorage.getItem('pp-settings')||'{}'); if(typeof s.vol==='number')vol=s.vol; muted=!!s.muted; if(GFXN[s.gfx])gfx=s.gfx; if(s.lang==='ru')lang='ru'; if(typeof s.vvol==='number')vvol=s.vvol; if(typeof s.fvol==='number')fvol=s.fvol;}catch(e){}
@@ -761,6 +761,7 @@ body.no3d .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
     refreshContinue:function(){ refreshContinue(); }, markReached:function(cp){ markReached(cp); },
     pauseMenuMusic:function(){ try{music.pause()}catch(e){} },
     musicTime:function(){ return (started && !music.paused) ? music.currentTime : null; },
+    musicLen:function(){ return isFinite(music.duration) && music.duration > 1 ? music.duration : null; },
     covered:function(){ return !menuShown; },
     backToParts:function(resume){ $('parts').classList.add('on'); $('p1').focus(); if(resume){ started=false; music.currentTime=0; tryPlay(); } }
   };
@@ -1790,7 +1791,10 @@ function buildWorld() {
   /* ---------- HALL (cell block) ---------- */
   g('floor').box(-4.3, -0.3, -9.3, 4.3, 0, 9.3, { tile: 2 });
   g('ceil').box(-4.3, 4.5, -9.3, 4.3, 4.8, 9.3, { tile: 2 });
-  wall(-4.3, 0, -9.3, -4, 4.5, 9.3); wall(4, 0, -9.3, 4.3, 4.5, 9.3);
+  wall(-4.3, 0, -9.3, -4, 4.5, 9.3);
+  // the left wall (x = 4): near the back corner a piece of it can break (in the menu Hellish Banban smashes through it) — that piece is drawn by itself
+  { const z0 = 5.5, z1 = 8.95, y1 = 4.1, k = 0.6 + 0.4 * y1 / 4.5; wall(4, 0, -9.3, 4.3, 4.5, z0, 'wall', { col: false }); wall(4, 0, z1, 4.3, 4.5, 9.3, 'wall', { col: false }); wall(4, y1, z0, 4.3, 4.5, z1, 'wall', { col: false, ao: [k, 1] }); col(4, -9.3, 4.3, 9.3);
+    const gw = new Geo(); gw.box(4, 0, z0, 4.3, y1, z1, { tile: 3, ao: [0.6, k] }); W.dyn.mwall = { whole: R.fromGeo(gw), broken: null, broke: false, z0, z1, y1, k }; }
   wall(-4.3, 0, 9, -1.3, 4.5, 9.3); wall(1.3, 0, 9, 4.3, 4.5, 9.3); wall(-1.3, 3.2, 9, 1.3, 4.5, 9.3, 'wall', { col: false });
   wall(-4.3, 0, -9.3, -1.3, 4.5, -9, 'wall'); wall(1.3, 0, -9.3, 4.3, 4.5, -9); wall(-1.3, 3.2, -9.3, 1.3, 4.5, -9, 'wall', { col: false });
   for (const z of [9, -9]) { // door frames
@@ -3644,7 +3648,7 @@ function updCitizen(a, dt) {
   citizenPose(a.rig, { ph: a.ph, amt: a.amt * (run ? 1.25 : 1), swing: run ? 0.7 : 0.5, lean: a.lean + (run ? 0.25 : 0), headYaw: a.headYaw + (a.talk ? Math.sin(G.clock * 3.1) * 0.12 * a.talk : 0), headPitch: a.headPitch + (a.talk ? Math.sin(G.clock * 7.3) * 0.06 * a.talk : 0), armL: a.armL, armR: a.armR + (a.talk ? (0.35 + Math.sin(G.clock * 4.2) * 0.25) * a.talk : 0) });
   a.rig.update();
 }
-function citizenModel(a) { return M4.place(a.x, a.y + CIT_OFF, a.z, a.yaw, 0, 0, CIT_S); }
+function citizenModel(a) { return a.mx || M4.place(a.x, a.y + CIT_OFF, a.z, a.yaw, 0, 0, CIT_S); } // (a.mx: someone is carrying him / he is flying)
 const NZ_S = 1 / 3.4;
 function makeNaughty(cage) {
   const yaw = cage.side < 0 ? Math.PI / 2 : -Math.PI / 2, cx = (cage.front + cage.back) / 2, fx = -cage.side;
@@ -3755,7 +3759,7 @@ function render(dt) {
   const cam = cameraPose(), t = G.clock;
   // zone atmosphere
   const yard = G.p.z < -41.4 || cam.z < -41.4;
-  const fogT = yard ? [0.025, 0.032, 0.05] : [0.018, 0.024, 0.03], fogD = yard ? 0.028 : 0.07;
+  const fogT = yard ? [0.025, 0.032, 0.05] : [0.018, 0.024, 0.03], fogD = yard ? 0.028 : (G.fogD1 || 0.07); // (G.fogD1: the menu thins the air when the wall is broken and you look outside)
   R.fog = R.fog.map((v, i) => lerp(v, fogT[i], Math.min(1, dt * 2))); R.fogD = lerp(R.fogD, fogD, Math.min(1, dt * 2));
   let sky = yard ? [0.07, 0.085, 0.13] : [0.06, 0.075, 0.09], gnd = [0.025, 0.025, 0.03];
   if (G.siren) { const k = sirenPulse({ off: 0 }, t); sky = [sky[0] + 0.16 * k, sky[1], sky[2]]; }
@@ -3770,6 +3774,7 @@ function render(dt) {
   R.decalAll = true; for (const s of W.signs) R.draw(s.mesh, null, s.mat); R.decalAll = false;
   const hd = W.dyn.hallDoor; R.draw(hd.mesh, M4.place(hd.hx, 0, hd.hz, hd.angle, 0, 0, 1), hd.mat);
   const cd = W.dyn.cageDoor; R.draw(cd.mesh, M4.place(cd.hx, 0, cd.hz, cd.angle, 0, 0, 1), cd.mat);
+  const mw = W.dyn.mwall; if (mw) R.draw(mw.broke && mw.broken ? mw.broken : mw.whole, null, W.M.wall);
   const bd = W.dyn.breakDoor; R.draw(bd.mesh, M4.mul(M4.place(bd.x + (bd.jx || 0), bd.y, bd.z, bd.ry || 0, bd.rx, 0, 1), M4.ident()), bd.mat);
   for (const n of G.npcs) n.rig.draw(naughtyModel(n));
   for (const a of G.actors) if (a.vis) { a.rig.draw(citizenModel(a), a.tint); if (a.cap) drawCap(a); }
@@ -13013,10 +13018,10 @@ function p6View(cam, t) {
 }
 if (window.__pp) { window.__pp.P6 = P6; window.__pp.V6 = { p6Start, p6Scan, p6TakeHat, p6PutHats, p6Catch, p6PutKid, p6TakeLp, p6InHouse, p6TooLate, p6PickLock, p6TakeCard, p6LiftOn, p6Inside, p6HitCube, p6ReadNote, p6OfficeCard, p6Save, p6Load, f6x, f6z }; }
 
-/* ===================== MENU: the prison comes alive — Bittergiggle dances to "Naughtified", the policeman watches from the corner ===================== */
-// Beat grid of naughtified.mp3, measured offline: 83.5 BPM, first beat at 0.58 s, a quiet intro, the drop at ~11 s (beat 14.5),
-// the end near beat 97. The song loops every 75.2 s. (The coloured lights pulse with it; Bittergiggle dances his own dance from the model.)
-const MB = { bpm: 83.5, off: 0.58, drop: 14.5, fin: 97, len: 75.18 }; MB.per = 60 / MB.bpm;
+/* ===================== MENU: the prison comes alive — Bittergiggle dances, the policeman watches from the corner… until Hellish Banban breaks in ===================== */
+// Beat grid of menusong.mp3, measured offline: about 99.4 BPM, first beat at 0.1 s, a quiet intro until ~4 s (beat 6.5).
+// The song loops every 81.3 s; 10 s before the end Hellish Banban smashes the wall (see m3Event). (The coloured lights pulse with the beat.)
+const MB = { bpm: 99.4, off: 0.1, drop: 6.5, fin: 1e9, len: 81.3 }; MB.per = 60 / MB.bpm;
 const BGD = { x: 0, z: 0.55, H: 2.15 }; // where Bittergiggle dances (where the policeman used to dance) and how tall he is
 const M3 = { want: false, ready: false, on: false, raf: 0, last: 0, t: 0, free: 0, song: 0, live: false, B: -1, pol: null, P: null, flash: 0, punch: 0, sheet: null, freeze: null, perf: { acc: 0, n: 0 }, err: null };
 
@@ -13232,6 +13237,7 @@ function loadCore() {
     A.nz = await loadGLB('assets/naughty.glb.txt', { maxTex: 1024 });
     A.ct = await loadGLB('assets/citizen.glb.txt', { maxTex: 1024 });
     if (!A.bgd) loadGLB('assets/m_bgdance.glb.txt', { maxTex: 1024, spec: 0.3 }).then(m => { A.bgd = m; }).catch(e => console.warn('dancer', e)); // (he joins the menu as soon as he is loaded)
+    if (!MON.models.hellad) loadGLB('assets/m_hellad.glb.txt', { maxTex: 1024, spec: 0.5, noFix: true }).then(m => { if (!MON.models.hellad) MON.models.hellad = m; }).catch(e => console.warn('banban', e)); // (Hellish Banban, for the end of the song)
   })();
   return m3Core;
 }
@@ -13249,7 +13255,7 @@ function m3Scene() {
   for (const c of W.cages) { const n = makeNaughty(c); n.anim = 'Idle'; }
   // the policeman stands in the back left corner (he looks into the room, not at the wall)
   const pol = makeCitizen({ x: 3.15, z: 7.75, yaw: Math.atan2(BGD.x - 3.15, BGD.z - 7.75), tint: [0.42, 0.55, 1.0], cap: true });
-  M3.pol = pol; M3.P = null; M3.B = -1; if (M3.bg) M3.bg.t = 0;
+  M3.pol = pol; M3.P = null; M3.B = -1; if (M3.bg) M3.bg.t = 0; M3.ev = null; M3.chunks = null; M3.evOn = false; if (M3.hb) M3.hb.vis = false; if (W.dyn.mwall) W.dyn.mwall.broke = false;
   if (!W.beamClub) { const g = new Geo(); g.beam(5.6, 0.1, 1.15, 18); W.beamClub = R.fromGeo(g); const f = new Geo(); f.cyl(0, 0, -0.26, 0.12, 0.3, 'z', 14, { caps: true, r1: 0.15 }); f.box(-0.025, -0.025, -0.2, 0.025, 0.5, -0.15, { tile: 1 }); W.canMesh = R.fromGeo(f); }
   G.extraDraw = m3Draw;
 }
@@ -13257,10 +13263,11 @@ function m3BgMake() { // Bittergiggle and his dance: find his feet (the lowest p
   const md = A.bgd; if (!md) return null; const rig = new Rig(md), N = md.nameIdx, nm = s => { for (const k in N) if (k.startsWith(s)) return N[k]; return -1; };
   const an = md.anims['mixamo.com'] ? 'mixamo.com' : Object.keys(md.anims)[0], dur = an ? md.anims[an].dur : 1;
   const feet = ['LeftToeBase', 'RightToeBase', 'LeftFoot', 'RightFoot'].map(nm).filter(j => j >= 0), hip = nm('Hips'), head = nm('HeadTop_End');
-  let lo = 1e9, cx = 0, cz = 0, n = 0;
-  for (let i = 0; i < 48; i++) { rig.restore(); if (an) rig.anim(an, dur * i / 48); rig.update(); for (const j of feet) lo = Math.min(lo, rig.world[j][13]); if (hip >= 0) { cx += rig.world[hip][12]; cz += rig.world[hip][14]; n++; } }
+  let lo = 1e9, cx = 0, cz = 0, n = 0, calm = 0, cb = 1e9; const hands = ['LeftHand', 'RightHand'].map(nm).filter(j => j >= 0);
+  for (let i = 0; i < 48; i++) { rig.restore(); if (an) rig.anim(an, dur * i / 48); rig.update(); for (const j of feet) lo = Math.min(lo, rig.world[j][13]); if (hip >= 0) { cx += rig.world[hip][12]; cz += rig.world[hip][14]; n++; }
+    if (hands.length === 2 && hip >= 0) { const hy = rig.world[hands[0]][13] + rig.world[hands[1]][13] - 2 * rig.world[hip][13], fw = Math.abs(rig.world[feet[0]][12] - rig.world[feet[1]][12]); if (hy + fw * 0.5 < cb) { cb = hy + fw * 0.5; calm = dur * i / 48; } } }
   rig.restore(); rig.update(); const foot = (lo < 1e8 ? lo : -3.2) - 0.24, top = head >= 0 ? rig.world[head][13] : foot + 8.6;
-  return { rig, an, dur, hip, s: BGD.H / Math.max(0.5, (top - foot) * 1.14), foot, cx: n ? cx / n : 0, cz: n ? cz / n : 0, t: 0 };
+  return { rig, an, dur, hip, calm, s: BGD.H / Math.max(0.5, (top - foot) * 1.14), foot, cx: n ? cx / n : 0, cz: n ? cz / n : 0, t: 0 };
 }
 function m3Lights(B, live, e) {
   const pol = BGD, even = Math.floor(B) % 2 === 0, intro = live && B < MB.drop, fin = live && B >= MB.fin;
@@ -13271,10 +13278,12 @@ function m3Lights(B, live, e) {
     { x: pol.x - 2.2, y: 4.05, z: pol.z - 1.5, c: [2.6, 0.3, 1.55], k: kp, sw: swing },
     { x: pol.x + 2.2, y: 4.05, z: pol.z - 1.5, c: [0.35, 0.95, 2.7], k: kb, sw: -swing }
   ];
+  if (M3.evOn) { const al = 0.5 + 0.5 * Math.sin(M3.t * 9); for (const l of L) { l.c = [2.4, 0.22, 0.16]; l.k = 0.2 + 0.75 * al; } } // the lights turn red (an alarm)
   M3.cl = L;
   const out = L.map(l => ({ x: l.x * 0.7, y: 3.3, z: l.z + 0.4, r: l.c[0] * l.k, g: l.c[1] * l.k, b: l.c[2] * l.k, rad: 8.5 }));
   if (M3.pol) out.push({ x: M3.pol.x - 0.5, y: 3.1, z: M3.pol.z - 1.6, r: 0.55, g: 0.62, b: 0.85, rad: 5.5 }); // a soft light on the policeman in his corner
   if (M3.flash > 0.01) out.push({ x: pol.x, y: 3.4, z: pol.z - 2.2, r: 4 * M3.flash, g: 4 * M3.flash, b: 4.4 * M3.flash, rad: 11 });
+  if (W.dyn.mwall && W.dyn.mwall.broke) { out.push({ x: 6.0, y: 3.4, z: 8.6, r: 1.7, g: 1.8, b: 2.2, rad: 10 }, { x: 2.4, y: 2.9, z: 6.4, r: 0.9, g: 0.95, b: 1.2, rad: 6.5 }, { x: 8.6, y: 4.6, z: 14.5, r: 2.0, g: 1.4, b: 0.65, rad: 12 }); } // cold street light pours in through the hole
   G.extraLights = out;
   // beams and glowing fixtures
   const beams = [], glows = [];
@@ -13291,21 +13300,32 @@ function m3Lights(B, live, e) {
     const y = 0.3 + ((hy * 3.8 + M3.t * (0.04 + 0.06 * hz)) % 3.8), z = pol.z - 1.9 + (hz - 0.5) * 3.2 + Math.cos(M3.t * 0.23 + i * 1.3) * 0.2, l = x < pol.x ? L[0] : L[1];
     glows.push({ x, y, z, sx: 0.03 + 0.035 * hy, col: [l.c[0] * 0.55, l.c[1] * 0.55, l.c[2] * 0.55, Math.min(1, 0.12 + 0.3 * l.k)] });
   }
+  if (W.dyn.mwall && W.dyn.mwall.broke) { // the street lamps glow, the watchtower searchlight sweeps
+    for (const z of [14.5, 33]) glows.push({ x: 8.85, y: 4.85, z, sx: 1.3, col: [1, 0.75, 0.4, 0.8] }, { x: 8.85, y: 4.7, z, sx: 4.5, col: [1, 0.6, 0.3, 0.18] });
+    const sa = 2.6 + 0.55 * Math.sin(M3.t * 0.6); beams.push({ mesh: W.beamClub, model: M4.place(21.5, 10.8, 36, sa, 0.32, 0, 3.2), col: [0.55, 0.6, 0.7, 0.16] }); glows.push({ x: 21.5, y: 10.8, z: 36, sx: 1.6, col: [0.9, 0.95, 1, 0.9] });
+    glows.push({ x: 60, y: 34, z: 50, sx: 9, col: [0.85, 0.9, 1, 0.55] }); // the moon
+    if (Math.random() < 0.05) spawnDust(3.9, 0.3 + Math.random() * 3, 6.6 + Math.random() * 1.8, 1, { spread: 0.4, h: 0.3, v: 0.4, up: 0.2, g: -0.05, size: 0.35, grow: 0.4, life: 2.0, a: 0.12, c: [0.45, 0.44, 0.44] }); } // (a little dust still falls from the edges)
   G.extraBeams = beams; G.extraGlows = glows;
 }
 function m3Draw() {
   if (!M3.cl) return;
   const b = M3.bg; G.extraBlobs = null;
-  if (b) {
-    b.rig.draw(M4.mul(M4.place(BGD.x, 0, BGD.z, Math.PI, 0, 0, b.s), M4.T(-b.cx, -b.foot, -b.cz)));
+  if (b && b.vis !== false) {
+    const yaw = b.yaw === undefined ? Math.PI : b.yaw; b.rig.draw(b.mx || M4.mul(M4.place(BGD.x, 0, BGD.z, yaw, 0, 0, b.s), M4.T(-b.cx, -b.foot, -b.cz)));
     // his shadow on the floor follows his hips, so he stands on the tiles instead of floating
-    const h = b.hip >= 0 ? b.rig.world[b.hip] : null, hx = h ? BGD.x - (h[12] - b.cx) * b.s : BGD.x, hz = h ? BGD.z - (h[14] - b.cz) * b.s : BGD.z;
-    G.extraBlobs = [{ x: hx, y: 0.012, z: hz, sx: 1.15, sy: 1.15, col: [0, 0, 0, 0.9], flat: true }];
+    const h = b.hip >= 0 ? b.rig.world[b.hip] : null, sy = Math.sin(yaw), cy = Math.cos(yaw), lx = h ? (h[12] - b.cx) * b.s : 0, lz = h ? (h[14] - b.cz) * b.s : 0, hx = BGD.x + lx * cy + lz * sy, hz = BGD.z - lx * sy + lz * cy;
+    if (b.blob !== false && !b.mx) G.extraBlobs = [{ x: hx, y: 0.012, z: hz, sx: 1.15, sy: 1.15, col: [0, 0, 0, 0.9], flat: true }];
+    else if (b.blobAt) G.extraBlobs = [{ x: b.blobAt[0], y: 0.012, z: b.blobAt[1], sx: 0.9, sy: 0.9, col: [0, 0, 0, 0.6], flat: true }];
   }
+  const hb = M3.hb; if (hb && hb.vis) { hb.rig.draw(m3HbModel(hb)); (G.extraBlobs || (G.extraBlobs = [])).push({ x: hb.x, y: 0.012, z: hb.z, sx: 1.6, sy: 1.6, col: [0, 0, 0, 0.75], flat: true }); }
+  if (M3.chunks) { const cb = W.cBox || (W.cBox = (() => { const g = new Geo(); g.box(-0.5, -0.5, -0.5, 0.5, 0.5, 0.5, { tile: 1 }); return R.fromGeo(g); })()), cm = { tex: W.T.wall, spec: 0.05, color: [0.8, 0.8, 0.82, 1] };
+    for (const c of M3.chunks) R.draw(cb, M4.mul(M4.T(c.x, c.y, c.z), M4.mul(M4.RY(c.ry), M4.mul(M4.mul(M4.RX(c.rx), M4.RZ(c.rz)), M4.S(c.sx, c.sy, c.sz)))), cm); }
+  if (W.dyn.mwall && W.dyn.mwall.broke) for (const q of m3Street()) R.draw(q.mesh, null, q.mat);
   for (const l of M3.cl) R.draw(W.canMesh, M4.place(l.x, l.y, l.z, l.yaw, l.pitch, 0, 1), { color: [0.05, 0.05, 0.06, 1], spec: 0.8, emis: [l.c[0] * 0.08 * l.k, l.c[1] * 0.08 * l.k, l.c[2] * 0.08 * l.k] });
 }
 function m3Camera(B, live) {
   const pol = BGD, t = M3.t, asp = innerWidth / Math.max(1, innerHeight);
+  if (M3.dbgCam) { G.camOv = Object.assign({ roll: 0 }, M3.dbgCam); G.fov = (M3.dbgFov || 60) * D2R; return; }
   if (M3.sheet) { G.camOv = { x: 0, y: 1.35, z: pol.z - (M3.sheetZ || 4.3), yaw: Math.PI, pitch: 0.02, roll: 0 }; G.fov = 62 * D2R; G.extraLights.push({ x: 0, y: 2.6, z: pol.z - 2.6, r: 2.2, g: 2.2, b: 2.2, rad: 9 }); return; }
   const th = 0.3 * Math.sin(t * 2 * Math.PI / 44) + 0.07 * Math.sin(t * 2 * Math.PI / 13);
   const rad = (asp < 0.8 ? 6.0 : 5.2) + 0.4 * Math.sin(t * 2 * Math.PI / 29 + 1);
@@ -13317,9 +13337,165 @@ function m3Camera(B, live) {
   G.camOv = { x: cx, y: cy, z: cz, yaw, pitch, roll: 0.02 * Math.sin(t * 0.37) };
   const e = live && B >= MB.drop ? m3env(B) : 0;
   G.fov = ((asp < 0.8 ? 72 : 58) - 1.2 * e - 7 * M3.punch) * D2R;
+  const ev = M3.ev; if (ev && ev.w > 0.001) { // Hellish Banban: look from behind Bittergiggle through the hole
+    const w = ev.w, P = HBE.CAM, ex = P[0] + 0.15 * Math.sin(t * 0.5), ey = P[1] + 0.05 * Math.sin(t * 0.7), ez = P[2], T2 = ev.tgt, dx = T2[0] - ex, dz = T2[2] - ez;
+    const eyaw = Math.atan2(-dx, -dz) + (asp > 1.15 ? 0.2 : asp > 0.9 ? 0.1 : 0), // (keep the action clear of the buttons on the left)
+      epit = Math.atan2(T2[1] - ey, Math.hypot(dx, dz)), o = G.camOv;
+    o.x = lerp(o.x, ex, w); o.y = lerp(o.y, ey, w); o.z = lerp(o.z, ez, w); o.yaw = angLerp(o.yaw, eyaw, w); o.pitch = lerp(o.pitch, epit, w); o.roll *= 1 - w; G.fov = lerp(G.fov, ((asp < 0.8 ? 68 : 50) - 5 * M3.punch) * D2R, w); }
 }
 
 /* ---------- loop ---------- */
+/* ---------- 10 seconds before the end of the song: HELLISH BANBAN smashes through the wall ----------
+   He breaks the left wall by the back corner (you see the prison street outside), Bittergiggle stops dancing and stares,
+   Banban grabs the policeman and carries him off, comes back (Bittergiggle's scream from the hospital), grabs Bittergiggle,
+   leaves, comes back holding them both and stands in the hole until the song ends — then he throws them back in and runs,
+   the wall is whole again, and everything starts over (forever). Everything follows the song's clock. */
+const HBE = { T: 10, HC: [4.15, 1.9, 7.55], CAM: [-3.4, 1.6, 5.3], OUT: [6.2, 5.2] }; // HC: the hole (what the camera looks at), CAM: where the camera stands (it sees into the hole) // HC: what the camera looks at (the hole), CAM: where it stands (Bittergiggle is then just right of the hole, not in front of it)
+function m3SongLen() { const l = window.PP && PP.musicLen ? PP.musicLen() : null; return l && l > 20 ? l : MB.len; }
+// where Banban is at event time e (r: the first seconds of the next loop, when he throws them back)
+function m3HbAt(e, r) {
+  const st = (x, z, yaw) => ({ vis: true, x, z, yaw, speed: 0 }), O = HBE.OUT;
+  const mv = (t0, t1, pts, e2) => { const k = clamp((e2 - t0) / (t1 - t0), 0, 1); let L = 0; const seg = []; for (let i = 0; i < pts.length - 1; i++) { const l = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]); seg.push([pts[i], pts[i + 1], L, l]); L += l; }
+    let d = k * L, s = seg[seg.length - 1]; for (const q of seg) if (d <= q[2] + q[3]) { s = q; break; } const u = clamp((d - s[2]) / s[3], 0, 1), a = s[0], b = s[1];
+    return { vis: true, x: lerp(a[0], b[0], u), z: lerp(a[1], b[1], u), yaw: Math.atan2(b[0] - a[0], b[1] - a[1]), speed: Math.min(6.5, L / (t1 - t0)) }; };
+  const turn = (t0, t1, x, z, y0, y1, e2) => st(x, z, angLerp(y0, y1, smooth(clamp((e2 - t0) / (t1 - t0), 0, 1))));
+  if (r !== null) { // the throw, then he runs away
+    if (r < 0.3) return st(4.75, 8.5, -2.55); if (r < 0.55) return turn(0.3, 0.55, 4.75, 8.5, -2.55, 2.65, r);
+    if (r < 1.05) return mv(0.55, 1.05, [[4.75, 8.5], O], r); return { vis: false };
+  }
+  if (e < 1.2) return st(4.75, 8.5, -1.9);                                   // he screams in the hole
+  if (e < 1.7) return mv(1.2, 1.7, [[4.75, 8.5], [4.05, 7.8]], e);              // steps to the policeman
+  if (e < 2.0) return st(4.05, 7.8, -1.75);                                  // grabs him
+  if (e < 2.2) return turn(2.0, 2.2, 4.05, 7.8, -1.75, 2.45, e);
+  if (e < 2.85) return mv(2.2, 2.85, [[4.05, 7.8], O], e);                   // carries him off
+  if (e < 3.6) return { vis: false };
+  if (e < 5.25) return mv(3.6, 5.25, [O, [4.6, 7.6], [1.8, 5.0], [0.95, 1.65]], e); // comes back for Bittergiggle
+  if (e < 5.6) return st(0.95, 1.65, -2.42);                                 // grabs him
+  if (e < 5.8) return turn(5.6, 5.8, 0.95, 1.65, -2.42, 0.25, e);
+  if (e < 7.3) return mv(5.8, 7.3, [[0.95, 1.65], [1.8, 5.0], [4.6, 7.6], O], e);
+  if (e < 8.1) return { vis: false };
+  if (e < 8.9) return mv(8.1, 8.9, [O, [5.6, 7.6], [4.75, 8.5]], e);                      // back again, holding them both
+  return st(4.75, 8.5, -2.55);                                               // …and stands there until the song ends
+}
+function m3HbMake() {
+  if (!MON.models.hellad) return null; const h = hbMake(); const r = h.rig; r.restore(); r.update();
+  const hy = h.n.head >= 0 ? r.world[h.n.head][13] : 4; h.S = clamp(3.05 / Math.max(1, hy + HB_FOOT), 0.2, 0.6); // his head about 3 m up: he fits the hole
+  Object.assign(h, { reachR: 0, reachL: 0, lastPh: 0 }); return h;
+}
+function m3HbModel(h) { return M4.mul(M4.place(h.x, 0, h.z, h.yaw + Math.PI, 0, 0, h.S), M4.T(0, HB_FOOT, 0)); }
+function m3HbHand(h, left) { const j = left ? h.n.hl : h.n.hr; if (j < 0) return [h.x, 2, h.z]; return M4.xform(m3HbModel(h), ...h.rig.jointPos(j)); }
+// the broken wall: the same piece with a jagged hole in it (and the broken edges)
+function m3HoleMesh(mw) {
+  if (mw.broken) return mw.broken; const g = new Geo(), r = rnd(4242), z0 = mw.z0, z1 = mw.z1, y1 = mw.y1, zc = 7.5, yc = 1.85, X0 = 4, X1 = 4.3;
+  const ao = y => lerp(0.6, mw.k, clamp(y / y1, 0, 1));
+  const quad = (P, N, sh) => { const cr = (a, b, c) => { const e = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], f = [c[0] - a[0], c[1] - a[1], c[2] - a[2]]; return [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]]; };
+    const l = Math.hypot(N[0], N[1], N[2]) || 1, n = N.map(v => v / l); let c = cr(P[0], P[1], P[2]); if (Math.hypot(c[0], c[1], c[2]) < 1e-9) c = cr(P[0], P[2], P[3]);
+    const Q = c[0] * n[0] + c[1] * n[1] + c[2] * n[2] < 0 ? [P[3], P[2], P[1], P[0]] : P; const ids = Q.map(q => { const s = ao(q[1]) * sh; return g.v(q[0], q[1], q[2], n[0], n[1], n[2], q[2] / 3, -q[1] / 3, s, s, s); }); g.quad(ids[0], ids[1], ids[2], ids[3]); };
+  const ang = []; for (let i = 0; i < 30; i++) ang.push(i / 30 * Math.PI * 2 + (r() - 0.5) * 0.08);
+  for (const [pz, py] of [[z1, y1], [z0, y1], [z0, 0], [z1, 0]]) ang.push(Math.atan2(py - yc, pz - zc));
+  const A2 = ang.map(a => (a + Math.PI * 4) % (Math.PI * 2)).sort((a, b) => a - b);
+  const ring = A2.map((a, i) => { const ca = Math.cos(a), sa = Math.sin(a), tz = ca > 1e-6 ? (z1 - zc) / ca : ca < -1e-6 ? (z0 - zc) / ca : 1e9, ty = sa > 1e-6 ? (y1 - yc) / sa : sa < -1e-6 ? -yc / sa : 1e9, tt = Math.min(tz, ty), k = (i % 2 ? 0.8 : 1.0) * (0.86 + r() * 0.26);
+    return { o: [zc + ca * tt, yc + sa * tt], n: [clamp(zc + ca * 1.15 * k, z0 + 0.08, z1 - 0.08), clamp(yc + sa * 1.72 * k, 0.05, y1 - 0.07)] }; });
+  const V = (q, x) => [x, q[1], q[0]];
+  for (let i = 0; i < ring.length; i++) { const P = ring[i], Q = ring[(i + 1) % ring.length];
+    quad([V(P.o, X0), V(Q.o, X0), V(Q.n, X0), V(P.n, X0)], [-1, 0, 0], 1); quad([V(P.o, X1), V(Q.o, X1), V(Q.n, X1), V(P.n, X1)], [1, 0, 0], 1);
+    const mz = (P.n[0] + Q.n[0]) / 2, my = (P.n[1] + Q.n[1]) / 2; quad([V(P.n, X0), V(Q.n, X0), V(Q.n, X1), V(P.n, X1)], [0, yc - my, zc - mz], 0.5); }
+  // bent rods sticking out of the broken edge (into the hole)
+  for (let i = 0; i < 8; i++) { const q = ring[Math.floor(r() * ring.length)].n, dz = zc - q[0], dy = yc - q[1], l = Math.hypot(dz, dy) || 1, len = 0.22 + r() * 0.35, v0 = g.p.length / 3;
+    g.box(-0.014, -0.014, -0.05, 0.014, 0.014, len, { tile: 1 }); g.xform(v0, M4.basis(4.08 + r() * 0.15, q[1], q[0], (r() - 0.5) * 0.5, dy / l, dz / l, 1, 0, 0)); }
+  return (mw.broken = R.fromGeo(g));
+}
+// outside: the prison street (only seen through the hole)
+function m3Street() {
+  if (M3.street) return M3.street; const L = [], add = (mat, fn) => { const g = new Geo(); fn(g); L.push({ mesh: R.fromGeo(g), mat }); }, M = W.M, T = W.T;
+  add({ tex: T.concrete, spec: 0.1, color: [0.55, 0.56, 0.6, 1] }, g => { g.box(4.3, -0.3, -20, 7.2, 0.1, 60, { tile: 2 }); g.box(15.8, -0.3, -20, 18, 0.1, 60, { tile: 2 }); g.box(7.0, 0.0, -20, 7.2, 0.14, 60, { tile: 1 }); g.box(15.8, 0.0, -20, 16.0, 0.14, 60, { tile: 1 }); }); // the pavements
+  add({ tex: T.gravel, spec: 0.35, color: [0.22, 0.22, 0.25, 1] }, g => g.box(7.2, -0.3, -20, 15.8, 0.0, 60, { tile: 3 })); // the road
+  add({ unlit: true, color: [0.75, 0.62, 0.2, 1] }, g => { for (let z = -18; z < 58; z += 4.5) g.box(11.42, 0.0, z, 11.58, 0.006, z + 2.2, { tile: 1 }); });
+  add({ tex: T.concrete, spec: 0.05, color: [0.62, 0.6, 0.58, 1] }, g => { g.box(18, 0, -20, 18.8, 7, 60, { tile: 3 }); for (let z = -18; z < 60; z += 6) g.box(17.75, 0, z, 18, 7.2, z + 0.5, { tile: 1 }); }); // the big outer wall
+  add({ tex: T.metal, spec: 0.8, color: [0.7, 0.72, 0.76, 1] }, g => {
+    for (const y of [7.25, 7.55, 7.85]) g.cyl(18.2, y, -20, 0.025, 80, 'z', 4, { tile: 1 }); // barbed wire
+    for (let z = -18; z < 60; z += 3) { g.box(18.15, 7, z, 18.25, 8.0, z + 0.06, { tile: 1 }); }
+    for (const z of [14.5, 33]) { g.cyl(7.6, 0, z, 0.08, 5.2, 'y', 8, { tile: 1 }); g.box(7.55, 5.05, z - 0.06, 8.9, 5.17, z + 0.06, { tile: 1 }); g.box(8.5, 4.92, z - 0.25, 9.2, 5.1, z + 0.25, { tile: 1 }); } // street lamps
+    // the watchtower
+    const tx = 21.5, tz = 36; for (const [dx, dz] of [[-1.4, -1.4], [1.4, -1.4], [-1.4, 1.4], [1.4, 1.4]]) g.box(tx + dx - 0.12, 0, tz + dz - 0.12, tx + dx + 0.12, 9, tz + dz + 0.12, { tile: 1 });
+    g.box(tx - 1.9, 9, tz - 1.9, tx + 1.9, 9.25, tz + 1.9, { tile: 1 }); g.box(tx - 2.2, 12.1, tz - 2.2, tx + 2.2, 12.35, tz + 2.2, { tile: 1 });
+  });
+  add({ tex: T.concrete, spec: 0.05, color: [0.4, 0.4, 0.42, 1] }, g => { const tx = 21.5, tz = 36; g.box(tx - 1.8, 9.25, tz - 1.8, tx + 1.8, 10.2, tz + 1.8, { tile: 1 }); g.box(tx - 1.8, 11.4, tz - 1.8, tx + 1.8, 12.1, tz + 1.8, { tile: 1 }); for (const [dx, dz] of [[-1.8, -1.8], [1.6, -1.8], [-1.8, 1.6], [1.6, 1.6]]) g.box(tx + dx, 10.2, tz + dz, tx + dx + 0.2, 11.4, tz + dz + 0.2, { tile: 1 });
+    g.box(24, 0, 20, 40, 15, 60, { tile: 4 }); }); // the main prison building far behind the wall
+  add({ unlit: true, color: [1.4, 1.1, 0.6, 1] }, g => { for (const z of [14.5, 33]) g.box(8.55, 4.9, z - 0.2, 9.15, 4.93, z + 0.2, { tile: 1 }); for (let i = 0; i < 14; i++) { const z = 22 + (i % 7) * 5, y = 3 + Math.floor(i / 7) * 5; if ((i * 7) % 3) g.box(23.98, y, z, 24.0, y + 1.2, z + 0.9, { tile: 1 }); } }); // lamp bulbs, lit windows
+  add({ tex: T.sky, unlit: true, color: [0.28, 0.32, 0.5, 1] }, g => { g.plane(70, 20, 20, 0, 0, 80, 0, 32, 0); g.plane(20, 20, 90, -60, 0, 0, 0, 32, 0); }); // the night sky
+  return (M3.street = L);
+}
+function m3EvSound(fn) { try { if (!AUD.ac || !M3.live || AUD.ac.state !== 'running') return; if (window.PP && PP.musicVolume && PP.musicVolume() <= 0) return; fn(); } catch (e) { } }
+function m3Audio() { try { AUD.init(); if (AUD.ac.state !== 'running') AUD.ac.resume(); for (const [n, u] of [['kirk', 'assets/kirk.mp3'], ['krik', 'assets/krik.mp3']]) if (!AUD.buf[n] && !M3['ld' + n]) { M3['ld' + n] = 1; AUD.loadBuf(n, u).catch(() => { M3['ld' + n] = 0; }); } } catch (e) { } }
+for (const ev of ['pointerdown', 'touchend', 'keydown']) window.addEventListener(ev, () => { if (M3.want) m3Audio(); }, { passive: true });
+function m3Chunks(n, settled) {
+  const r = rnd(settled ? 777 : Math.floor(performance.now())); M3.chunks = [];
+  for (let i = 0; i < n; i++) { const sx = 0.12 + r() * 0.3, sy = 0.08 + r() * 0.22, sz = 0.12 + r() * 0.3;
+    if (settled) { M3.chunks.push({ x: 4 - r() * 2.6, y: sy / 2, z: 6.3 + r() * 2.6, sx, sy, sz, rx: 0, ry: r() * 6, rz: 0, rest: true }); continue; }
+    M3.chunks.push({ x: 4.05, y: 0.3 + r() * 3.0, z: 6.6 + r() * 1.8, vx: -(1.5 + r() * 4.5), vy: r() * 3, vz: (r() - 0.5) * 3, sx, sy, sz, rx: r() * 6, ry: r() * 6, rz: r() * 6, wx: (r() - 0.5) * 12, wy: (r() - 0.5) * 8, wz: (r() - 0.5) * 12, rest: false }); }
+}
+// every frame: what happens at this moment of the song
+function m3Event(dt, songT, live) {
+  const L = m3SongLen(), s = ((songT % L) + L) % L, E0 = L - HBE.T, ev = M3.ev || (M3.ev = { prevS: s, w: 0, tgt: HBE.HC.slice() });
+  const e = s >= E0 ? s - E0 : null, hb = M3.hb || (M3.hb = m3HbMake()), mw = W.dyn.mwall, prev = ev.prevS;
+  if (e !== null) ev.armed = true; else if (s >= 1.6) ev.armed = false; // (he only throws them back if he took them: not the very first time the song starts)
+  const r = s < 1.6 && ev.armed ? s : null;
+  const wrapped = prev > s + 1, cr = t => !wrapped && prev < t && s >= t; // (moments on the song's clock; wrapped: the song just started again)
+  const broke = e !== null || (r !== null && r < 1.3);
+  if (mw) { if (broke && !mw.broke) { m3HoleMesh(mw); if (!(e !== null && e < 0.3) && !M3.chunks) m3Chunks(14, true); } mw.broke = broke; }
+  if (!broke) M3.chunks = null;
+  // the big moments
+  if (e !== null && cr(E0)) { // BOOM
+    M3.flash = 0.8; M3.punch = 0.7; G.shake = 1.2; m3Chunks(26, false); for (const n of G.npcs) n.yell = 1;
+    for (let k = 0; k < 5; k++) spawnDust(4.0, 0.5 + Math.random() * 3, 6.6 + Math.random() * 1.8, 12, { spread: 1.0, h: 0.5, v: 3, up: 1, g: 2, size: 0.55, grow: 1.3, life: 1.8, a: 0.5, c: [0.5, 0.47, 0.45] });
+    m3EvSound(() => { AUD.crash(); AUD.bang(1.4); AUD.boom && AUD.boom(); AUD.play('kirk', 1.1); });
+  }
+  if (e !== null && cr(E0 + 3.3)) m3EvSound(() => AUD.play('krik', 1.15)); // Bittergiggle's scream (the one from the hospital)
+  if (e !== null && (cr(E0 + 1.85) || cr(E0 + 5.42))) { G.shake = Math.max(G.shake, 0.5); m3EvSound(() => { AUD.thud(0.9); AUD.noise(0.3, 0.3, 'bandpass', 900, 300, 1, 0, true); }); }
+  if (e !== null && cr(E0 + 8.1)) m3EvSound(() => AUD.growl && AUD.growl(1.1));
+  if (r !== null && wrapped) m3EvSound(() => { AUD.noise(0.5, 0.35, 'bandpass', 600, 1800, 1, 0, true); AUD.growl && AUD.growl(0.8); }); // the throw
+  if (r !== null && (cr(0.8) || cr(1.05))) { G.shake = Math.max(G.shake, 0.45); const p = s < 1 ? [3.15, 7.75] : [BGD.x, BGD.z]; spawnDust(p[0], 0.05, p[1], 14, { spread: 1.0, h: 0.1, v: 2, up: 0.6 }); m3EvSound(() => AUD.thud(1)); }
+  if (r !== null && cr(1.3)) { M3.flash = 0.7; M3.chunks = null; for (let k = 0; k < 5; k++) spawnDust(4.1, 0.5 + Math.random() * 3, 6.6 + Math.random() * 1.8, 12, { spread: 1.2, h: 0.5, v: 1.5, up: 0.6, g: 0.4, size: 0.7, grow: 1.4, life: 1.8, a: 0.5, c: [0.6, 0.58, 0.6] }); m3EvSound(() => AUD.bang(0.5)); }
+  ev.prevS = s;
+  // Banban
+  if (hb) { const st = (e !== null || (r !== null && r < 1.05)) ? m3HbAt(e !== null ? e : 0, e !== null ? null : r) : { vis: false };
+    hb.vis = !!st.vis; if (hb.vis) { hb.x = st.x; hb.z = st.z; hb.yaw = st.yaw; hb.speed = st.speed || 0; }
+    const sc = e !== null ? (e < 1.2 ? Math.min(1, e * 4) * (e > 1.0 ? (1.2 - e) / 0.2 : 1) : e >= 8.9 ? 0.12 + 0.1 * Math.sin(M3.t * 3) : 0) : (r !== null && r < 0.3 ? 0.6 : 0);
+    hb.scream = sc; hb.reachR = e !== null ? ((e > 1.6 && e < 2.85) || e >= 8.1 ? 1 : 0) : (r !== null && r < 0.12 ? 1 : 0); hb.reachL = e !== null ? ((e > 5.15 && e < 7.3) || e >= 8.1 ? 1 : 0) : (r !== null && r < 0.12 ? 1 : 0);
+    if (hb.vis) { hbPose(hb, M3.t, dt); const R2 = hb.rig, n = hb.n; if (hb.reachR || hb.reachL) { if (hb.reachR) { R2.rot(n.a1r, 0, 0, 1, 0.95); R2.rot(n.a2r, 0, 0, 1, 0.3); } if (hb.reachL) { R2.rot(n.a1l, 0, 0, 1, -0.95); R2.rot(n.a2l, 0, 0, 1, -0.3); } R2.update(); } // (his arms out to the sides: he holds them away from his body)
+      if (Math.floor(hb.ph / Math.PI) !== Math.floor(hb.lastPh / Math.PI) && hb.speed > 0.5) { G.shake = Math.max(G.shake, 0.18); m3EvSound(() => AUD.thud(0.4)); } hb.lastPh = hb.ph; } }
+  // the policeman
+  const po = M3.pol; if (po) { po.mx = null; po.vis = true; po.chase = null;
+    const home = { x: 3.15, z: 7.75, yaw: Math.atan2(BGD.x - 3.15, BGD.z - 7.75) };
+    const carry = hb && hb.vis && e !== null && ((e >= 1.85 && e < 2.85) || e >= 8.1) || (r !== null && r < 0.12 && hb && hb.vis);
+    if (carry) { const hp = m3HbHand(hb, false), sw = Math.sin(M3.t * 9) * 0.3; po.mx = M4.mul(M4.T(hp[0], hp[1], hp[2]), M4.mul(M4.RY(hb.yaw + Math.PI / 2), M4.mul(M4.RZ(sw), M4.mul(M4.T(0, -1.3, 0), M4.place(0, CIT_OFF, 0, 0, 0, 0, CIT_S))))); po.chase = true; po.moving = 3; }
+    else if (e !== null && e >= 2.85) po.vis = false;
+    else if (r !== null && r < 0.8) { const u = clamp((r - 0.12) / 0.68, 0, 1), a = ev.throwP || [5.2, 2.9, 8.2], c = [lerp(a[0], home.x, u), lerp(a[1], 1.3, u) + 1.4 * Math.sin(Math.PI * u), lerp(a[2], home.z, u)];
+      po.mx = M4.mul(M4.T(c[0], c[1], c[2]), M4.mul(M4.RY(home.yaw), M4.mul(M4.RX(-Math.PI * 2 * u), M4.mul(M4.T(0, -1.3, 0), M4.place(0, CIT_OFF, 0, 0, 0, 0, CIT_S))))); po.chase = true; po.moving = 3; }
+    else if (e !== null) { po.x = lerp(home.x, 2.85, smooth(clamp((e - 0.4) / 0.8, 0, 1))); po.z = home.z; po.yaw = angLerp(home.yaw, 1.82, smooth(clamp((e - 0.2) / 0.4, 0, 1))); po.headPitch = -0.15; }
+    else { po.x = home.x; po.z = home.z; po.yaw = home.yaw; }
+    if (hb && hb.vis && e !== null && e >= 8.1) ev.throwP = m3HbHand(hb, false); }
+  // Bittergiggle
+  const b = M3.bg; if (b) { b.mx = null; b.vis = true; b.blob = true;
+    if (e !== null && e < 5.42) { b.freeze = true; b.yaw = angLerp(Math.PI, 0.54, smooth(clamp((e - 0.15) / 0.6, 0, 1))); }
+    else if ((e !== null && e >= 5.42) || (r !== null && r < 0.12)) {
+      if (hb && hb.vis) { const hp = m3HbHand(hb, true), sw = Math.sin(M3.t * 7) * 0.25; b.mx = M4.mul(M4.T(hp[0], hp[1], hp[2]), M4.mul(M4.RY(hb.yaw - Math.PI / 2), M4.mul(M4.RZ(sw), M4.mul(M4.T(0, -1.0, 0), M4.mul(M4.place(0, 0, 0, 0, 0, 0, b.s), M4.T(-b.cx, -b.foot, -b.cz)))))); ev.throwB = hp; b.blob = false; b.fast = true; }
+      else b.vis = false; }
+    else if (r !== null && r < 1.05) { const u = clamp((r - 0.12) / 0.93, 0, 1), a = ev.throwB || [5.2, 2.9, 8.0], c = [lerp(a[0], BGD.x, u), lerp(a[1], 1.0, u) + 1.8 * Math.sin(Math.PI * u), lerp(a[2], BGD.z, u)];
+      b.mx = M4.mul(M4.T(c[0], c[1], c[2]), M4.mul(M4.RY(Math.PI), M4.mul(M4.RX(Math.PI * 2 * u), M4.mul(M4.T(0, -1.0, 0), M4.mul(M4.place(0, 0, 0, 0, 0, 0, b.s), M4.T(-b.cx, -b.foot, -b.cz)))))); b.fast = true; b.blobAt = [c[0], c[2]]; }
+    else { b.freeze = false; b.fast = false; b.yaw = Math.PI; b.blobAt = null; if (r !== null && cr(1.05)) b.t = 0; } }
+  // chunks of wall fly in and roll on the floor
+  if (M3.chunks) for (const c of M3.chunks) { if (c.rest) continue; c.vy -= 9.8 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.z += c.vz * dt; c.rx += c.wx * dt; c.ry += c.wy * dt; c.rz += c.wz * dt;
+    if (c.x < -3.8) { c.x = -3.8; c.vx = Math.abs(c.vx) * 0.3; } const fl = c.sy / 2; if (c.y < fl) { c.y = fl; if (c.vy < -1.5) { c.vy = -c.vy * 0.3; c.vx *= 0.6; c.vz *= 0.6; c.wx *= 0.5; c.wz *= 0.5; } else { c.rest = true; c.rx = 0; c.rz = 0; } } }
+  // the camera looks at it all (from behind Bittergiggle, through the hole)
+  // (first you see Bittergiggle stop and turn; then the camera goes to look into the hole and follows Banban)
+  const want = e !== null ? smooth(clamp((e - 0.85) / 0.15, 0, 1)) : r !== null ? 1 - smooth(clamp((r - 1.35) / 0.15, 0, 1)) : 0; ev.w = want; // (a quick cut, like in a film)
+  let tg = HBE.HC; if (hb && hb.vis) tg = [lerp(HBE.HC[0], hb.x, 0.6), 1.85, lerp(HBE.HC[2], hb.z, 0.6)];
+  for (let i = 0; i < 3; i++) ev.tgt[i] = lerp(ev.tgt[i], tg[i], Math.min(1, dt * 3));
+  M3.evOn = broke || (hb && hb.vis); G.fogD1 = broke ? 0.03 : 0;
+}
+
 function m3Frame(now) {
   M3.raf = requestAnimationFrame(m3Frame);
   let dt = Math.min(0.05, (now - M3.last) / 1000 || 0.016); M3.last = now;
@@ -13348,13 +13524,16 @@ function m3Frame(now) {
     if (M3.sheet) m3SheetPose();
     else {
       if (!M3.bg && A.bgd) { try { M3.bg = m3BgMake(); } catch (e) { console.warn(e); A.bgd = null; } }
-      const b = M3.bg; if (b) { b.t += dt; b.rig.restore(); if (b.an) b.rig.anim(b.an, b.t); b.rig.update(); }
-      const po = M3.pol; if (po) { po.headPitch = (live && B >= MB.drop ? 0.07 : 0.03) * m3cos(B); po.headYaw = 0.1 * Math.sin(M3.t * 0.21); updCitizen(po, dt); }
+      const b = M3.bg; if (b) { if (!b.freeze) b.t += dt * (b.fast ? 2.2 : 1); b.rig.restore(); if (b.an) b.rig.anim(b.an, b.freeze ? (b.calm || 0) : b.t); b.rig.update(); }
+      const po = M3.pol; if (po) { po.headPitch = (live && B >= MB.drop ? 0.07 : 0.03) * m3cos(B); po.headYaw = 0.1 * Math.sin(M3.t * 0.21); }
+      if (M3.testT != null && M3.testRun) M3.testT += dt * M3.testRun; // (tests: play the end of the song without the music)
+      m3Event(dt, M3.testT != null ? M3.testT : live ? M3.song : M3.free, live);
+      if (po) updCitizen(po, dt);
     }
     // the Naughty Ones watch him and bop along
     const e = live ? (B >= MB.drop ? m3env(B) : 0) : m3env(B), wild = !live || B >= MB.drop;
     for (const n of G.npcs) {
-      n.tYaw = Math.atan2(pol.x - n.x, pol.z - n.z);
+      const hb = M3.hb, lk = hb && hb.vis ? hb : M3.evOn ? { x: 4.15, z: 7.5 } : pol; n.tYaw = Math.atan2(lk.x - n.x, lk.z - n.z);
       n.hop = wild ? 0.035 * e * (0.7 + 0.3 * Math.sin(n.cage.id * 1.7)) : 0;
       n.yell = Math.max(0, (n.yell || 0) - dt * 1.3);
       n.mouth = Math.max(n.yell, wild ? 0.22 * e : 0);
@@ -13383,6 +13562,7 @@ function m3Start() {
 function m3Stop() {
   cancelAnimationFrame(M3.raf); M3.on = false;
   G.extraDraw = null; G.extraBlobs = null; G.extraBeams = null; G.extraGlows = null; G.extraLights = []; G.camOv = null; G.fov = 74 * D2R; G.lampGain = 1; G.doorLight = 0; M3.cl = null;
+  if (W1 && W1.dyn && W1.dyn.mwall) W1.dyn.mwall.broke = false; G.fogD1 = 0; if (M3.pol) { M3.pol.mx = null; M3.pol.vis = true; M3.pol.chase = null; } M3.chunks = null; // (the game's prison is always whole)
 }
 // leave the menu (the game is about to show its own screens)
 function m3Leave() { M3.want = false; m3Stop(); $g('game').classList.remove('menu3d', 'm3on'); M3.shown = false; }
@@ -13406,7 +13586,7 @@ function m3Boot() {
 }
 
 m3Boot();
-window.__m3 = { M3, MB, DZ, dzTarget, get pol() { return M3.pol; } };
+window.__m3 = { M3, MB, DZ, HBE, dzTarget, m3SongLen, get pol() { return M3.pol; } };
 
 })();
 </script>
