@@ -531,7 +531,7 @@ body.no3d .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
    and every minute while you are in the menu, it reads version.txt from the server; if a newer build is there,
    the page reloads itself with the fresh files (never in the middle of a level — it waits until you are back in the menu). */
 (function(){
-  var B='20261128-220418'; window.PP_BUILD=B;
+  var B='20261128-221154'; window.PP_BUILD=B;
   if(!/\.github\.io$/i.test(location.hostname)) return;
   var of=window.fetch&&window.fetch.bind(window);
   if(of) window.fetch=function(u,o){ if(typeof u==='string'&&!/^[a-z]+:/i.test(u)&&u.indexOf('v=')<0) u+=(u.indexOf('?')<0?'?':'&')+'v='+B; return of(u,o); };
@@ -13345,37 +13345,39 @@ function m3Camera(B, live) {
 }
 
 /* ---------- loop ---------- */
-/* ---------- 10 seconds before the end of the song: HELLISH BANBAN smashes through the wall ----------
-   He breaks the left wall by the back corner (you see the prison street outside), Bittergiggle stops dancing and stares,
-   Banban grabs the policeman and carries him off, comes back (Bittergiggle's scream from the hospital), grabs Bittergiggle,
-   leaves, comes back holding them both and stands in the hole until the song ends — then he throws them back in and runs,
-   the wall is whole again, and everything starts over (forever). Everything follows the song's clock. */
-const HBE = { T: 10, HC: [4.15, 1.9, 7.55], CAM: [-3.4, 1.6, 5.3], OUT: [6.2, 5.2] }; // HC: the hole (what the camera looks at), CAM: where the camera stands (it sees into the hole) // HC: what the camera looks at (the hole), CAM: where it stands (Bittergiggle is then just right of the hole, not in front of it)
+/* ---------- the last 10 seconds of the song: HELLISH BANBAN smashes through the wall ----------
+   The wall by the back left corner breaks (you see the prison street outside), Bittergiggle stops dancing and stares,
+   Banban grabs the policeman and carries him off, Bittergiggle's scream from the hospital starts, Banban comes back and
+   grabs Bittergiggle, leaves, comes back holding them both and stands in the hole — and when the song ends he throws
+   them back in and runs away, the wall is whole again, and the song (and everything) starts over. Every time.
+   Everything follows the clock of the song itself, and all the sounds (the boom, his scream, Bittergiggle's scream, the
+   steps, the throw) are mixed INTO menusong.mp3 at these same moments, so they can never be out of time (and the menu
+   needs no other sound player: on iPad a second sound engine next to the menu music stopped the music). */
+const HBE = { T: 10, HC: [4.15, 1.9, 7.55], CAM: [-3.4, 1.6, 5.3], OUT: [5.6, 6.0] }; // HC: the hole (what the camera looks at), CAM: where the camera stands (it sees into the hole), OUT: where he goes out of sight
 function m3SongLen() { const l = window.PP && PP.musicLen ? PP.musicLen() : null; return l && l > 20 ? l : MB.len; }
-// where Banban is at event time e (r: the first seconds of the next loop, when he throws them back)
-function m3HbAt(e, r) {
+// where Banban is at event time e (0..10 s: the last 10 seconds of the song)
+function m3HbAt(e) {
   const st = (x, z, yaw) => ({ vis: true, x, z, yaw, speed: 0 }), O = HBE.OUT;
   const mv = (t0, t1, pts, e2) => { const k = clamp((e2 - t0) / (t1 - t0), 0, 1); let L = 0; const seg = []; for (let i = 0; i < pts.length - 1; i++) { const l = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]); seg.push([pts[i], pts[i + 1], L, l]); L += l; }
     let d = k * L, s = seg[seg.length - 1]; for (const q of seg) if (d <= q[2] + q[3]) { s = q; break; } const u = clamp((d - s[2]) / s[3], 0, 1), a = s[0], b = s[1];
     return { vis: true, x: lerp(a[0], b[0], u), z: lerp(a[1], b[1], u), yaw: Math.atan2(b[0] - a[0], b[1] - a[1]), speed: Math.min(6.5, L / (t1 - t0)) }; };
   const turn = (t0, t1, x, z, y0, y1, e2) => st(x, z, angLerp(y0, y1, smooth(clamp((e2 - t0) / (t1 - t0), 0, 1))));
-  if (r !== null) { // the throw, then he runs away
-    if (r < 0.3) return st(4.75, 8.5, -2.55); if (r < 0.55) return turn(0.3, 0.55, 4.75, 8.5, -2.55, 2.65, r);
-    if (r < 1.05) return mv(0.55, 1.05, [[4.75, 8.5], O], r); return { vis: false };
-  }
-  if (e < 1.2) return st(4.75, 8.5, -1.9);                                   // he screams in the hole
+  if (e < 1.2) return st(4.75, 8.5, -1.9);                                     // BOOM — he screams in the hole
   if (e < 1.7) return mv(1.2, 1.7, [[4.75, 8.5], [4.05, 7.8]], e);              // steps to the policeman
-  if (e < 2.0) return st(4.05, 7.8, -1.75);                                  // grabs him
-  if (e < 2.2) return turn(2.0, 2.2, 4.05, 7.8, -1.75, 2.45, e);
-  if (e < 2.85) return mv(2.2, 2.85, [[4.05, 7.8], O], e);                   // carries him off
-  if (e < 3.6) return { vis: false };
-  if (e < 5.25) return mv(3.6, 5.25, [O, [4.6, 7.6], [1.8, 5.0], [0.95, 1.65]], e); // comes back for Bittergiggle
-  if (e < 5.6) return st(0.95, 1.65, -2.42);                                 // grabs him
-  if (e < 5.8) return turn(5.6, 5.8, 0.95, 1.65, -2.42, 0.25, e);
-  if (e < 7.3) return mv(5.8, 7.3, [[0.95, 1.65], [1.8, 5.0], [4.6, 7.6], O], e);
-  if (e < 8.1) return { vis: false };
-  if (e < 8.9) return mv(8.1, 8.9, [O, [5.6, 7.6], [4.75, 8.5]], e);                      // back again, holding them both
-  return st(4.75, 8.5, -2.55);                                               // …and stands there until the song ends
+  if (e < 2.0) return st(4.05, 7.8, -1.75);                                    // grabs him
+  if (e < 2.2) return turn(2.0, 2.2, 4.05, 7.8, -1.75, 2.6, e);
+  if (e < 2.85) return mv(2.2, 2.85, [[4.05, 7.8], O], e);                     // carries him off
+  if (e < 3.4) return { vis: false };
+  if (e < 4.9) return mv(3.4, 4.9, [O, [4.4, 7.3], [1.8, 5.0], [0.95, 1.65]], e); // comes back for Bittergiggle
+  if (e < 5.2) return st(0.95, 1.65, -2.42);                                   // grabs him
+  if (e < 5.4) return turn(5.2, 5.4, 0.95, 1.65, -2.42, 0.25, e);
+  if (e < 6.8) return mv(5.4, 6.8, [[0.95, 1.65], [1.8, 5.0], [4.4, 7.3], O], e);
+  if (e < 7.1) return { vis: false };
+  if (e < 7.7) return mv(7.1, 7.7, [O, [4.75, 8.5]], e);                       // back again, holding them both
+  if (e < 9.0) return st(4.75, 8.5, -2.55);                                    // stands there… (at 8.8 he throws them back)
+  if (e < 9.2) return turn(9.0, 9.2, 4.75, 8.5, -2.55, 2.95, e);
+  if (e < 9.7) return mv(9.2, 9.7, [[4.75, 8.5], O], e);                       // …and runs away
+  return { vis: false };
 }
 function m3HbMake() {
   if (!MON.models.hellad) return null; const h = hbMake(); const r = h.rig; r.restore(); r.update();
@@ -13426,9 +13428,6 @@ function m3Street() {
   add({ tex: T.sky, unlit: true, color: [0.28, 0.32, 0.5, 1] }, g => { g.plane(70, 20, 20, 0, 0, 80, 0, 32, 0); g.plane(20, 20, 90, -60, 0, 0, 0, 32, 0); }); // the night sky
   return (M3.street = L);
 }
-function m3EvSound(fn) { try { if (!AUD.ac || !M3.live || AUD.ac.state !== 'running') return; if (window.PP && PP.musicVolume && PP.musicVolume() <= 0) return; fn(); } catch (e) { } }
-function m3Audio() { try { AUD.init(); if (AUD.ac.state !== 'running') AUD.ac.resume(); for (const [n, u] of [['kirk', 'assets/kirk.mp3'], ['krik', 'assets/krik.mp3']]) if (!AUD.buf[n] && !M3['ld' + n]) { M3['ld' + n] = 1; AUD.loadBuf(n, u).catch(() => { M3['ld' + n] = 0; }); } } catch (e) { } }
-for (const ev of ['pointerdown', 'touchend', 'keydown']) window.addEventListener(ev, () => { if (M3.want) m3Audio(); }, { passive: true });
 function m3Chunks(n, settled) {
   const r = rnd(settled ? 777 : Math.floor(performance.now())); M3.chunks = [];
   for (let i = 0; i < n; i++) { const sx = 0.12 + r() * 0.3, sy = 0.08 + r() * 0.22, sz = 0.12 + r() * 0.3;
@@ -13439,61 +13438,51 @@ function m3Chunks(n, settled) {
 function m3Event(dt, songT, live) {
   const L = m3SongLen(), s = ((songT % L) + L) % L, E0 = L - HBE.T, ev = M3.ev || (M3.ev = { prevS: s, w: 0, tgt: HBE.HC.slice() });
   const e = s >= E0 ? s - E0 : null, hb = M3.hb || (M3.hb = m3HbMake()), mw = W.dyn.mwall, prev = ev.prevS;
-  if (e !== null) ev.armed = true; else if (s >= 1.6) ev.armed = false; // (he only throws them back if he took them: not the very first time the song starts)
-  const r = s < 1.6 && ev.armed ? s : null;
-  const wrapped = prev > s + 1, cr = t => !wrapped && prev < t && s >= t; // (moments on the song's clock; wrapped: the song just started again)
-  const broke = e !== null || (r !== null && r < 1.3);
-  if (mw) { if (broke && !mw.broke) { m3HoleMesh(mw); if (!(e !== null && e < 0.3) && !M3.chunks) m3Chunks(14, true); } mw.broke = broke; }
+  const cr = t => prev < t && s >= t && s - prev < 1.5; // (a moment on the song's clock just passed — not when the clock jumped)
+  const broke = e !== null && e < 9.75;
+  if (mw) { if (broke && !mw.broke) { m3HoleMesh(mw); if (e > 0.3 && !M3.chunks) m3Chunks(14, true); } mw.broke = broke; }
   if (!broke) M3.chunks = null;
-  // the big moments
-  if (e !== null && cr(E0)) { // BOOM
-    M3.flash = 0.8; M3.punch = 0.7; G.shake = 1.2; m3Chunks(26, false); for (const n of G.npcs) n.yell = 1;
-    for (let k = 0; k < 5; k++) spawnDust(4.0, 0.5 + Math.random() * 3, 6.6 + Math.random() * 1.8, 12, { spread: 1.0, h: 0.5, v: 3, up: 1, g: 2, size: 0.55, grow: 1.3, life: 1.8, a: 0.5, c: [0.5, 0.47, 0.45] });
-    m3EvSound(() => { AUD.crash(); AUD.bang(1.4); AUD.boom && AUD.boom(); AUD.play('kirk', 1.1); });
-  }
-  if (e !== null && cr(E0 + 3.3)) m3EvSound(() => AUD.play('krik', 1.15)); // Bittergiggle's scream (the one from the hospital)
-  if (e !== null && (cr(E0 + 1.85) || cr(E0 + 5.42))) { G.shake = Math.max(G.shake, 0.5); m3EvSound(() => { AUD.thud(0.9); AUD.noise(0.3, 0.3, 'bandpass', 900, 300, 1, 0, true); }); }
-  if (e !== null && cr(E0 + 8.1)) m3EvSound(() => AUD.growl && AUD.growl(1.1));
-  if (r !== null && wrapped) m3EvSound(() => { AUD.noise(0.5, 0.35, 'bandpass', 600, 1800, 1, 0, true); AUD.growl && AUD.growl(0.8); }); // the throw
-  if (r !== null && (cr(0.8) || cr(1.05))) { G.shake = Math.max(G.shake, 0.45); const p = s < 1 ? [3.15, 7.75] : [BGD.x, BGD.z]; spawnDust(p[0], 0.05, p[1], 14, { spread: 1.0, h: 0.1, v: 2, up: 0.6 }); m3EvSound(() => AUD.thud(1)); }
-  if (r !== null && cr(1.3)) { M3.flash = 0.7; M3.chunks = null; for (let k = 0; k < 5; k++) spawnDust(4.1, 0.5 + Math.random() * 3, 6.6 + Math.random() * 1.8, 12, { spread: 1.2, h: 0.5, v: 1.5, up: 0.6, g: 0.4, size: 0.7, grow: 1.4, life: 1.8, a: 0.5, c: [0.6, 0.58, 0.6] }); m3EvSound(() => AUD.bang(0.5)); }
+  // the big moments (only the picture: the sounds are in the song)
+  if (cr(E0)) { M3.flash = 0.8; M3.punch = 0.7; G.shake = 1.2; m3Chunks(26, false); for (const n of G.npcs) n.yell = 1;
+    for (let k = 0; k < 5; k++) spawnDust(4.0, 0.5 + Math.random() * 3, 6.6 + Math.random() * 1.8, 12, { spread: 1.0, h: 0.5, v: 3, up: 1, g: 2, size: 0.55, grow: 1.3, life: 1.8, a: 0.5, c: [0.5, 0.47, 0.45] }); }
+  if (cr(E0 + 1.85) || cr(E0 + 5.05)) G.shake = Math.max(G.shake, 0.5);
+  if (cr(E0 + 9.35) || cr(E0 + 9.55)) { G.shake = Math.max(G.shake, 0.45); const p = s < E0 + 9.45 ? [3.15, 7.75] : [BGD.x, BGD.z]; spawnDust(p[0], 0.05, p[1], 14, { spread: 1.0, h: 0.1, v: 2, up: 0.6 }); }
+  if (cr(E0 + 9.75)) { M3.flash = 0.7; for (let k = 0; k < 5; k++) spawnDust(4.1, 0.5 + Math.random() * 3, 6.6 + Math.random() * 1.8, 12, { spread: 1.2, h: 0.5, v: 1.5, up: 0.6, g: 0.4, size: 0.7, grow: 1.4, life: 1.8, a: 0.5, c: [0.6, 0.58, 0.6] }); }
   ev.prevS = s;
   // Banban
-  if (hb) { const st = (e !== null || (r !== null && r < 1.05)) ? m3HbAt(e !== null ? e : 0, e !== null ? null : r) : { vis: false };
+  if (hb) { const st = e !== null ? m3HbAt(e) : { vis: false };
     hb.vis = !!st.vis; if (hb.vis) { hb.x = st.x; hb.z = st.z; hb.yaw = st.yaw; hb.speed = st.speed || 0; }
-    const sc = e !== null ? (e < 1.2 ? Math.min(1, e * 4) * (e > 1.0 ? (1.2 - e) / 0.2 : 1) : e >= 8.9 ? 0.12 + 0.1 * Math.sin(M3.t * 3) : 0) : (r !== null && r < 0.3 ? 0.6 : 0);
-    hb.scream = sc; hb.reachR = e !== null ? ((e > 1.6 && e < 2.85) || e >= 8.1 ? 1 : 0) : (r !== null && r < 0.12 ? 1 : 0); hb.reachL = e !== null ? ((e > 5.15 && e < 7.3) || e >= 8.1 ? 1 : 0) : (r !== null && r < 0.12 ? 1 : 0);
+    hb.scream = e === null ? 0 : e < 1.2 ? Math.min(1, e * 4) * (e > 1.0 ? (1.2 - e) / 0.2 : 1) : e >= 8.75 && e < 9.05 ? 0.7 : e >= 7.7 && e < 8.75 ? 0.12 + 0.1 * Math.sin(M3.t * 3) : 0;
+    hb.reachR = e !== null && ((e > 1.6 && e < 2.85) || (e >= 7.1 && e < 8.85)) ? 1 : 0; hb.reachL = e !== null && ((e > 4.75 && e < 6.8) || (e >= 7.1 && e < 8.85)) ? 1 : 0;
     if (hb.vis) { hbPose(hb, M3.t, dt); const R2 = hb.rig, n = hb.n; if (hb.reachR || hb.reachL) { if (hb.reachR) { R2.rot(n.a1r, 0, 0, 1, 0.95); R2.rot(n.a2r, 0, 0, 1, 0.3); } if (hb.reachL) { R2.rot(n.a1l, 0, 0, 1, -0.95); R2.rot(n.a2l, 0, 0, 1, -0.3); } R2.update(); } // (his arms out to the sides: he holds them away from his body)
-      if (Math.floor(hb.ph / Math.PI) !== Math.floor(hb.lastPh / Math.PI) && hb.speed > 0.5) { G.shake = Math.max(G.shake, 0.18); m3EvSound(() => AUD.thud(0.4)); } hb.lastPh = hb.ph; } }
+      if (Math.floor(hb.ph / Math.PI) !== Math.floor(hb.lastPh / Math.PI) && hb.speed > 0.5) G.shake = Math.max(G.shake, 0.18); hb.lastPh = hb.ph; } }
   // the policeman
   const po = M3.pol; if (po) { po.mx = null; po.vis = true; po.chase = null;
     const home = { x: 3.15, z: 7.75, yaw: Math.atan2(BGD.x - 3.15, BGD.z - 7.75) };
-    const carry = hb && hb.vis && e !== null && ((e >= 1.85 && e < 2.85) || e >= 8.1) || (r !== null && r < 0.12 && hb && hb.vis);
-    if (carry) { const hp = m3HbHand(hb, false), sw = Math.sin(M3.t * 9) * 0.3; po.mx = M4.mul(M4.T(hp[0], hp[1], hp[2]), M4.mul(M4.RY(hb.yaw + Math.PI / 2), M4.mul(M4.RZ(sw), M4.mul(M4.T(0, -1.3, 0), M4.place(0, CIT_OFF, 0, 0, 0, 0, CIT_S))))); po.chase = true; po.moving = 3; }
-    else if (e !== null && e >= 2.85) po.vis = false;
-    else if (r !== null && r < 0.8) { const u = clamp((r - 0.12) / 0.68, 0, 1), a = ev.throwP || [5.2, 2.9, 8.2], c = [lerp(a[0], home.x, u), lerp(a[1], 1.3, u) + 1.4 * Math.sin(Math.PI * u), lerp(a[2], home.z, u)];
+    const carry = hb && hb.vis && e !== null && ((e >= 1.85 && e < 2.85) || (e >= 7.1 && e < 8.8));
+    if (carry) { const hp = m3HbHand(hb, false), sw = Math.sin(M3.t * 9) * 0.3; ev.throwP = hp; po.mx = M4.mul(M4.T(hp[0], hp[1], hp[2]), M4.mul(M4.RY(hb.yaw + Math.PI / 2), M4.mul(M4.RZ(sw), M4.mul(M4.T(0, -1.3, 0), M4.place(0, CIT_OFF, 0, 0, 0, 0, CIT_S))))); po.chase = true; po.moving = 3; }
+    else if (e !== null && e >= 2.85 && e < 8.8) po.vis = false;
+    else if (e !== null && e >= 8.8 && e < 9.35) { const u = clamp((e - 8.8) / 0.55, 0, 1), a = ev.throwP || [5.2, 2.9, 8.2], c = [lerp(a[0], home.x, u), lerp(a[1], 1.3, u) + 1.4 * Math.sin(Math.PI * u), lerp(a[2], home.z, u)]; // he throws him back in
       po.mx = M4.mul(M4.T(c[0], c[1], c[2]), M4.mul(M4.RY(home.yaw), M4.mul(M4.RX(-Math.PI * 2 * u), M4.mul(M4.T(0, -1.3, 0), M4.place(0, CIT_OFF, 0, 0, 0, 0, CIT_S))))); po.chase = true; po.moving = 3; }
-    else if (e !== null) { po.x = lerp(home.x, 2.85, smooth(clamp((e - 0.4) / 0.8, 0, 1))); po.z = home.z; po.yaw = angLerp(home.yaw, 1.82, smooth(clamp((e - 0.2) / 0.4, 0, 1))); po.headPitch = -0.15; }
-    else { po.x = home.x; po.z = home.z; po.yaw = home.yaw; }
-    if (hb && hb.vis && e !== null && e >= 8.1) ev.throwP = m3HbHand(hb, false); }
+    else if (e !== null && e < 1.85) { po.x = lerp(home.x, 2.85, smooth(clamp((e - 0.4) / 0.8, 0, 1))); po.z = home.z; po.yaw = angLerp(home.yaw, 1.82, smooth(clamp((e - 0.2) / 0.4, 0, 1))); po.headPitch = -0.15; }
+    else { po.x = home.x; po.z = home.z; po.yaw = home.yaw; } }
   // Bittergiggle
-  const b = M3.bg; if (b) { b.mx = null; b.vis = true; b.blob = true;
-    if (e !== null && e < 5.42) { b.freeze = true; b.yaw = angLerp(Math.PI, 0.54, smooth(clamp((e - 0.15) / 0.6, 0, 1))); }
-    else if ((e !== null && e >= 5.42) || (r !== null && r < 0.12)) {
-      if (hb && hb.vis) { const hp = m3HbHand(hb, true), sw = Math.sin(M3.t * 7) * 0.25; b.mx = M4.mul(M4.T(hp[0], hp[1], hp[2]), M4.mul(M4.RY(hb.yaw - Math.PI / 2), M4.mul(M4.RZ(sw), M4.mul(M4.T(0, -1.0, 0), M4.mul(M4.place(0, 0, 0, 0, 0, 0, b.s), M4.T(-b.cx, -b.foot, -b.cz)))))); ev.throwB = hp; b.blob = false; b.fast = true; }
+  const b = M3.bg; if (b) { b.mx = null; b.vis = true; b.blob = true; b.blobAt = null;
+    if (e !== null && e < 5.05) { b.freeze = true; b.fast = false; b.yaw = angLerp(Math.PI, 0.54, smooth(clamp((e - 0.15) / 0.6, 0, 1))); } // he stops dancing and stares at the hole
+    else if (e !== null && e < 8.8) {
+      if (hb && hb.vis) { const hp = m3HbHand(hb, true), sw = Math.sin(M3.t * 7) * 0.25; ev.throwB = hp; b.mx = M4.mul(M4.T(hp[0], hp[1], hp[2]), M4.mul(M4.RY(hb.yaw - Math.PI / 2), M4.mul(M4.RZ(sw), M4.mul(M4.T(0, -1.0, 0), M4.mul(M4.place(0, 0, 0, 0, 0, 0, b.s), M4.T(-b.cx, -b.foot, -b.cz)))))); b.blob = false; b.fast = true; b.freeze = false; }
       else b.vis = false; }
-    else if (r !== null && r < 1.05) { const u = clamp((r - 0.12) / 0.93, 0, 1), a = ev.throwB || [5.2, 2.9, 8.0], c = [lerp(a[0], BGD.x, u), lerp(a[1], 1.0, u) + 1.8 * Math.sin(Math.PI * u), lerp(a[2], BGD.z, u)];
-      b.mx = M4.mul(M4.T(c[0], c[1], c[2]), M4.mul(M4.RY(Math.PI), M4.mul(M4.RX(Math.PI * 2 * u), M4.mul(M4.T(0, -1.0, 0), M4.mul(M4.place(0, 0, 0, 0, 0, 0, b.s), M4.T(-b.cx, -b.foot, -b.cz)))))); b.fast = true; b.blobAt = [c[0], c[2]]; }
-    else { b.freeze = false; b.fast = false; b.yaw = Math.PI; b.blobAt = null; if (r !== null && cr(1.05)) b.t = 0; } }
+    else if (e !== null && e < 9.55) { const u = clamp((e - 8.8) / 0.75, 0, 1), a = ev.throwB || [5.2, 2.9, 8.0], c = [lerp(a[0], BGD.x, u), lerp(a[1], 1.0, u) + 1.8 * Math.sin(Math.PI * u), lerp(a[2], BGD.z, u)]; // thrown back in
+      b.mx = M4.mul(M4.T(c[0], c[1], c[2]), M4.mul(M4.RY(Math.PI), M4.mul(M4.RX(Math.PI * 2 * u), M4.mul(M4.T(0, -1.0, 0), M4.mul(M4.place(0, 0, 0, 0, 0, 0, b.s), M4.T(-b.cx, -b.foot, -b.cz)))))); b.fast = true; b.freeze = false; b.blobAt = [c[0], c[2]]; }
+    else { if (b.freeze || b.fast) b.t = 0; b.freeze = false; b.fast = false; b.yaw = Math.PI; } } // (he landed: he dances again from the start)
   // chunks of wall fly in and roll on the floor
   if (M3.chunks) for (const c of M3.chunks) { if (c.rest) continue; c.vy -= 9.8 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.z += c.vz * dt; c.rx += c.wx * dt; c.ry += c.wy * dt; c.rz += c.wz * dt;
     if (c.x < -3.8) { c.x = -3.8; c.vx = Math.abs(c.vx) * 0.3; } const fl = c.sy / 2; if (c.y < fl) { c.y = fl; if (c.vy < -1.5) { c.vy = -c.vy * 0.3; c.vx *= 0.6; c.vz *= 0.6; c.wx *= 0.5; c.wz *= 0.5; } else { c.rest = true; c.rx = 0; c.rz = 0; } } }
-  // the camera looks at it all (from behind Bittergiggle, through the hole)
-  // (first you see Bittergiggle stop and turn; then the camera goes to look into the hole and follows Banban)
-  const want = e !== null ? smooth(clamp((e - 0.85) / 0.15, 0, 1)) : r !== null ? 1 - smooth(clamp((r - 1.35) / 0.15, 0, 1)) : 0; ev.w = want; // (a quick cut, like in a film)
+  // the camera: first you see Bittergiggle stop and turn; then a quick cut to look into the hole (it follows Banban); at the end a cut back
+  ev.w = e === null ? 0 : smooth(clamp((e - 0.85) / 0.15, 0, 1)) * (1 - smooth(clamp((e - 9.75) / 0.1, 0, 1)));
   let tg = HBE.HC; if (hb && hb.vis) tg = [lerp(HBE.HC[0], hb.x, 0.6), 1.85, lerp(HBE.HC[2], hb.z, 0.6)];
   for (let i = 0; i < 3; i++) ev.tgt[i] = lerp(ev.tgt[i], tg[i], Math.min(1, dt * 3));
-  M3.evOn = broke || (hb && hb.vis); G.fogD1 = broke ? 0.03 : 0;
+  M3.evOn = broke; G.fogD1 = broke ? 0.03 : 0;
 }
 
 function m3Frame(now) {
@@ -13506,7 +13495,8 @@ function m3Frame(now) {
     const pf = M3.perf; pf.acc += dt; pf.n++; if (pf.n >= 50) { const avg = pf.acc / pf.n; if (avg > 0.028 && R.scale > 0.55) R.scale *= 0.88; else if (avg < 0.017 && R.scale < 1) R.scale = Math.min(1, R.scale * 1.06); pf.acc = 0; pf.n = 0; }
     G.clock += dt; G.dt = dt; M3.t += dt;
     // the beat: follow the menu music when it plays, otherwise keep dancing on our own
-    const mt = window.PP && PP.musicTime ? PP.musicTime() : null;
+    let mt = window.PP && PP.musicTime ? PP.musicTime() : null;
+    if (mt !== null && mt !== undefined) { if (mt !== M3.lastMt) { M3.lastMt = mt; M3.mtAt = now; } else if (now - (M3.mtAt || now) > 900) mt = null; } // (stuck music: dance on our own clock)
     if (mt !== null && mt !== undefined) { const d = mt - 0.05 - M3.song; /* ~50 ms for the speakers */ if (!M3.live || Math.abs(d) > 0.3) M3.song = mt - 0.05; else M3.song += dt + d * Math.min(1, dt * 3); M3.live = true; }
     else { M3.live = false; M3.free += dt; }
     const live = M3.freeze !== null ? !!M3.freezeLive : M3.live;
