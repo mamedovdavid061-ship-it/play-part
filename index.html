@@ -559,7 +559,7 @@ body.no3d .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
    and every minute while you are in the menu, it reads version.txt from the server; if a newer build is there,
    the page reloads itself with the fresh files (never in the middle of a level — it waits until you are back in the menu). */
 (function(){
-  var B='20261129-163412'; window.PP_BUILD=B;
+  var B='20261129-163612'; window.PP_BUILD=B;
   if(!/\.github\.io$/i.test(location.hostname)) return;
   var of=window.fetch&&window.fetch.bind(window);
   if(of) window.fetch=function(u,o){ if(typeof u==='string'&&!/^[a-z]+:/i.test(u)&&u.indexOf('v=')<0) u+=(u.indexOf('?')<0?'?':'&')+'v='+B; return of(u,o); };
@@ -13802,7 +13802,7 @@ function p7Fx(cam, t, beams, glows) {
 }
 function p7View(cam, t) { // the shock remote in your hand (only in the fight)
   if (!P7.f || G.camOv || !P6.on || !MON.models.remote || zoneAt(cam.x, cam.z) !== 'f6k' || P7.vm.raise <= 0) return false;
-  b6RemoteSetup(); PZ.energy = 1;
+  b6RemoteSetup(); PZ.energy = 1; PZ.blink = false; if (PZ.remKey !== '100a') drawRemote(); // (its little screen: 100%, like everywhere)
   const p = G.p, v = P7.vm, sp = Math.min(1, Math.hypot(p.vx, p.vz) / 3), r = smooth(v.raise), k = v.kick;
   const off = M4.place(0.21 + Math.sin(p.bob || 0) * 0.008 * sp, -0.215 - (1 - r) * 0.42 + k * 0.012, -0.5 + k * 0.05, 0.13, 0.26 + k * 0.16 - (1 - r) * 0.5, -0.1, 0.056);
   const Mv = M4.mul(M4.place(cam.x, cam.y, cam.z, cam.yaw, cam.pitch, cam.roll || 0, 1), off);
