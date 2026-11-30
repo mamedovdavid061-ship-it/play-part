@@ -572,7 +572,7 @@ body.no3d .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
    and every minute while you are in the menu, it reads version.txt from the server; if a newer build is there,
    the page reloads itself with the fresh files (never in the middle of a level — it waits until you are back in the menu). */
 (function(){
-  var B='20261130-172242'; window.PP_BUILD=B;
+  var B='20261130-174114'; window.PP_BUILD=B;
   if(!/\.github\.io$/i.test(location.hostname)) return;
   var of=window.fetch&&window.fetch.bind(window);
   if(of) window.fetch=function(u,o){ if(typeof u==='string'&&!/^[a-z]+:/i.test(u)&&u.indexOf('v=')<0) u+=(u.indexOf('?')<0?'?':'&')+'v='+B; return of(u,o); };
@@ -13968,7 +13968,7 @@ const F8 = {
   C: [183.4, 3.0], COVER: 14, TS: 1.15,                                           // the 4 trees: their middle, and how far their cover goes
   TREES: [[176.4, -4.0, 0.3], [190.4, -4.0, 2.1], [176.4, 10.0, 4.0], [190.4, 10.0, 5.4]],
   BAIT: [[158.0, 3.0], [208.8, 3.0]],                                   // the green barrels (west, east)
-  PERCH: [[126.4, 3.0], [240.4, 3.0]], PH: 32,                          // the poles with a branch on top
+  PERCH: [[126.4, 3.0], [240.4, 3.0]], PH: 20,                          // the poles with a branch on top
   SH: [[150.4, 28.8], [216.4, 28.8]],                                   // the shelters (a wall 5 m long, 4 m high, with a roof); x, z of the wall
   HD: { x: 183.4, w: 13, h: 34 },                                       // the huge door (south wall)
   HG: { x0: 163.4, x1: 203.4, z0: 33.3, z1: 83.3, h: 40 },             // the hangar behind it
