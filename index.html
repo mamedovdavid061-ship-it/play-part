@@ -582,7 +582,7 @@ body.no3d .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
    and every minute while you are in the menu, it reads version.txt from the server; if a newer build is there,
    the page reloads itself with the fresh files (never in the middle of a level — it waits until you are back in the menu). */
 (function(){
-  var B='20261130-201551'; window.PP_BUILD=B;
+  var B='20261130-215759'; window.PP_BUILD=B;
   if(!/\.github\.io$/i.test(location.hostname)) return;
   var of=window.fetch&&window.fetch.bind(window);
   if(of) window.fetch=function(u,o){ if(typeof u==='string'&&!/^[a-z]+:/i.test(u)&&u.indexOf('v=')<0) u+=(u.indexOf('?')<0?'?':'&')+'v='+B; return of(u,o); };
@@ -15550,7 +15550,7 @@ function buildF10(H) {
    you count to 25 (the music: Authority of Light) → find all 10 → 6 rounds → "ROUND 7…" → a little door opens → a black corridor
    (KEY CARD 11, the light goes mad) → a grey room full of tables with cards (only the GREY one comes off) → its scanner →
    the light goes out… HELLISH BANBAN stands there (Part 1) → he is gone when you come close → the playroom is burning,
-   everything broken, the Naughty Ones lie on the floor → at the cage: BANBAN (no eye, no arms, a broken leg) — RUN!
+   everything broken, the Naughty Ones lie on the floor → at the cage: BANBAN (the whole one, as in Part 1) — RUN!
    (Stinger and Toadstar) → back to the green door, KEY CARD 11 → it slams behind you → now the lift works. */
 const P10 = { st: 'off', round: 0, found: 0, nz: [], tvKey: 'idle', tvM: {}, music: null, hintT: 0, idleT: 0, giggleT: 6, scanning: 0, count: 0,
   hb: null, ban: null, fires: [], debris: [], dead: [], burnT: 0, chaseT: 0, caught: 0, escaping: 0, flick: 0, dark: 0, vis: 0, said: {}, hellP: null };
@@ -15577,20 +15577,12 @@ function p10Hell() {
   P10.hellP.catch(e => { console.error(e); P10.hellP = null; }); return P10.hellP;
 }
 async function p10HellReady() { if (MON.models.hellish && (!AUD.ac || AUD.buf.kirk)) return; const ld = $g('loading'); ld.classList.add('on'); $g('loadmsg').textContent = tr('Loading'); try { await p10Hell(); } finally { ld.classList.remove('on'); } }
-function p10MakeBan(injured) { // Hellish Banban: the one you see in the grey room, or the one who chases you (no eye, no arms, a broken leg)
+function p10MakeBan(chaser) { // Hellish Banban, exactly as the model is (arms, eyes, both legs): the one in the grey room and the one who chases you
   if (!MON.models.hellish) return null; const m = makeMonster('hellish', { x: 0, z: 0, yaw: 0, room: 'p10', state: 'stand' }); const i = MON.list.indexOf(m); if (i >= 0) MON.list.splice(i, 1);
-  Object.assign(m.P, { stand: 1, sleep: 0, run: 0, lean: 0, head: 0, jaw: 0, arms: 0 }); m.vis = false; m.injured = !!injured; m.limp = 0; m.scale *= 3.1 / 5.6; if (injured) m.tint = [0.82, 0.74, 0.74]; return m; // (3 m tall: he fits in the rooms and the corridor)
+  Object.assign(m.P, { stand: 1, sleep: 0, run: 0, lean: 0, head: 0, jaw: 0, arms: 0 }); m.vis = false; m.chaser = !!chaser; m.scale *= 3.1 / 5.6; const w = m.rig.world, B = m.b; m.legL = clamp((w[B.thigh[0]][13] - w[B.feet[0]][13]) * m.scale, 0.4, 2); return m; // (leg length: one stride = 2.73 legs at this swing) // (3 m tall: he fits in the rooms and the corridor)
 }
-function p10BanPose(m, dt) { // like updMonster, but the injured one: no arms (they are gone), the right leg is broken (twisted out, it drags), he limps
-  m.t += dt; m.rig.restore(); poseMonster(m, m.t); const r = m.rig, B = m.b;
-  if (m.injured) {
-    for (const s of [0, 1]) for (const n of [B.arm[s], B.fore[s]]) if (n >= 0) { r.s[n * 3] = r.s[n * 3 + 1] = r.s[n * 3 + 2] = 0.02; }
-    const k = m.P.run, ph = m.ph; r.rot(B.thigh[1], 0, 0, 1, -0.38); r.rot(B.thigh[1], 0, 1, 0, 0.65); r.rot(B.shin[1], 1, 0, 0, -0.55 - 0.2 * k * Math.max(0, Math.sin(ph))); r.rot(B.shin[1], 0, 0, 1, 0.5); // (the broken leg: twisted out, the knee bent the wrong way)
-    r.rot(B.spine, 0, 0, 1, Math.sin(ph) * 0.16 * k + 0.08); r.rot(B.head, 0, 0, 1, -0.22 + Math.sin(m.t * 1.7) * 0.05); r.rot(B.head, 1, 0, 0, 0.12 * m.P.jaw);
-  }
-  r.update(); m.gOff = -monsterGround(m) * m.scale;
-}
-function p10BanDraw(m) { if (!m || !m.vis) return; const filt = m.injured ? (nm => nm !== 'material_2') : null; m.rig.draw(monsterModel(m), m.tint, null, filt); } // (material_2: his eyes — the injured one has none)
+function p10BanPose(m, dt) { m.t += dt; m.rig.restore(); poseMonster(m, m.t); m.rig.update(); m.gOff = -monsterGround(m) * m.scale; } // (the same running as in Part 1)
+function p10BanDraw(m) { if (m && m.vis) m.rig.draw(monsterModel(m), m.tint); }
 
 /* ---------- the TV above the cage ---------- */
 function p10TvMat(key) {
@@ -15735,12 +15727,12 @@ async function p10BanAppear() {
 }
 function p10Chase(dt) {
   const b = P10.ban, p = G.p; if (!b || !b.vis || P10.caught || G.busy) { if (b && b.vis) p10BanPose(b, dt); return; }
-  P10.chaseT += dt; const dx = p.x - b.x, dz = p.z - b.z, d = Math.hypot(dx, dz) || 1, base = 3.25 + clamp((d - 9) / 18, 0, 1) * 1.7, gait = 0.72 + 0.28 * Math.abs(Math.sin(b.ph)), v = base * gait * Math.min(1, P10.chaseT / 0.8);
+  P10.chaseT += dt; const dx = p.x - b.x, dz = p.z - b.z, d = Math.hypot(dx, dz) || 1, v = (3.0 + clamp((d - 9) / 18, 0, 1) * 1.6) * Math.min(1, P10.chaseT / 0.8);
   const nx = b.x + dx / d * v * dt, nz = b.z + dz / d * v * dt, r = collide(nx, nz, 0.55), mv = Math.hypot(r[0] - b.x, r[1] - b.z); b.x = r[0]; b.z = r[1];
   b.stuckT = mv < v * dt * 0.3 && d > 5 ? (b.stuckT || 0) + dt : 0; if (b.stuckT > 1.2) { b.stuckT = 0; b.x += dx / d * 2.5; b.z += dz / d * 2.5; AUD.crash(); G.shake = Math.max(G.shake, 0.4); } // (stuck behind something: he smashes through)
-  b.ph += dt * 5.2; b.yaw = angLerp(b.yaw, Math.atan2(dx, dz), Math.min(1, dt * 5));
-  Object.assign(b.P, { run: 0.85, jaw: 0.4 + 0.3 * Math.sin(b.t * 3), head: 0, lean: 0.3 }); p10BanPose(b, dt);
-  if (Math.random() < dt * 1.5) AUD.thud(0.25); if (Math.random() < dt * 0.25 && AUD.ac && AUD.buf.kirk) AUD.play('kirk', 0.6);
+  const ph0 = b.ph; b.ph += dt * 2 * Math.PI * Math.max(mv / Math.max(dt, 1e-3), v * 0.5) / (2.73 * b.legL); b.yaw = angLerp(b.yaw, Math.atan2(dx, dz), Math.min(1, dt * 5)); // (the legs go as fast as he moves: no sliding)
+  Object.assign(b.P, { run: 1, jaw: 0.55 + 0.45 * Math.sin(G.clock * 9), head: 0.08, lean: 0.32, arms: 0.35 }); p10BanPose(b, dt);
+  if (Math.floor(ph0 / Math.PI) !== Math.floor(b.ph / Math.PI)) { AUD.thud(clamp(0.6 - d / 40, 0.12, 0.5)); if (d < 14) G.shake = Math.max(G.shake, 0.18); } if (Math.random() < dt * 0.25 && AUD.ac && AUD.buf.kirk) AUD.play('kirk', 0.6);
   if (d < 1.45) runStory(p10Caught);
 }
 async function p10Caught() {
@@ -15751,7 +15743,8 @@ async function p10Caught() {
     await tween(0.5, k => { p8Look(o, b.x, b.y + 2.5, b.z, 0.3); b.P.jaw = 1; b.P.head = -0.4; b.P.lean = 0.6 * k; p10BanPose(b, 1 / 60); o.y = lerp(c0.y, 1.2, k); });
     HUD.flash(0.9, 0.5, '#ff2a1a'); AUD.crash(); HUD.big(tr('BANBAN ATE YOU'), 'red', 2.2); HUD.fade(0.72, 0.35); await sleep(1.7); HUD.fade(1, 0.3); await sleep(0.4); // (the words stay readable over the dark)
     // again: from the cage (he is behind it)
-    placePlayer(c.x, c.z0 - 10, 0); G.p.pitch = 0; Object.assign(b, { x: c.x + (Math.random() < 0.5 ? -1 : 1) * 15, z: c.z0 - 1, ph: 0, stuckT: 0 }); b.yaw = Math.atan2(c.x - b.x, c.z0 - 10 - b.z); // (he comes from the side, not through the cage) P10.chaseT = 0; G.camOv = null; HUD.fade(0, 0.8); await sleep(0.5);
+    placePlayer(c.x, c.z0 - 10, 0); G.p.pitch = 0; Object.assign(b, { x: c.x + (Math.random() < 0.5 ? -1 : 1) * 15, z: c.z0 - 1, ph: 0, stuckT: 0 }); b.yaw = Math.atan2(c.x - b.x, c.z0 - 10 - b.z); // (he comes from the side, not through the cage)
+    P10.chaseT = 0; G.camOv = null; HUD.fade(0, 0.8); await sleep(0.5);
     HUD.hint('Again! RUN to the green door (north) and scan KEY CARD 11!', 6);
   } finally { if (G.camOv === o) G.camOv = null; P10.caught = 0; G.busy = false; G.ctrl = true; }
 }
