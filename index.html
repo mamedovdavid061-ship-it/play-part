@@ -592,7 +592,7 @@ body.no3d .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
    and every minute while you are in the menu, it reads version.txt from the server; if a newer build is there,
    the page reloads itself with the fresh files (never in the middle of a level — it waits until you are back in the menu). */
 (function(){
-  var B='20261202-004202'; window.PP_BUILD=B;
+  var B='20261202-085133'; window.PP_BUILD=B;
   if(!/\.github\.io$/i.test(location.hostname)) return;
   var of=window.fetch&&window.fetch.bind(window);
   if(of) window.fetch=function(u,o){ if(typeof u==='string'&&!/^[a-z]+:/i.test(u)&&u.indexOf('v=')<0) u+=(u.indexOf('?')<0?'?':'&')+'v='+B; return of(u,o); };
@@ -3978,7 +3978,8 @@ function frame(now) {
   // the game keeps its real speed even when only a few pictures per second are drawn: up to 5 small steps per picture
   const n = clamp(Math.ceil(real / 0.05 - 0.01), 1, 5), sdt = Math.min(0.05, real / n); let dt = sdt;
   for (let i = 0; i < n; i++) { dt = sdt * G.timeScale; G.clock += dt; G.dt = dt;
-    try { frameUpdate(dt); } catch (e) { G.errN = (G.errN || 0) + 1; if (G.errN < 5) console.error(e); } }
+    try { frameUpdate(dt); } catch (e) { G.errN = (G.errN || 0) + 1; if (G.errN < 5) console.error(e); }
+    if (G.dbgStop) { let st = false; try { st = G.dbgStop(); } catch (e) { } if (st) { G.timeScale = 0; G.dbgStop = null; } } } // (tests: stop the time at the moment asked)
   R.postOn = !!q.post; if (q.post && R.ppFail && !G.ppWarned && G.started) { G.ppWarned = true; HUD.hint('Ultra graphics do not work on this device — using Best', 6); }
   try { render(dt); } catch (e) { G.errN = (G.errN || 0) + 1; if (G.errN < 5) console.error(e); }
   try { R.endPost(); } catch (e) { R.ppFail = true; try { R.gl.bindFramebuffer(R.gl.FRAMEBUFFER, null); } catch (e2) { } } // Ultra: glow + smooth edges
@@ -16270,7 +16271,8 @@ async function p11Ready() { if (MON.models.syr && MON.models.hawk && MON.models.
 function p11SyrMake() {
   const m = MON.models.syr; if (!m) return null; const r = new Rig(m), n = k => m.nameIdx[k] === undefined ? -1 : m.nameIdx[k];
   return { rig: r, x: 0, y: 0, z: 0, yaw: 0, pitch: 0, roll: 0, anim: 'Syringeon_Idle', at: 0, rate: 1, s: SYR_H / SYR_U, vis: false, stab: 0, raise: 0, grab: 0, ph: 0,
-    b: { a1: n('ArmSyringe1_017_29_38_47'), a2: n('ArmSyringe2_018_30_39_48'), head: n('Head_05_11_16_21'), chest: n('Chest_02_8_13_18'), body: n('Body1_01_7_12_17'), sc1: n('ArmScissors1_012_24_33_42'), sc2: n('ArmScissors2_013_25_34_43') } };
+    b: { a1: n('ArmSyringe1_017_29_38_47'), a2: n('ArmSyringe2_018_30_39_48'), head: n('Head_05_11_16_21'), chest: n('Chest_02_8_13_18'), body: n('Body1_01_7_12_17'), sc1: n('ArmScissors1_012_24_33_42'), sc2: n('ArmScissors2_013_25_34_43'),
+      c1: n('ArmClaw1_029_42_51_60'), c2: n('ArmClaw2_030_43_52_61'), c3: n('ArmClaw3_031_44_53_62'), k1: n('Claw1_033_46_55_64'), k2: n('Claw2_032_45_54_63') } };
 }
 function p11SyrPose(s, dt) {
   const r = s.rig, b = s.b; s.at += dt * s.rate; r.restore(); r.anim(s.anim, s.at, s.loop !== false);
@@ -16279,7 +16281,40 @@ function p11SyrPose(s, dt) {
   if (s.stab > 0) { r.rot(b.a1, 1, 0, 0, -1.35 * s.stab); r.rot(b.a2, 1, 0, 0, 1.0 * s.stab); r.rot(b.chest, 1, 0, 0, 0.35 * s.stab); }
   if (s.grab > 0) { r.rot(b.sc1, 1, 0, 0, -1.4 * s.grab); r.rot(b.sc2, 1, 0, 0, 0.5 * s.grab); }
   if (s.look) r.rot(b.head, 1, 0, 0, s.look);
+  if (s.hYaw) r.rot(b.head, 0, 1, 0, s.hYaw); if (s.hRoll) r.rot(b.head, 0, 0, 1, s.hRoll); if (s.bend) r.rot(b.chest, 1, 0, 0, s.bend);
+  // aimed arms (world targets): the CLAW reaches out to grab; the SWORD swings at something
+  if ((s.reachW > 0 && s.reachP) || (s.swordW > 0 && s.swordP)) { const Mi = M4.inv(p11SyrM(s));
+    if (s.reachW > 0 && s.reachP) { if (s.arm && s.arm !== 1) { const i = b.c1 * 3; r.s[i] *= s.arm; r.s[i + 1] *= s.arm; r.s[i + 2] *= s.arm; } const q = M4.xform(Mi, s.reachP[0], s.reachP[1], s.reachP[2]); rigReach(r, b.c1, b.c2, b.c3, q, s.reachW, s.poleP ? { p: M4.xform(Mi, s.poleP[0], s.poleP[1], s.poleP[2]) } : s.pole || [0.4, -1, 0.3], 1.5); }
+    if (s.swordW > 0 && s.swordP) { const q = M4.xform(Mi, s.swordP[0], s.swordP[1], s.swordP[2]); rigReach(r, b.a1, b.a2, -1, q, s.swordW, [-0.5, -1, 0], 0); } }
+  // the claw's pincers: open wide… snap shut
+  if (s.open !== undefined && b.k1 >= 0) { const o = s.open; rigTurn(r, b.k1, 0, 0, 1, -0.75 * o + 0.12); rigTurn(r, b.k2, 0, 0, 1, 0.75 * o - 0.12); }
   r.update();
+}
+// turn a bone about its OWN local axis (stacks on the current pose)
+function rigTurn(r, node, ax, ay, az, ang) { if (node === undefined || node < 0 || !ang) return; const i = node * 4, cur = [r.q[i], r.q[i + 1], r.q[i + 2], r.q[i + 3]]; r.q.set(Q.mul(cur, Q.axis(ax, ay, az, ang)), i); }
+// turn a bone (as it is posed now) so that its +Y points at a target (in the rig's space), by w (0..1)
+function rigAim(r, node, tx, ty, tz, w) {
+  if (node === undefined || node < 0 || !(w > 0)) return; r.update(); const W = r.world[node];
+  let dx = W[4], dy = W[5], dz = W[6]; const dl = Math.hypot(dx, dy, dz) || 1; dx /= dl; dy /= dl; dz /= dl;
+  let ex = tx - W[12], ey = ty - W[13], ez = tz - W[14]; const el = Math.hypot(ex, ey, ez); if (el < 1e-5) return; ex /= el; ey /= el; ez /= el;
+  let ax = dy * ez - dz * ey, ay = dz * ex - dx * ez, az = dx * ey - dy * ex; const sl = Math.hypot(ax, ay, az); if (sl < 1e-6) return;
+  const ang = Math.atan2(sl, dx * ex + dy * ey + dz * ez) * w; ax /= sl; ay /= sl; az /= sl;
+  const p = r.m.parent[node]; let lx = ax, ly = ay, lz = az, sg = 1;
+  if (p >= 0) { const P = r.world[p], c0 = Math.hypot(P[0], P[1], P[2]) || 1, c1 = Math.hypot(P[4], P[5], P[6]) || 1, c2 = Math.hypot(P[8], P[9], P[10]) || 1;
+    lx = (P[0] * ax + P[1] * ay + P[2] * az) / c0; ly = (P[4] * ax + P[5] * ay + P[6] * az) / c1; lz = (P[8] * ax + P[9] * ay + P[10] * az) / c2;
+    const det = (P[0] * (P[5] * P[10] - P[6] * P[9]) - P[4] * (P[1] * P[10] - P[2] * P[9]) + P[8] * (P[1] * P[6] - P[2] * P[5])); if (det < 0) sg = -1; }
+  const l = Math.hypot(lx, ly, lz) || 1, i = node * 4, cur = [r.q[i], r.q[i + 1], r.q[i + 2], r.q[i + 3]]; r.q.set(Q.mul(Q.axis(lx / l, ly / l, lz / l, ang * sg), cur), i);
+}
+// a 2-bone reach: the upper bone, the lower bone (and the hand) toward a target, the elbow bent toward the pole; 'tip' = how far the hand reaches past the last bone (rig units)
+function rigReach(r, n1, n2, n3, T, w, pole, tip) {
+  if (n1 < 0 || n2 < 0) return; r.update(); const w1 = r.world[n1], w2 = r.world[n2], S = [w1[12], w1[13], w1[14]], E0 = [w2[12], w2[13], w2[14]];
+  let b = 0; if (n3 >= 0) { const w3 = r.world[n3]; b = Math.hypot(w3[12] - E0[0], w3[13] - E0[1], w3[14] - E0[2]); } b += (tip || 0) * Math.hypot(w2[4], w2[5], w2[6]) || 0;
+  if (b < 1e-4) b = Math.hypot(w2[4], w2[5], w2[6]) * 1.2;
+  const a = Math.hypot(E0[0] - S[0], E0[1] - S[1], E0[2] - S[2]); let dx = T[0] - S[0], dy = T[1] - S[1], dz = T[2] - S[2]; const d0 = Math.hypot(dx, dy, dz) || 1; dx /= d0; dy /= d0; dz /= d0;
+  const d = Math.min(Math.max(d0, Math.abs(a - b) + 1e-3), a + b - 1e-3), al = (a * a - b * b + d * d) / (2 * d), h = Math.sqrt(Math.max(0, a * a - al * al));
+  let px = pole.p ? pole.p[0] - S[0] : pole[0], py = pole.p ? pole.p[1] - S[1] : pole[1], pz = pole.p ? pole.p[2] - S[2] : pole[2]; const pd = px * dx + py * dy + pz * dz; px -= dx * pd; py -= dy * pd; pz -= dz * pd; const pl = Math.hypot(px, py, pz) || 1; px /= pl; py /= pl; pz /= pl;
+  const E = [S[0] + dx * al + px * h, S[1] + dy * al + py * h, S[2] + dz * al + pz * h];
+  rigAim(r, n1, E[0], E[1], E[2], w); rigAim(r, n2, T[0], T[1], T[2], w); if (n3 >= 0) rigAim(r, n3, T[0], T[1], T[2], w);
 }
 function p11SyrM(s) { return M4.place(s.x, s.y + SYR_FOOT * s.s, s.z, s.yaw, s.pitch, s.roll, s.s); }
 function p11SwordMesh() {
@@ -16304,10 +16339,16 @@ function p11SyrDraw(s) {
 }
 // where the tip of his sword is (world)
 function p11SwordTip(s) { const Mw = p11SwordM(s); return M4.xform(Mw, 0, 4.7, 0); }
+// where the tips of his claw are (world), where his head is
+function p11ClawTip(s) { const W = s.rig.world[s.b.c3]; if (!W) return [s.x, s.y + 2, s.z]; return M4.xform(M4.mul(p11SyrM(s), W), 0, 1.3, 0); }
+function p11SyrHead(s) { const W = s.rig.world[s.b.head]; return M4.xform(M4.mul(p11SyrM(s), W), 0, 0.9, 0); }
+function p11SyrChest(s) { const W = s.rig.world[s.b.chest]; return M4.xform(M4.mul(p11SyrM(s), W), 0, 0.5, 0); }
+// back to his plain self (no aimed arms, no turned head)
+function p11SyrClear(s) { if (!s) return; Object.assign(s, { reachW: 0, swordW: 0, open: undefined, arm: 1, hYaw: 0, hRoll: 0, bend: 0, look: 0, reachP: null, swordP: null, pole: null, poleP: null }); }
 
 /* ---------- state, saves, entering ---------- */
 function p11Reset() { Object.assign(P11, { st: 'off', trail: [], ti: 0, chaseT: 0, caught: 0, room: 0, music: null, sparks: [], shards: [], hint: {}, letter: 0, lever: {}, boxesT: 0, trap: null, scanning: 0, liftT: 0, stabT: 0, heli: { rot: 0, tail: 0, lift: 0 }, roofT: 0, hole: null, swords: [] }); if (P11.syr) P11.syr.vis = false; }
-function p11Leave() { if (P11.lsnd) p11Loops(0); P11.music = null; if (AUD.ac) for (const m of ['syrchase', 'rooftop']) AUD.stopMusic(m, 0.3); const el = $g('p11letter'); if (el) el.className = ''; G.fov = null; }
+function p11Leave() { if (P11.lsnd) p11Loops(0); P11.music = null; if (AUD.ac) for (const m of ['syrchase', 'rooftop']) AUD.stopMusic(m, 0.3); const el = $g('p11letter'); if (el) el.className = ''; G.fov = 74 * D2R; }
 function p11Apply() {
   const K = p11K(); if (!K) return; const D = K.doors, set = (d, o) => { d.open = o; d.col.on = o < 0.5; };
   const OF = L2.f6.f7 && L2.f6.f7.doors.OF; if (OF) set(OF, P6.of ? 1 : 0);
@@ -16496,26 +16537,44 @@ async function p11Lever2() {
 async function p11Grab() {
   const K = p11K(), s = p11S(), H = K.heli; if (P11.st !== 'roof' || G.busy || !s) return; P11.st = 'grab'; G.busy = true; G.ctrl = false; HUD.hintOff();
   const c0 = cameraPose(), o = G.camOv = { x: c0.x, y: c0.y, z: c0.z, yaw: c0.yaw, pitch: c0.pitch, roll: 0 }, look = (x, y, z, k) => p8Look(o, x, y, z, k);
+  const RY = F11.RF.y, fdt = () => Math.min(0.05, G.dt || 0);
+  // where his claw holds you: a little in front of your eyes and under them (so you see it)
+  const hold = () => { const dx = s.x - o.x, dz = s.z - o.z, d = Math.hypot(dx, dz) || 1; return [o.x + dx / d * 0.62, o.y - 0.3, o.z + dz / d * 0.62]; };
   try {
-    // a crash behind you: he burst out of the door
-    AUD.crash(); G.shake = 0.9; const fx = -Math.sin(o.yaw), fz = -Math.cos(o.yaw);
-    Object.assign(s, { x: o.x - fx * 2.0, z: o.z - fz * 2.0, y: F11.RF.y, vis: true, anim: 'Syringeon_Run', stab: 0, raise: 0, grab: 0 }); s.yaw = Math.atan2(o.x - s.x, o.z - s.z);
-    // he grabs you, lifts you up to his face
-    await tween(0.35, k => { s.grab = k; p11SyrPose(s, 1 / 60); o.yaw = angLerp(o.yaw, o.yaw + Math.PI, 0.18); }, t => t);
-    s.anim = 'Syringeon_Idle'; const fy = s.y + 2.75, hx = s.x + Math.sin(s.yaw) * 1.75, hz = s.z + Math.cos(s.yaw) * 1.75;
-    P11.music = 'rooftop'; p6Music('rooftop');
-    await tween(0.8, k => { o.x = lerp(o.x, hx, 0.15); o.z = lerp(o.z, hz, 0.15); o.y = lerp(o.y, fy, 0.12); look(s.x, s.y + 2.95, s.z, 0.2); s.grab = 1; p11SyrPose(s, 1 / 60); G.shake = Math.max(G.shake, 0.3); });
+    // a crash behind you: he burst out of the door — and he RUNS at you
+    AUD.crash(); G.shake = 0.9; const DX = F6.X + F11.RD.x, DZ = F6.Z + F11.RF.z0 + 0.8; let ux = DX - o.x, uz = DZ - o.z; const dd = Math.hypot(ux, uz) || 1; ux /= dd; uz /= dd; const D0 = Math.max(4.5, Math.min(dd, 8.5));
+    Object.assign(s, { x: o.x + ux * D0, z: o.z + uz * D0, y: RY, vis: true, anim: 'Syringeon_Run', at: 0, rate: 1.35, loop: true, stab: 0, raise: 0, grab: 0, look: 0, hYaw: 0, hRoll: 0, bend: 0, swordW: 0, reachW: 0, open: 0, arm: 1.4, pole: [0.5, -1, 0.15] }); s.yaw = Math.atan2(o.x - s.x, o.z - s.z);
+    if (AUD.ac) AUD.roar(0.8, 1.3); G.fov = (74) * D2R; let T = 0;
+    // you spin round: he is coming, his CLAW stretching out to you, opening wide
+    await until(() => { const dt = fdt(); T += dt; const dx = o.x - s.x, dz = o.z - s.z, d = Math.hypot(dx, dz) || 1, stop = 1.75;
+      if (d > stop) { const st = Math.min(7.5 * dt, d - stop); s.x += dx / d * st; s.z += dz / d * st; } s.yaw = Math.atan2(dx, dz);
+      const k = clamp(1 - (d - stop) / Math.max(0.1, D0 - stop), 0, 1); s.reachW = smooth(k * 1.6); s.open = Math.min(1.3, k * 2.4); s.reachP = hold(); s.bend = 0.25 * k; p11SyrPose(s, dt);
+      const tip = p11ClawTip(s); look(lerp(s.x, tip[0], k * 0.75), lerp(s.y + 2.6, tip[1], k * 0.75), lerp(s.z, tip[2], k * 0.75), T < 0.35 ? 0.2 : 0.3); G.fov = (lerp(74, 60, k)) * D2R;
+      if (Math.random() < dt * 6) AUD.foot(1.1, true);
+      return (d <= stop + 0.02 && T > 0.5) || T > 3; });
+    // SNAP — the claw shuts on you
+    AUD.clamp(1.4); G.shake = 1.5; HUD.flash(0.55, 0.22, '#2a0000'); G.fov = (70) * D2R;
+    P11.music = 'rooftop'; p6Music('rooftop'); s.anim = 'Syringeon_Idle'; s.rate = 1;
+    await tween(0.16, k => { s.open = lerp(1.3, -0.08, k); s.reachP = hold(); p11SyrPose(s, fdt()); }, t => t);
+    // he lifts you up to his face
+    const fy = s.y + 2.6, hx = s.x + Math.sin(s.yaw) * 1.8, hz = s.z + Math.cos(s.yaw) * 1.8;
+    await tween(0.75, k => { o.x = lerp(o.x, hx, 0.16); o.z = lerp(o.z, hz, 0.16); o.y = lerp(o.y, fy, 0.14); o.roll = Math.sin(k * 7) * 0.08 * (1 - k); s.reachP = hold(); s.bend = 0.25 * (1 - k); p11SyrPose(s, fdt()); look(s.x, s.y + 2.75, s.z, 0.2); G.shake = Math.max(G.shake, 0.3); });
     s.anim = 'Syringeon_Jumpscare_New_New'; s.at = 1.0; s.loop = false; if (AUD.ac) AUD.roar(0.75, 1.5); G.shake = 1.2;
-    await tween(1.5, k => { look(s.x, s.y + 2.95, s.z, 0.25); p11SyrPose(s, 1 / 60); });
-    // … and THROWS you, toward the helicopter
-    s.loop = true; const ax = o.x, ay = o.y, az = o.z, tx = H.x - Math.sin(H.yaw + 1.2) * 0, dx = H.x - ax, dz = H.z - az, dl = Math.hypot(dx, dz) || 1, land = Math.min(dl - 6.5, 13), bx = ax + dx / dl * land, bz = az + dz / dl * land;
-    AUD.whoosh(1.2); if (AUD.ac) AUD.noise(1.2, 0.5, 'bandpass', 400, 1600, 0.8);
-    await tween(1.25, k => { o.x = lerp(ax, bx, k); o.z = lerp(az, bz, k); o.y = lerp(ay, F11.RF.y + 0.5, k) + Math.sin(k * Math.PI) * 3.2; o.roll = Math.sin(k * Math.PI * 2) * 0.8 + k * 0.3; o.pitch = 0.6 - k * 1.2; o.yaw += 0.04; s.grab = 1 - k; p11SyrPose(s, 1 / 60); }, t => t);
-    AUD.thud(1.4); AUD.bang(0.7); G.shake = 1.2; HUD.flash(0.6, 0.35, '#000');
-    await tween(0.9, k => { o.y = lerp(o.y, F11.RF.y + 0.35, 0.2); o.roll = lerp(o.roll, 0.4, 0.1); look(s.x, s.y + 2, s.z, 0.05); });
-    await tween(0.9, k => { o.y = lerp(F11.RF.y + 0.35, F11.RF.y + c0.y - c0.y + 0.8, k); o.roll = lerp(o.roll, 0, 0.15); look(H.x, H.y + 1.6, H.z, 0.08); });
-  } finally { if (G.camOv === o) { placePlayer(o.x, o.z, o.yaw); G.p.y = F11.RF.y; G.p.pitch = 0; } G.camOv = null; G.busy = false; G.ctrl = true; }
-  P11.st = 'roofrun'; s.anim = 'Syringeon_Run'; P11.trail = [[s.x, s.z], [G.p.x, G.p.z]]; P11.ti = 1; P11.chaseT = -0.9; P6.thrown = 1;
+    await tween(1.4, k => { s.reachP = hold(); p11SyrPose(s, fdt()); look(s.x, s.y + 2.8, s.z, 0.25); o.roll = Math.sin(G.clock * 9) * 0.03; });
+    // the swing: he winds you back… and THROWS you, toward the helicopter
+    s.loop = true; s.anim = 'Syringeon_Idle'; const a0 = Math.atan2(o.x - s.x, o.z - s.z), aH = Math.atan2(H.x - s.x, H.z - s.z), dA = ((aH - a0) % (Math.PI * 2) + Math.PI * 3) % (Math.PI * 2) - Math.PI;
+    const side = dA > 0 ? -1 : 1, aBack = a0 + side * 1.0, R0 = Math.hypot(o.x - s.x, o.z - s.z);
+    AUD.whoosh(0.5); await tween(0.42, k => { const a = lerp(a0, aBack, smooth(k)); o.x = s.x + Math.sin(a) * R0; o.z = s.z + Math.cos(a) * R0; o.y = lerp(fy, fy - 0.3, k); s.reachP = hold(); p11SyrPose(s, fdt()); look(s.x, s.y + 2.6, s.z, 0.3); o.roll = -side * 0.25 * k; });
+    const aRel = a0 + dA; AUD.whoosh(0.6);
+    await tween(0.2, k => { const a = lerp(aBack, aRel, k * k); o.x = s.x + Math.sin(a) * R0; o.z = s.z + Math.cos(a) * R0; o.y = fy - 0.3 + k * 0.5; s.reachP = hold(); s.open = k > 0.6 ? 1.2 : -0.08; p11SyrPose(s, fdt()); look(H.x, H.y + 1.2, H.z, 0.35); o.roll = side * 0.4 * k; }, t => t);
+    const ax = o.x, ay = o.y, az = o.z, ex = H.x - ax, ez = H.z - az, el = Math.hypot(ex, ez) || 1, land = Math.max(2, Math.min(el - 6.5, 13)), bx = ax + ex / el * land, bz = az + ez / el * land;
+    AUD.whoosh(1.2); if (AUD.ac) AUD.noise(1.2, 0.5, 'bandpass', 400, 1600, 0.8); s.open = 1.2;
+    await tween(1.15, k => { o.x = lerp(ax, bx, k); o.z = lerp(az, bz, k); o.y = lerp(ay, RY + 0.5, k) + Math.sin(k * Math.PI) * 2.6; o.roll = side * (0.4 + Math.sin(k * Math.PI * 2) * 0.5) * (1 - k) + k * 0.3; o.pitch = 0.4 - k * 1.0; o.yaw += 0.03 * side; s.reachW = Math.max(0, 1 - k * 2.5); p11SyrPose(s, fdt()); }, t => t);
+    AUD.thud(1.4); AUD.bang(0.7); G.shake = 1.2; HUD.flash(0.6, 0.35, '#000'); s.reachW = 0; s.open = 0; s.arm = 1;
+    await tween(0.9, k => { o.y = lerp(o.y, RY + 0.35, 0.2); o.roll = lerp(o.roll, 0.4, 0.1); look(s.x, s.y + 2, s.z, 0.05); G.fov = (lerp(70, 82, k)) * D2R; });
+    await tween(0.9, k => { o.y = lerp(RY + 0.35, RY + 0.8, k); o.roll = lerp(o.roll, 0, 0.15); look(H.x, H.y + 1.6, H.z, 0.08); });
+  } finally { if (G.camOv === o) { placePlayer(o.x, o.z, o.yaw); G.p.y = F11.RF.y; G.p.pitch = 0; } G.camOv = null; G.busy = false; G.ctrl = true; G.fov = 74 * D2R; p11SyrClear(s); }
+  P11.st = 'roofrun'; s.anim = 'Syringeon_Run'; s.rate = 1; P11.trail = [[s.x, s.z], [G.p.x, G.p.z]]; P11.ti = 1; P11.chaseT = -0.9; P6.thrown = 1;
   HUD.hint('GET IN THE HELICOPTER!', 5);
 }
 function p11RoofChase(dt) { // on the roof he just runs at you
@@ -16668,7 +16727,7 @@ function p11Fx(cam, t, beams, glows) {
 }
 // board the helicopter → the flight (story21)
 async function p11Board() { if (P11.st !== 'roofrun') return; P11.st = 'board'; if (typeof p12Flight === 'function') await p12Flight(); }
-if (window.__pp) window.__pp.P11 = { P11, p11Letter, p11ChaseStart, p11Lever1, p11LiftUp, p11OnTop, p11Lever2, p11Grab, p11Board, p11OpenOffice, p11Respawn, p11SyrMake, p11Ready, p11Dada };
+if (window.__pp) window.__pp.P11 = { P11, p11Letter, p11ChaseStart, p11Lever1, p11LiftUp, p11OnTop, p11Lever2, p11Grab, p11Board, p11OpenOffice, p11Respawn, p11SyrMake, p11Ready, p11Dada, p11S, p11SyrPose, p11SyrDraw, p11SyrM, p11DadaPose, p11DadaDraw, rigReach, rigAim };
 
 /* ===================== PART 3: THE ISLAND (after the fall) — and the sky and the sea around the roof =====================
    A tropical island in the middle of the ocean: a sandy beach all around, palms (the date palm model) and big trees, rocks, a little hill;
@@ -16811,7 +16870,7 @@ function buildF12(H) {
    A Givanium citizen lives in a hut: bring him 10 COCONUTS → the GREEN CARD → the door in the ground on the hill → (to be continued). */
 const P12 = { st: 'off', music: null, heli: null, boom: null, debris: [], shards: [], fire: [], cit: null, hint: {}, scanning: 0 };
 function p12K() { return L2.f6 && L2.f6.f12; }
-function p12Leave() { P12.music = null; P12.st = 'off'; P12.heli = null; G.fov = null; const h = $g('p12hud'); if (h) h.classList.remove('on'); if (P12.wave) { try { P12.wave.stop(); } catch (e) { } P12.wave = null; } }
+function p12Leave() { P12.music = null; P12.st = 'off'; P12.heli = null; G.fov = 74 * D2R; const h = $g('p12hud'); if (h) h.classList.remove('on'); if (P12.wave) { try { P12.wave.stop(); } catch (e) { } P12.wave = null; } }
 function p12Hud() { let h = $g('p12hud'); if (!h) { h = document.createElement('div'); h.id = 'p12hud'; h.innerHTML = '<span></span><b></b>'; $g('game').appendChild(h); } const n = p12Count(); h.querySelector('span').textContent = tr('COCONUTS'); h.querySelector('b').textContent = n + ' / ' + ISL12.N; h.classList.toggle('on', !!(P6.on && P6.isl && P6.gc === 0)); }
 function p12Count() { let n = 0; for (let i = 0; i < ISL12.N; i++) if (P6.cn & (1 << i)) n++; return n; }
 
@@ -16836,6 +16895,61 @@ function p12SunFx(cam, glows) { const K = p12K(); if (!K) return; const sd = K.s
   // sparkles on the sea toward the sun
   if (cam.y < 80) { const hx = sd[0], hz = sd[2], hl = Math.hypot(hx, hz), ux = hx / hl, uz = hz / hl, t = G.clock; for (let i = 0; i < 80; i++) { const d = 8 + Math.pow(hash1(i * 7.1), 0.7) * 260, j = (hash1(i * 3.3 + 1) - 0.5) * d * 0.14, fl = hash1(i * 1.7 + Math.floor(t * 9 + i)); if (fl < 0.55) continue; const x = cam.x + ux * d - uz * j, z = cam.z + uz * d + ux * j; if (f12Ground(x, z) > -0.3 && x < -6000) continue; glows.push({ x, y: 0.05, z, sx: 0.18 + d * 0.006, col: [1, 0.95, 0.8, (fl - 0.55) * 2] }); } } }
 
+/* ---------- the fight in the sky: its moves, second by second (ft = 0: Sir Dadadoo crashes into him) ----------
+   every track: [time, value]… (smooth from one to the next); positions are where their MIDDLES are, in front of you: u = across, y = up, v = away from you */
+const P12FIGHT = {
+  su: [[-9, -1.3], [0, -1.3], [0.35, -2.9], [0.9, -2.7], [1.3, -1.55], [1.95, -1.5], [2.12, -1.0], [2.4, -1.05], [2.55, -1.1], [2.62, -1.45], [2.85, -1.35], [2.92, -1.65], [3.15, -1.3], [3.85, -1.3], [4.5, -2.0], [4.9, -1.45], [4.95, -1.45], [6.2, -3.6]],
+  sy: [[-9, 0], [0, 0], [0.35, 0.4], [1.3, 0], [3.85, 0], [4.5, 1.5], [4.9, 1.0], [4.95, 1.0], [6.2, -6.5]],
+  sv: [[-9, 0], [0, 0], [0.35, 0.6], [1.3, 0], [3.85, 0], [4.5, 0.6], [4.95, 0.3], [6.2, 2.2]],
+  sPitch: [[-9, 0], [0, 0], [0.9, -6.283], [3.85, -6.283], [4.7, -12.566], [4.95, -12.566], [6.2, -9.2]],
+  sHyaw: [[-9, 0], [2.55, 0], [2.6, 1.0], [2.82, 0.15], [2.85, 0.15], [2.9, -1.0], [3.2, 0]],
+  sLook: [[-9, 0], [3.85, 0], [3.92, -0.9], [4.5, -0.2], [4.95, 0], [5.0, 0.7], [5.8, 0.3]],
+  sBend: [[-9, 0], [0, 0], [0.05, 0.6], [0.5, 0.1], [0.9, 0]],
+  swW: [[-9, 0], [0.55, 0], [1.0, 1], [2.4, 1], [3.1, 0.4], [4.2, 0.25], [5.5, 0]],
+  cW: [[-9, 0], [2.95, 0], [3.12, 1], [3.4, 1], [3.65, 0]],
+  cO: [[-9, 0], [2.95, 0], [3.1, 1.3], [3.22, 1.3], [3.27, -0.08], [3.65, 0]],
+  du: [[-9, -0.25], [0, -0.25], [0.35, 0.6], [1.0, 0.95], [1.3, 0.2], [1.45, 0.35], [1.62, 0.45], [1.9, 0.3], [2.1, 0.25], [2.35, 0.0], [2.55, -0.15], [2.85, -0.3], [3.1, -0.2], [3.35, -0.15], [3.85, -0.35], [4.5, -1.1], [4.85, -1.25], [4.95, -1.05], [5.6, 0.4], [6.5, 0.8]],
+  dy: [[-9, 0.1], [0, 0.1], [0.35, -0.1], [1.3, 0.1], [1.42, 0.1], [1.52, -0.85], [1.62, -0.9], [1.9, 0.1], [3.1, 0.1], [3.3, -0.75], [3.5, -0.8], [3.85, 0.2], [4.5, 1.9], [4.85, 3.0], [4.95, 2.7], [5.6, 1.4], [6.5, 1.0]],
+  dv: [[-9, 0], [0, 0], [0.35, -0.3], [1.3, 0], [1.45, 0.3], [1.62, 0.5], [1.9, 0.1], [3.85, 0], [4.5, 0.6], [4.95, 0.3], [6, 0]],
+  dPitch: [[-9, 1.3], [0, 1.2], [0.35, 0.2], [1.3, 0.15], [1.45, -0.35], [1.62, -0.3], [1.9, 0.15], [2.45, 0.15], [2.55, 0.4], [2.65, 0.15], [2.85, 0.4], [3.0, 0.15], [3.3, 0.55], [3.5, 0.6], [3.85, -0.35], [4.3, 0], [4.8, -0.4], [4.95, 0.8], [5.3, 0.3], [6, 0]],
+  dRoll: [[-9, 0], [1.42, 0], [1.68, 6.283], [9, 6.283]],
+  dTwist: [[-9, 0], [2.35, 0], [2.45, -0.5], [2.55, 0.45], [2.65, 0.3], [2.75, 0.45], [2.85, -0.45], [3.0, -0.2], [3.2, 0]],
+  dJaw: [[-9, 0], [2.45, 0], [2.55, 0.4], [2.9, 0.1], [3.7, 0], [3.85, 0.5], [4.3, 0.1], [4.85, 0.2], [4.95, 0.6], [5.5, 0]],
+  dW: [[-9, 0], [-0.6, 0], [-0.4, 1], [5.6, 1], [6.3, 0]],
+  // his fists: where they go (a third '1' = straight there, fast: a punch)
+  armR: [[-0.45, 'ram'], [0.0, 'ram'], [0.35, 'guard'], [2.35, 'guard'], [2.45, 'wind'], [2.55, 'head', 1], [2.63, 'head'], [2.8, 'guard'], [3.45, 'guard'], [3.62, 'low'], [3.85, 'chin', 1], [4.05, 'over'], [4.3, 'guard'], [4.55, 'up'], [4.85, 'up'], [4.95, 'head', 1], [5.1, 'down'], [5.5, 'guard']],
+  armL: [[-0.45, 'ram'], [0.0, 'ram'], [0.35, 'guard'], [1.98, 'guard'], [2.12, 'swmid', 1], [2.3, 'defl'], [2.5, 'guard'], [2.65, 'wind'], [2.75, 'wind'], [2.85, 'head', 1], [2.93, 'head'], [3.1, 'guard'], [4.55, 'up'], [4.85, 'up'], [4.95, 'head', 1], [5.1, 'down'], [5.5, 'guard']],
+  // slow motion: [from, to, speed]
+  slow: [[1.36, 1.66, 0.3], [3.7, 4.05, 0.2], [4.86, 5.05, 0.35]]
+};
+function p12Trk(T, t) { if (t <= T[0][0]) return T[0][1]; for (let i = 1; i < T.length; i++) if (t < T[i][0]) { const a = T[i - 1], b = T[i], k = (t - a[0]) / (b[0] - a[0]); return lerp(a[1], b[1], k * k * (3 - 2 * k)); } return T[T.length - 1][1]; }
+function p12SlowAmt(ft) { let m = 0; for (const w of P12FIGHT.slow) { const r = 0.05, k = ft < w[0] - r || ft > w[1] + r ? 0 : ft < w[0] ? (ft - w[0] + r) / r : ft > w[1] ? (w[1] + r - ft) / r : 1; m = Math.max(m, smooth(k) * (1 - w[2]) / 0.8); } return Math.min(1, m); }
+function p12Slow(ft) { let s = 1; for (const w of P12FIGHT.slow) { const r = 0.05, k = ft < w[0] - r || ft > w[1] + r ? 0 : ft < w[0] ? (ft - w[0] + r) / r : ft > w[1] ? (w[1] + r - ft) / r : 1; s = Math.min(s, lerp(1, w[2], smooth(k))); } return s; }
+function lerpV(a, b, k) { return [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)]; }
+function nrm(v) { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }
+// a HIT: a flash and rays, where it hit (it falls along with you)
+function p12Hit(at, s) { const o = P12.fo; if (!o || !at) return; const rays = []; for (let i = 0; i < 12; i++) { const a = Math.random() * 6.283, b = Math.acos(Math.random() * 2 - 1); rays.push([Math.sin(b) * Math.cos(a), Math.cos(b), Math.sin(b) * Math.sin(a), 0.6 + Math.random() * 0.8]); }
+  P12.fx.push({ r: [at[0] - o.x, at[1] - o.y, at[2] - o.z], t0: G.clock, s, rays }); for (let i = 0; i < 10 * s; i++) P12.sparks.push({ r: [at[0] - o.x, at[1] - o.y, at[2] - o.z], v: [(Math.random() - 0.5) * 9, (Math.random() - 0.3) * 8, (Math.random() - 0.5) * 9], t: 0, T: 0.3 + Math.random() * 0.4, c: [1, 0.85, 0.5] }); }
+function p12Clang(at) { const o = P12.fo; if (!o || !at) return; AUD.clink(1.6); AUD.tone(1250, 1180, 0.7, 'square', 0.07, 0, true); AUD.noise(0.25, 0.45, 'bandpass', 4200, 2600, 2, 0, true); AUD.bang(0.35);
+  P12.fx.push({ r: [at[0] - o.x, at[1] - o.y, at[2] - o.z], t0: G.clock, s: 0.6, rays: [] }); for (let i = 0; i < 34; i++) P12.sparks.push({ r: [at[0] - o.x, at[1] - o.y, at[2] - o.z], v: [(Math.random() - 0.5) * 12, (Math.random() - 0.1) * 10, (Math.random() - 0.5) * 12], t: 0, T: 0.4 + Math.random() * 0.6, c: [1, 0.6, 0.2] }); }
+function p12Punch(g) { AUD.thud(1.1 * g); AUD.noise(0.09, 0.7 * g, 'highpass', 1800, 900, 1, 0, true); AUD.bang(0.5 * g); }
+// Sir Dadadoo in the fight: his arms go where they are told (fists), his body twists, his beak opens
+function p12DadaFight(Dd, t) {
+  const d = p11Dada(); if (!d) return; const r = d.rig, b = d.b, HH = Dd.H || 3.4, sc = HH / d.hi;
+  if (!d.fing) { const ni = MON.models.dadadoo.nameIdx; d.fing = Object.keys(ni).filter(k => /^Finger\d[LR]\d_/.test(k) && !/end/.test(k)).map(k => ni[k]); r.restore(); r.anim('Sir_Dadadoo_Idle', 0); r.update(); const sR = Math.sign(r.world[b.aR1][12] - r.world[b.chest][12]) || 1; d.poleR = [sR * 0.8, -1, -0.5]; d.poleL = [-sR * 0.8, -1, -0.5]; }
+  const M = Dd.M = M4.mul(M4.place(Dd.x, Dd.y, Dd.z, Dd.yaw, Dd.pitch, Dd.roll, 1), M4.place(0, -d.lo * sc - HH / 2, 0, 0, 0, 0, sc));
+  r.restore(); r.anim('Sir_Dadadoo_Idle', t); if (Dd.armS && Dd.armS !== 1) for (const n of [b.aR1, b.aL1]) { const i = n * 3; r.s[i] *= Dd.armS; r.s[i + 1] *= Dd.armS; r.s[i + 2] *= Dd.armS; }
+  if (Dd.pose === 'dive') { r.rot(b.aL1, 0, 0, 1, 1.4); r.rot(b.aR1, 0, 0, 1, -1.4); r.rot(b.head, 1, 0, 0, 0.4); }
+  if (Dd.twist) r.rot(b.chest, 0, 1, 0, Dd.twist); if (Dd.jaw) r.rot(b.jaw, 1, 0, 0, Dd.jaw);
+  if (Dd.fist) for (const f of d.fing) rigTurn(r, f, 1, 0, 0, Dd.fist * P12.FIST);
+  if ((Dd.rW > 0 && Dd.rP) || (Dd.lW > 0 && Dd.lP)) { const Mi = M4.inv(M);
+    if (Dd.rW > 0 && Dd.rP) rigReach(r, b.aR1, b.aR2, -1, M4.xform(Mi, Dd.rP[0], Dd.rP[1], Dd.rP[2]), Dd.rW, d.poleR, 112);
+    if (Dd.lW > 0 && Dd.lP) rigReach(r, b.aL1, b.aL2, -1, M4.xform(Mi, Dd.lP[0], Dd.lP[1], Dd.lP[2]), Dd.lW, d.poleL, 112); }
+  r.update(); const wp = (n, y) => M4.xform(M4.mul(M, r.world[n]), 0, y, 0);
+  Dd.shR = wp(b.aR1, 0); Dd.shL = wp(b.aL1, 0); Dd.head = wp(b.head, 40); Dd.chest = wp(b.chest, 40);
+}
+P12.FIST = 1.1;
+
 /* ---------- the flight ---------- */
 function p12HeliAt(T) { const I = ISL12, x0 = I.X + 760, z0 = I.Z + 420, dx = I.X + 40 - x0, dz = I.Z - 10 - z0, L = Math.hypot(dx, dz), v = 38, k = Math.min(1, T * v / L); return { x: x0 + dx * k, y: 245 + Math.sin(T * 0.5) * 2, z: z0 + dz * k, yaw: Math.atan2(dx, dz), pitch: 0.08, roll: Math.sin(T * 0.37) * 0.04, vx: dx / L * v, vz: dz / L * v }; }
 function p12Local(H, lx, ly, lz) { return M4.xform(p11HeliM(H), lx, ly, lz); }
@@ -16851,7 +16965,7 @@ async function p12Flight() {
     AUD.clamp(1.2); G.shake = 0.6; s.vis = false; HUD.fade(1, 0.6); await sleep(0.7);
     /* -- 2. far away: over the ocean -- */
     P11.st = 'off'; P11.music = null; P12.music = 'rooftop'; P12.st = 'fly'; P12.T = 0; const W = I.WAKE; placePlayer(I.X + W[0], I.Z + W[1], W[2]); G.camOv = o; G.p.y = f12Ground(G.p.x, G.p.z); H0.lift = 0; H0.pitch = 0; // (placePlayer drops the camera: take it back)
-    P12.heli = Object.assign(p12HeliAt(0), { pilotPose: 'fly' }); const Hh = P12.heli, step = dt => { P12.T += dt; Object.assign(Hh, p12HeliAt(P12.T)); P11.heli.rot += dt * 24; P11.heli.tail += dt * 70; };
+    P12.heli = Object.assign(p12HeliAt(0), { pilotPose: 'fly' }); const Hh = P12.heli, step = dt => { P12.T += dt; const L = P12.lost; if (L) { L.t += dt; const k = Math.exp(-dt * 0.45); L.vx *= k; L.vz *= k; L.vy = Math.max(-5, L.vy - dt * 1.5); Hh.x += L.vx * dt; Hh.z += L.vz * dt; Hh.y += L.vy * dt; Hh.yaw += dt * Math.min(2.2, L.t * 0.7); Hh.roll = Math.sin(L.t * 1.3) * 0.3; Hh.pitch = 0.1 + Math.min(0.4, L.t * 0.04); } else Object.assign(Hh, p12HeliAt(P12.T)); P11.heli.rot += dt * 24; P11.heli.tail += dt * 70; }; P12.lost = null; // (no pilot: it spins, slows down, sinks)
     let last = G.clock; const tick = () => { const dt = Math.min(0.05, G.clock - last); last = G.clock; step(dt); return dt; };
     HUD.fade(0, 1.2);
     // outside: beside it, the sun, the clouds
@@ -16863,41 +16977,107 @@ async function p12Flight() {
     if (AUD.ac) { AUD.scrape(1.4); setTimeout(() => AUD.bang(0.6), 700); setTimeout(() => AUD.bang(0.7), 1300); } P12.music = null; AUD.stopMusic('rooftop', 2.0);
     await tween(2.4, k => { tick(); const p = seat(), w = p12Local(Hh, 1.38, 2.2, 2.2); o.x = p[0]; o.y = p[1]; o.z = p[2]; look(w[0], w[1], w[2], 0.06); G.shake = 0.1 + k * 0.2; }, t => t);
     // his face at the window — the glass cracks — breaks
-    s.vis = true; s.anim = 'Syringeon_Idle'; s.loop = true; P12.hang = 1;
+    s.vis = true; s.anim = 'Syringeon_Idle'; s.loop = true; s.rate = 1; p11SyrClear(s); P12.hang = 1; P12.lunge = 0; P12.out = 0;
     await tween(0.9, k => { tick(); const p = seat(), w = p12Local(Hh, 1.38, 2.2, 2.2); o.x = p[0]; o.y = p[1]; o.z = p[2]; look(w[0], w[1], w[2], 0.2); P12.crack = k; }, t => t);
     AUD.crash(); if (AUD.ac) { for (let i = 0; i < 8; i++) AUD.tone(2400 + Math.random() * 3000, 1800, 0.3 + Math.random() * 0.4, 'triangle', 0.12, i * 0.03, true); AUD.noise(1.6, 0.6, 'bandpass', 600, 2400, 0.6, 0.05, true); AUD.roar(0.7, 1.4); }
     G.shake = 1.4; P12.crack = 2; { const w = p12Local(Hh, 1.35, 2.2, 2.2); for (let i = 0; i < 60; i++) P12.shards.push({ x: w[0], y: w[1], z: w[2], vx: (Math.random() - 0.5) * 6, vy: (Math.random() - 0.3) * 4, vz: (Math.random() - 0.5) * 6, t: 0, T: 0.6 + Math.random() * 0.8, s: 0.03 + Math.random() * 0.05 }); }
     p11Loop('wind', 0.5, 1);
-    await tween(0.9, k => { tick(); const p = seat(), w = p12Local(Hh, 1.7, 2.3, 2.2); o.x = lerp(p[0], w[0], k * 0.6); o.y = p[1]; o.z = lerp(p[2], w[2], k * 0.6); look(w[0], w[1] + 0.3, w[2], 0.2); s.grab = k; }, t => t);
-    /* -- 3. he pulls you out: you fall -- */
-    P12.hang = 0; P12.cabinL = null; HUD.flash(0.5, 0.3, '#fff'); AUD.whoosh(1.4);
-    const F = P12.fall = { t: 0, T: 15.5, x0: o.x, y0: o.y, z0: o.z, vx: Hh.vx, vz: Hh.vz, tx: I.X + W[0], tz: I.Z + W[1], ty: f12Ground(I.X + W[0], I.Z + W[1]) + 0.4 };
+    // he pushes in through the broken window: his CLAW stretches in for you, opening wide…
+    Object.assign(s, { arm: 1.55, pole: [0.5, -1, 0.1] }); if (AUD.ac) AUD.roar(0.72, 1.4);
+    const holdW = () => { const h = p11SyrHead(s), dx = h[0] - o.x, dy = h[1] - o.y, dz = h[2] - o.z, d = Math.hypot(dx, dy, dz) || 1; return [o.x + dx / d * 0.6, o.y - 0.27, o.z + dz / d * 0.6]; };
+    const back = () => { const p = seat(), q = p12Local(Hh, -0.55, 1.42, 1.0), e = P12.recoil || 0; return [lerp(p[0], q[0], e), lerp(p[1], q[1], e), lerp(p[2], q[2], e)]; };
+    await tween(1.1, k => { tick(); const e = smooth(k); P12.recoil = e; const c = back(); o.x = c[0]; o.y = c[1]; o.z = c[2]; P12.lunge = e; s.reachW = smooth(Math.min(1, k * 1.5)); s.open = Math.min(1.3, k * 2.6); s.reachP = holdW(); s.poleP = p12Local(Hh, 1.6, 2.3, 2.2);
+      const tip = p11ClawTip(s), w = p12Local(Hh, 1.38, 2.25, 2.2); look(lerp(w[0], tip[0], e * 0.7), lerp(w[1], tip[1], e * 0.7), lerp(w[2], tip[2], e * 0.7), 0.25); G.fov = (lerp(82, 64, e)) * D2R; G.shake = Math.max(G.shake, 0.15); }, t => t);
+    // SNAP — it has you
+    AUD.clamp(1.5); G.shake = 1.6; HUD.flash(0.5, 0.2, '#2a0000');
+    await tween(0.35, k => { tick(); const c = back(); o.x = c[0]; o.y = c[1]; o.z = c[2]; s.open = lerp(1.3, -0.08, Math.min(1, k * 4)); s.reachP = holdW(); const h = p11SyrHead(s); look(h[0], h[1], h[2], 0.2); }, t => t);
+    // …and YANKS you out through the window
+    AUD.whoosh(1.0); { const a = back(); await tween(0.55, k => { tick(); const e = k * k, wn = p12Local(Hh, 1.38, 2.1, 2.15), ou = p12Local(Hh, 2.7, 1.6, 2.6), q = e < 0.55 ? e / 0.55 : (e - 0.55) / 0.45, A = e < 0.55 ? a : wn, B = e < 0.55 ? wn : ou;
+      o.x = lerp(A[0], B[0], q); o.y = lerp(A[1], B[1], q); o.z = lerp(A[2], B[2], q); P12.out = e; if (e > 0.5) s.poleP = null; P12.lunge = 1 - e; s.reachP = holdW(); const h = p11SyrHead(s); look(h[0], h[1], h[2], 0.3); o.roll = e * 0.6; G.fov = (lerp(64, 80, e)) * D2R; }, t => t); }
+    /* -- 3. you fall — he lets you go — SIR DADADOO comes for him: THE FIGHT -- */
+    P12.hang = 0; P12.lunge = 0; P12.out = 0; P12.recoil = 0; P12.cabinL = null; HUD.flash(0.5, 0.3, '#fff'); AUD.whoosh(1.4);
+    const F = P12.fall = { t: 0, T: 17.2, x0: o.x, y0: o.y, z0: o.z, vx: Hh.vx, vz: Hh.vz, tx: I.X + W[0], tz: I.Z + W[1], ty: f12Ground(I.X + W[0], I.Z + W[1]) + 0.4 };
     const fpos = t => { const k = t / F.T, e = k * k * (3 - 2 * k), y = F.y0 - (F.y0 - F.ty) * Math.pow(k, 2.1), drift = Math.min(t, 2.5) * 0.6; return [lerp(F.x0 + F.vx * drift, F.tx, e), y, lerp(F.z0 + F.vz * drift, F.tz, e)]; };
-    const D = p11Dada(); P12.dada = { x: Hh.x, y: Hh.y, z: Hh.z, yaw: 0, pitch: 0, roll: 0, vis: false, pose: 'dive' }; G.fov = 82;
+    p11Dada(); const Dd = P12.dada = { x: Hh.x, y: Hh.y, z: Hh.z, yaw: 0, pitch: 0, roll: 0, vis: false, pose: 'dive', M: null, rW: 0, lW: 0 }; G.fov = (80) * D2R;
     P12.fallClouds = []; { const rc = rnd(77 + (G.clock * 10 | 0)); for (let i = 0; i < 18; i++) { const p = fpos(rc() * F.T * 0.75), a = rc() * 6.283, d = 45 + rc() * 90; P12.fallClouds.push({ x: p[0] + Math.cos(a) * d, y: p[1] - rc() * 30, z: p[2] + Math.sin(a) * d, s: 30 + rc() * 45, t: i % 3, a: 0.85 }); } }
-    let musOn = false, boomed = false;
+    P12.fo = o; P12.fx = []; P12.sparks = []; P12.trail = []; P12.stars = 0; P12.stop = 0; P12.kick = 0;
+    const FT0 = 4.4, ev = {}, TR = P12FIGHT, trk = p12Trk; let musOn = false, boomed = false, sHd = null, sCh = null, swMid = null, clawAt = null, thrustAt = null;
+    s.anim = 'Syringeon_Idle'; s.rate = 1; s.loop = true; s.arm = 1.25; s.pole = [0.5, -1, 0.3];
+    const once = (k, ft, te, fn) => { if (ft >= te && !ev[k]) { ev[k] = 1; fn(); } };
     await until(() => {
-      const dt = Math.min(0.05, G.dt || 1 / 60); F.t += dt; tick(); const t = F.t, p = fpos(t), sp = Math.min(1, t / 2);
+      const rdt = Math.min(0.05, G.dt || 0); let ts = 1; if (P12.stop > 0) { P12.stop -= rdt; ts = 0.02; } else ts = p12Slow(F.t - FT0);
+      const dt = rdt * ts; F.t += dt; tick(); const t = F.t, ft = t - FT0, p = fpos(t), sp = Math.min(1, t / 2);
       o.x = p[0]; o.y = p[1]; o.z = p[2]; p11Loop('wind', 0.45 + sp * 0.25, 1); if (P11.lsnd && P11.lsnd.heli) p11Loop('heli', Math.max(0.0001, 0.35 - t * 0.05), 1);
-      // Syringeon falls beside you (he lets you go after a moment)
-      const sa = 0.6 + t * 0.12, sr = t < 1.2 ? 1.8 : lerp(1.8, 7.5, smoothstep01((t - 1.2) / 1.1)) + Math.sin(t * 0.7) * 0.4; s.vis = true; s.anim = 'Syringeon_Idle'; s.x = o.x + Math.cos(sa) * sr; s.z = o.z + Math.sin(sa) * sr; s.y = o.y - 1.6 + Math.sin(t * 1.7) * 0.5; s.yaw = Math.atan2(o.x - s.x, o.z - s.z); s.pitch = 0.4 * Math.sin(t * 0.9); s.roll = 0.6 * Math.sin(t * 0.6); s.grab = t < 1.2 ? 1 : Math.max(0, 1 - (t - 1.2)); s.stab = 0;
-      // Sir Dadadoo jumps out of the helicopter (t 2.2) and dives down to you
-      const Dd = P12.dada; if (t > 2.2) { Dd.vis = true; if (!musOn) { musOn = true; P12.music = 'beakrun'; p6Music('beakrun'); HUD.big(tr('SIR DADADOO!'), 'green small', 1.6); }
-        const j = Math.min(1, (t - 2.2) / 2.6), hx = Hh.x, hy = Hh.y - 2, hz = Hh.z, px = -(s.z - o.z) / sr, pz = (s.x - o.x) / sr, tx = s.x + px * 2.2, ty = s.y + 0.4, tz = s.z + pz * 2.2; /* (beside him, as you see them) */ Dd.x = lerp(hx, tx, j * j * (3 - 2 * j)); Dd.y = lerp(hy, ty, j * j * (3 - 2 * j)); Dd.z = lerp(hz, tz, j * j * (3 - 2 * j)); Dd.pose = j < 1 ? 'dive' : 'punch'; Dd.yaw = Math.atan2(s.x - Dd.x, s.z - Dd.z); Dd.pitch = j < 1 ? 1.2 : 0.2; Dd.roll = 0.3 * Math.sin(t * 2); }
-      // the fight: he stabs at Dadadoo — Dadadoo hits him on the head
-      if (t > 4.8 && t < 11) { s.yaw = Math.atan2(Dd.x - s.x, Dd.z - s.z); const st = Math.max(0, Math.sin(t * 5.3)); s.stab = st; if (st > 0.97 && !P12.sw) { P12.sw = 1; AUD.whoosh(0.4); } if (st < 0.5) P12.sw = 0;
-        if (Math.sin(t * 9) > 0.96 && !P12.pu) { P12.pu = 1; AUD.bang(0.55); AUD.thud(0.7); G.shake = Math.max(G.shake, 0.35); s.look = 0.5; P12.hit = 0.25; } if (Math.sin(t * 9) < 0.5) { P12.pu = 0; s.look = lerp(s.look || 0, 0, 0.2); }
-        if (Math.random() < dt * 0.6 && AUD.ac) AUD.roar(0.8 + Math.random() * 0.3, 0.6); }
-      // the camera: at them, then UP (the helicopter explodes), then DOWN (the island)
-      const hb = [Hh.x, Hh.y, Hh.z];
-      if (t < 2.4) look(Hh.x, Hh.y, Hh.z, 0.08); else if (t < 4.6) look(Dd.x, Dd.y + 1.5, Dd.z, 0.3); else if (t < 9.2) look((s.x + Dd.x) / 2, (s.y + Dd.y) / 2 + 1.5, (s.z + Dd.z) / 2, 0.12); else if (t < 11.6) look(hb[0], hb[1], hb[2], 0.12); else look(ISL12.X + 10, 0, ISL12.Z, 0.08);
-      o.roll = Math.sin(t * 0.8) * 0.25 + (t > 11.6 ? 0 : 0); G.shake = Math.max(G.shake, 0.08 + sp * 0.06);
-      if (t > 9.4 && !boomed) { boomed = true; p12HeliBoom(); }
+      // the fight happens in front of you, falling with you
+      const sa = 0.55 + t * 0.05, dx = Math.cos(sa), dz = Math.sin(sa), ux = -dz, uz = dx, cx = o.x + dx * 5.6, cy = o.y - 1.2, cz = o.z + dz * 5.6;
+      const FP = (u, y, v) => [cx + ux * u + dx * v, cy + y, cz + uz * u + dz * v], up = [0, 1, 0], fS = [ux, 0, uz], add = (a, b, k) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
+      // SYRINGEON: holds you… lets you go… falls in front of you; then fights
+      const Sc = FP(trk(TR.su, ft) - 0.2, trk(TR.sy, ft), trk(TR.sv, ft) - 0.3), hk = smooth((t - 1.1) / 1.5), hp = [o.x + dx * 1.45, o.y - 1.05, o.z + dz * 1.45], C = [lerp(hp[0], Sc[0], hk), lerp(hp[1], Sc[1], hk), lerp(hp[2], Sc[2], hk)];
+      s.vis = true; s.x = C[0]; s.z = C[2]; s.y = C[1] - SYR_FOOT * s.s; s.yaw = angLerp(Math.atan2(-dx, -dz), Math.atan2(ux, uz), hk);
+      s.pitch = trk(TR.sPitch, ft) + (ft < 0 ? 0.25 * Math.sin(t * 1.3) : 0); s.roll = ft < 0 ? 0.3 * Math.sin(t * 0.9) : 0; s.hYaw = trk(TR.sHyaw, ft); s.look = trk(TR.sLook, ft); s.bend = trk(TR.sBend, ft);
+      if (t < 1.25) { s.reachW = 1; s.open = -0.08; s.reachP = [o.x + dx * 0.45, o.y - 0.38, o.z + dz * 0.45]; }
+      else if (t < 2.0) { s.open = 1.2; s.reachW = Math.max(0, 1 - (t - 1.25) / 0.6); if (!ev.let) { ev.let = 1; AUD.clamp(0.6); } }
+      else { s.reachW = trk(TR.cW, ft); s.open = trk(TR.cO, ft); if (ft > 3.0 && !clawAt && Dd.head) clawAt = Dd.head.slice(); if (clawAt) s.reachP = clawAt; }
+      // his sword: up… the slash… the thrust… knocked away
+      { const sh = add(C, up, 0.9), arc = th => [sh[0] + (fS[0] * Math.cos(th)) * 3, sh[1] + Math.sin(th) * 3, sh[2] + (fS[2] * Math.cos(th)) * 3], rest = add(add(C, fS, 1.6), up, -1.6), high = arc(2.0), defl = add(add(add(C, up, 3.4), fS, 1.6), [dx, 0, dz], 0.6);
+        let q = rest; const sg = (a, b) => clamp((ft - a) / (b - a), 0, 1);
+        if (ft < 1.0) q = lerpV(rest, high, smooth(sg(0.55, 1.0)));
+        else if (ft < 1.4) q = high;
+        else if (ft < 1.64) q = arc(lerp(2.0, -1.05, Math.pow(sg(1.4, 1.64), 1.6)));
+        else if (ft < 1.95) q = arc(lerp(-1.05, 0.15, smooth(sg(1.64, 1.95))));
+        else if (ft < 2.12) { if (!thrustAt && Dd.chest) thrustAt = Dd.chest.slice(); q = lerpV(arc(0.15), thrustAt || rest, Math.pow(sg(1.95, 2.12), 1.5)); }
+        else if (ft < 2.35) q = lerpV(thrustAt || rest, defl, smooth(sg(2.12, 2.35)));
+        else q = lerpV(defl, rest, smooth(sg(2.35, 3.1)));
+        s.swordW = trk(TR.swW, ft); s.swordP = q; }
+      p11SyrPose(s, dt); sHd = p11SyrHead(s); sCh = p11SyrChest(s); swMid = M4.xform(p11SwordM(s), 0, 2.6, 0);
+      if ((ft > 1.36 && ft < 1.75) || (ft > 1.93 && ft < 2.25)) { const tp = p11SwordTip(s); P12.trail.push({ r: [tp[0] - o.x, tp[1] - o.y, tp[2] - o.z], t: G.clock }); }
+      // SIR DADADOO jumps out of the helicopter (t 2.2) and dives at him; then the fight
+      if (t > 2.2) { Dd.vis = true; if (!musOn) { musOn = true; P12.music = 'beakrun'; p6Music('beakrun'); HUD.big(tr('SIR DADADOO!'), 'green small', 1.6); Hh.pilot = false; P12.lost = { t: 0, vx: Hh.vx, vz: Hh.vz, vy: 0 }; if (AUD.ac) AUD.whoosh(0.8); }
+        const Dc = FP(trk(TR.du, ft) + 0.45, trk(TR.dy, ft), trk(TR.dv, ft) + 1.1); Dd.H = 3.1; Dd.armS = ft > -0.6 ? 1.55 : 1;
+        if (ft < -0.35) { const j = clamp((t - 2.2) / (FT0 - 0.35 - 2.2), 0, 1), e = j * j, A = [Hh.x, Hh.y - 1.5, Hh.z], B = FP(trk(TR.du, 0) + 2.05, trk(TR.dy, 0) + 2.2, 1.5); Dd.x = lerp(A[0], B[0], e); Dd.y = lerp(A[1], B[1], e); Dd.z = lerp(A[2], B[2], e); Dd.pose = 'dive'; Dd.pitch = 1.3; Dd.rW = 0; Dd.lW = 0; }
+        else if (ft < 0) { const B = FP(trk(TR.du, 0) + 2.05, trk(TR.dy, 0) + 2.2, 1.5), j = (ft + 0.35) / 0.35; Dd.x = lerp(B[0], Dc[0], j); Dd.y = lerp(B[1], Dc[1], j); Dd.z = lerp(B[2], Dc[2], j); Dd.pose = 'fight'; Dd.pitch = 1.25; }
+        else { Dd.x = Dc[0]; Dd.y = Dc[1]; Dd.z = Dc[2]; Dd.pose = 'fight'; Dd.pitch = trk(TR.dPitch, ft); }
+        Dd.yaw = ft < 0 ? Math.atan2(C[0] - Dd.x, C[2] - Dd.z) : Math.atan2(-ux, -uz); Dd.roll = trk(TR.dRoll, ft); Dd.twist = trk(TR.dTwist, ft); Dd.jaw = trk(TR.dJaw, ft); Dd.fist = ft > -0.6 ? 1 : 0;
+        if (ft > -0.6 && Dd.shR && sHd) { const w = trk(TR.dW, ft), dc = [Dd.x, Dd.y, Dd.z], fD = nrm([C[0] - Dd.x, 0, C[2] - Dd.z]);
+          const pose = (nm, side) => { const sh = side === 'R' ? Dd.shR : Dd.shL, out = nrm([sh[0] - dc[0], 0, sh[2] - dc[2]]), te = nrm([sHd[0] - sh[0], sHd[1] - sh[1], sHd[2] - sh[2]]);
+            switch (nm) { case 'ram': return add(sCh, out, 0.25); case 'guard': return add(add(sh, te, 0.6), up, 0.25); case 'wind': return add(add(add(sh, fD, -0.45), out, 0.55), up, 0.05);
+              case 'head': return add(sHd, te, 0.12); case 'low': return add(add(sh, fD, 0.35), up, -0.9); case 'chin': return add(add(sHd, up, -0.3), fD, 0.05); case 'over': return add(sHd, up, 1.0);
+              case 'up': return add(add(add(sh, up, 1.3), fD, -0.25), out, 0.15); case 'down': return add(add(sHd, up, -0.9), fD, 0.2); case 'swmid': return swMid; case 'defl': return add(add(sh, up, 1.0), fD, 0.6); } return sh; };
+          const seq = (K, side) => { if (ft <= K[0][0]) return pose(K[0][1], side); for (let i = 1; i < K.length; i++) if (ft < K[i][0]) { const a = K[i - 1], b = K[i], k = (ft - a[0]) / (b[0] - a[0]); return lerpV(pose(a[1], side), pose(b[1], side), b[2] ? k : smooth(k)); } return pose(K[K.length - 1][1], side); };
+          Dd.rW = w; Dd.lW = w; Dd.rP = seq(TR.armR, 'R'); Dd.lP = seq(TR.armL, 'L'); }
+        p12DadaFight(Dd, G.clock); }
+      // the hits (and the misses)
+      if (sHd && sCh) {
+        once('ram', ft, 0, () => { p12Hit(sCh, 1.5); P12.stop = 0.14; G.shake = 1.7; HUD.flash(0.35, 0.12, '#fff'); AUD.bang(1.2); AUD.thud(1.3); AUD.noise(0.5, 0.5, 'lowpass', 2400, 200, 1, 0, true); P12.kick = 1; });
+        once('roar1', ft, 0.95, () => { if (AUD.ac) AUD.roar(0.85, 1.3); });
+        once('sw1', ft, 1.42, () => { AUD.whoosh(0.45); AUD.noise(0.3, 0.35, 'bandpass', 900, 3800, 2.5, 0, false); });
+        once('sw2', ft, 1.97, () => AUD.whoosh(0.3));
+        once('clang', ft, 2.12, () => { p12Clang(swMid); P12.stop = 0.08; G.shake = 0.8; P12.kick = 0.5; });
+        once('p1', ft, 2.55, () => { p12Hit(sHd, 1.0); p12Punch(1); P12.stop = 0.09; G.shake = 1.0; P12.kick = 0.6; });
+        once('p2', ft, 2.85, () => { p12Hit(sHd, 1.0); p12Punch(1.05); P12.stop = 0.09; G.shake = 1.0; P12.kick = 0.6; });
+        once('snap', ft, 3.27, () => AUD.clamp(1.0));
+        once('sw3', ft, 3.62, () => AUD.whoosh(0.35));
+        once('upper', ft, 3.85, () => { p12Hit(sHd, 1.7); p12Punch(1.6); AUD.bang(1.0); P12.stop = 0.16; G.shake = 1.9; HUD.flash(0.45, 0.14, '#fff'); P12.kick = 1.2; });
+        once('roar2', ft, 4.3, () => { if (AUD.ac) AUD.roar(0.7, 1.5); });
+        once('sw4', ft, 4.82, () => AUD.whoosh(0.4));
+        once('hammer', ft, 4.95, () => { p12Hit(sHd, 1.9); AUD.bang(1.4); AUD.thud(1.5); AUD.tone(330, 85, 0.4, 'square', 0.12, 0, true); P12.stop = 0.15; G.shake = 2.1; HUD.flash(0.5, 0.14, '#fff'); P12.kick = 1.3; P12.stars = 1; }); }
+      // the sparks fly (in slow motion too)
+      for (let i = P12.sparks.length - 1; i >= 0; i--) { const q = P12.sparks[i]; q.t += dt; if (q.t > q.T) { P12.sparks.splice(i, 1); continue; } q.r[0] += q.v[0] * dt; q.r[1] += q.v[1] * dt; q.r[2] += q.v[2] * dt; q.v[1] -= 6 * dt; }
+      P12.sHd = sHd;
+      // the camera: up at the helicopter, at Sir Dadadoo diving, at the fight; then UP (the helicopter explodes), then DOWN (the island)
+      const hb = [Hh.x, Hh.y, Hh.z], slowK = p12SlowAmt(ft); P12.kick = Math.max(0, (P12.kick || 0) - rdt * 4);
+      if (t < 2.4) look(Hh.x, Hh.y, Hh.z, 0.08);
+      else if (ft < 0) look(lerp(Dd.x, C[0], 0.35), lerp(Dd.y, C[1], 0.35) + 0.5, lerp(Dd.z, C[2], 0.35), 0.2);
+      else if (ft < 6.0) { const mx = (C[0] + Dd.x) / 2, my = (C[1] + Dd.y) / 2 + 0.7, mz = (C[2] + Dd.z) / 2; look(lerp(mx, sHd[0], slowK * 0.7), lerp(my, sHd[1], slowK * 0.7), lerp(mz, sHd[2], slowK * 0.7), 0.14); }
+      else if (t < 12.6) look(hb[0], hb[1], hb[2], 0.1); else look(ISL12.X + 10, 0, ISL12.Z, 0.08);
+      G.fov = ((ft > -1 && ft < 6.0 ? 80 - 22 * slowK : 80) - 7 * P12.kick) * D2R;
+      o.roll = Math.sin(t * 0.8) * 0.2; G.shake = Math.max(G.shake, 0.06 + sp * 0.05);
+      if (t > 10.6 && !boomed) { boomed = true; p12HeliBoom(); }
       return t >= F.T;
     });
     // BOOM
     AUD.crash(); AUD.boom(); if (AUD.bigSplash) AUD.bigSplash(); HUD.flash(1, 0.15, '#fff'); G.shake = 2.0; p11Loops(0); P12.music = null; p6Music(null); AUD.stopMusic('beakrun', 0.2); HUD.fade(1, 0.05); await sleep(0.25);
-  } finally { G.camOv = null; G.fov = null; P12.fall = null; P12.cabinL = null; P12.fallClouds = null; P12.heli = null; if (P11.syr) { P11.syr.pitch = 0; P11.syr.roll = 0; P11.syr.look = 0; P11.syr.vis = false; } P12.dada = null; P12.crack = 0; }
+  } finally { G.camOv = null; G.fov = 74 * D2R; P12.fall = null; P12.cabinL = null; P12.fallClouds = null; P12.heli = null; if (P11.syr) { p11SyrClear(P11.syr); P11.syr.pitch = 0; P11.syr.roll = 0; P11.syr.vis = false; } P12.dada = null; P12.crack = 0; P12.hang = 0; P12.lunge = 0; P12.out = 0; P12.fx = []; P12.sparks = []; P12.trail = []; P12.stars = 0; P12.fo = null; P12.sHd = null; P12.stop = 0; P12.kick = 0; P12.lost = null; }
   await sleep(2.2); await p12IslandStart(false);
 }
 function p12CrackTex() { const W = 256, c = mkCanvas(W, W), g = c.getContext('2d'), r = rnd(4711); g.clearRect(0, 0, W, W); g.strokeStyle = 'rgba(235,245,255,0.95)'; g.lineCap = 'round';
@@ -17006,9 +17186,9 @@ function p12Draw(cam, t) {
   // the flight: the helicopter, Syringeon hanging on it / falling, Sir Dadadoo
   if (P12.heli && !P12.heliGone) { const H = P12.heli; p11HeliDraw(H, t, P11.heli);
     if (P12.crack > 0 && P12.crack < 2) { const cm = p9Mesh('p12crack', g => g.plane(0, 0, 0, 0, 0, 0.42, 0, 0.42, 0)), mat = P12.crackMat || (P12.crackMat = { tex: R.tex(p12CrackTex(), { clamp: true }), alphaTest: 0.3, cull: false, unlit: true, color: [1.4, 1.5, 1.6, 1] }); R.draw(cm, M4.mul(p11HeliM(H), M4.mul(M4.T(1.36, 2.2, 1.95), M4.S(0.2 + P12.crack * 0.8))), mat); }
-    const s = p11S(); if (s && P12.hang) { const w = M4.xform(p11HeliM(H), 2.15, -0.5, 2.2); Object.assign(s, { x: w[0], y: w[1], z: w[2], yaw: H.yaw - Math.PI / 2, pitch: 0, roll: 0 }); p11SyrPose(s, 1 / 60); } }
-  if (P12.fall || P12.hang) { const s = p11S(); if (s && s.vis) p11SyrDraw(s); if (P12.fall) p11SyrPose(s, 1 / 60); }
-  if (P12.dada && P12.dada.vis) { const Dd = P12.dada, D = p11Dada(); p11DadaDraw(D, M4.place(Dd.x, Dd.y, Dd.z, Dd.yaw, Dd.pitch, Dd.roll, 1), 3.4, 0, t, Dd.pose); }
+    const s = p11S(); if (s && P12.hang) { const lu = P12.lunge || 0, ou = P12.out || 0, w = M4.xform(p11HeliM(H), 2.15 - 0.2 * lu + 1.7 * ou, -0.5 + 0.55 * lu * (1 - ou) - 1.3 * ou, 2.2); Object.assign(s, { x: w[0], y: w[1], z: w[2], yaw: H.yaw - Math.PI / 2, pitch: -0.25 * ou, roll: 0 }); p11SyrPose(s, 1 / 60); } }
+  if (P12.fall || P12.hang) { const s = p11S(); if (s && s.vis) p11SyrDraw(s); }
+  if (P12.dada && P12.dada.vis) { const Dd = P12.dada, D = p11Dada(); if (Dd.M && D) D.rig.draw(Dd.M); else p11DadaDraw(D, M4.place(Dd.x, Dd.y, Dd.z, Dd.yaw, Dd.pitch, Dd.roll, 1), 3.4, 0, t, Dd.pose); }
   // pieces of the helicopter
   if (P12.debris.length) { const dm = p9Mesh('chunk', g => g.box(-0.5, -0.5, -0.5, 0.5, 0.5, 0.5, { tile: 0.5 })); for (const d of P12.debris) R.draw(dm, M4.mul(M4.T(d.x, d.y, d.z), M4.mul(M4.RX(d.rx), M4.S(d.s, d.s * 0.4, d.s * 1.6))), L2.M.f11Dark); }
   p12Sea(cam, t);
@@ -17025,11 +17205,21 @@ function p12Fx(cam, t, beams, glows) {
     if (P6.gc === 1) { const h = K.hatch; glows.push({ x: h.sx, y: h.sy, z: h.sz, sx: 0.35, col: [0.2, 1, 0.4, 0.7 + 0.3 * Math.sin(t * 5)] }); }
     if (K.hatch.open > 0.05) glows.push({ x: K.hatch.x, y: K.hatch.y + 0.2, z: K.hatch.z, sx: 3 * K.hatch.open, col: [0.6, 1, 0.7, 0.35 * K.hatch.open] }); }
   // the explosion in the sky
-  if (P12.boom) { const B = P12.boom, k = B.t; for (let i = 0; i < 18; i++) { const a = i * 2.1, r = k * 9 * (0.5 + (i % 3) * 0.3), fade = Math.max(0, 1 - k / 3); glows.push({ x: B.x + Math.cos(a) * r, y: B.y + Math.sin(i * 1.3) * r * 0.6, z: B.z + Math.sin(a) * r, sx: 12 + k * 18, col: [1, 0.45 + (i % 2) * 0.2, 0.1, fade] }); } glows.push({ x: B.x, y: B.y, z: B.z, sx: 60 + k * 40, col: [1, 0.7, 0.3, Math.max(0, 0.8 - k * 0.3)] }); }
+  if (P12.boom) { const B = P12.boom, k = B.t; for (let i = 0; i < 26; i++) { const a = i * 2.1, r = k * 14 * (0.5 + (i % 3) * 0.3), fade = Math.max(0, 1 - k / 3.2); glows.push({ x: B.x + Math.cos(a) * r, y: B.y + Math.sin(i * 1.3) * r * 0.6 + k * 3, z: B.z + Math.sin(a) * r, sx: 16 + k * 26, col: [1, 0.4 + (i % 3) * 0.12, 0.08, fade] }); } glows.push({ x: B.x, y: B.y, z: B.z, sx: 80 + k * 50, col: [1, 0.75, 0.35, Math.max(0, 0.9 - k * 0.35)] }); if (k < 0.3) glows.push({ x: B.x, y: B.y, z: B.z, sx: 200 * (0.3 - k) / 0.3 + 30, col: [1, 0.95, 0.8, 1 - k / 0.3] }); }
   for (const d of P12.debris) if (d.t < 5) glows.push({ x: d.x, y: d.y, z: d.z, sx: 1.6, col: [1, 0.5, 0.15, Math.max(0, 1 - d.t / 5)] });
   for (const q of P12.shards) { const k = 1 - q.t / q.T; glows.push({ x: q.x, y: q.y, z: q.z, sx: q.s * 3, col: [0.8, 0.9, 1, k * 0.8] }); }
+  // the fight: the hits (a flash, rays), the sparks, the sword's swish, the stars round his head; the wind rushing past you
+  const o = P12.fo; if (o) { const T = G.clock;
+    if (P12.fx) for (let i = P12.fx.length - 1; i >= 0; i--) { const f = P12.fx[i], a = T - f.t0; if (a > 0.5) { P12.fx.splice(i, 1); continue; } const k = 1 - a / 0.5, x = o.x + f.r[0], y = o.y + f.r[1], z = o.z + f.r[2];
+      glows.push({ x, y, z, sx: f.s * (0.9 + a * 5), col: [1, 0.97, 0.85, Math.min(1, k * 1.6)] }); glows.push({ x, y, z, sx: f.s * (2.4 + a * 9), col: [1, 0.7, 0.3, 0.45 * k] });
+      for (const r of f.rays) { const d = a * 11 * r[3] * f.s; for (let j = 0; j < 3; j++) { const dd = d * (1 - j * 0.18); glows.push({ x: x + r[0] * dd, y: y + r[1] * dd, z: z + r[2] * dd, sx: 0.14 * f.s * (1 - j * 0.25), col: [1, 0.9, 0.6, k * (1 - j * 0.3)] }); } } }
+    if (P12.sparks) for (const q of P12.sparks) { const k = 1 - q.t / q.T, x = o.x + q.r[0], y = o.y + q.r[1], z = o.z + q.r[2]; glows.push({ x, y, z, sx: 0.09, col: [q.c[0], q.c[1], q.c[2], k] }); glows.push({ x: x - q.v[0] * 0.012, y: y - q.v[1] * 0.012, z: z - q.v[2] * 0.012, sx: 0.06, col: [q.c[0], q.c[1] * 0.8, q.c[2] * 0.6, k * 0.6] }); }
+    if (P12.trail && P12.trail.length) { const tr = P12.trail; while (tr.length && T - tr[0].t > 0.3) tr.shift();
+      for (let i = 1; i < tr.length; i++) { const A = tr[i - 1], B = tr[i], k = 1 - (T - B.t) / 0.3; for (let j = 0; j < 4; j++) { const f = j / 4; glows.push({ x: o.x + lerp(A.r[0], B.r[0], f), y: o.y + lerp(A.r[1], B.r[1], f), z: o.z + lerp(A.r[2], B.r[2], f), sx: 0.16 * k + 0.04, col: [0.75, 0.9, 1, 0.75 * k] }); } } }
+    if (P12.stars && P12.sHd) { const h = P12.sHd; for (let i = 0; i < 6; i++) { const a = T * 5 + i * 1.047, tw = 0.6 + 0.4 * Math.sin(T * 13 + i * 2); glows.push({ x: h[0] + Math.cos(a) * 0.55, y: h[1] + 0.35 + Math.sin(a * 2) * 0.06, z: h[2] + Math.sin(a) * 0.55, sx: 0.2 * tw, col: [1, 0.92, 0.35, 0.95] }); } }
+    if (P12.fall) { const F = P12.fall, lk = clamp((12.4 - F.t) / 1.2, 0, 1); if (lk > 0) for (let i = 0; i < 40; i++) { const a = hash1(i * 7.13) * 6.283, rr = 2.5 + hash1(i * 3.71) * 11, yy = ((hash1(i * 5.9) * 40 + F.t * 55) % 40) - 20; glows.push({ x: cam.x + Math.cos(a) * rr, y: cam.y + yy, z: cam.z + Math.sin(a) * rr, sx: 0.025, sy: 1.4 + hash1(i) * 1.2, col: [1, 1, 1, 0.28 * lk] }); } } }
 }
-if (window.__pp) window.__pp.P12 = { P12, p12Flight, p12IslandStart, p12Talk, p12Hatch, p12Count };
+if (window.__pp) window.__pp.P12 = { P12, p12Flight, p12IslandStart, p12Talk, p12Hatch, p12Count, p12DadaFight, P12FIGHT };
 
 /* ===================== SECRET ENDING 1 · the room of broken mirrors (Part 2 · Location 5) =====================
    By the maze's exit there is one more way: a narrow path between the hedges → a little door → a strange room where every mirror is broken,
