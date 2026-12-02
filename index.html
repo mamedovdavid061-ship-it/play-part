@@ -592,7 +592,7 @@ body.no3d .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
    and every minute while you are in the menu, it reads version.txt from the server; if a newer build is there,
    the page reloads itself with the fresh files (never in the middle of a level — it waits until you are back in the menu). */
 (function(){
-  var B='20261202-085133'; window.PP_BUILD=B;
+  var B='20261202-161019'; window.PP_BUILD=B;
   if(!/\.github\.io$/i.test(location.hostname)) return;
   var of=window.fetch&&window.fetch.bind(window);
   if(of) window.fetch=function(u,o){ if(typeof u==='string'&&!/^[a-z]+:/i.test(u)&&u.indexOf('v=')<0) u+=(u.indexOf('?')<0?'?':'&')+'v='+B; return of(u,o); };
@@ -1694,7 +1694,7 @@ const CTYPE = { 5120: Int8Array, 5121: Uint8Array, 5122: Int16Array, 5123: Uint1
 const NCOMP = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 };
 async function loadGLB(url, opts) {
   opts = opts || {};
-  const resp = await fetch(url); if (!resp.ok) throw new Error('Could not load ' + url);
+  const resp = await fetch(url + (window.PP_BUILD && !/^(blob|data):/.test(url) ? (url.indexOf('?') < 0 ? '?v=' : '&v=') + window.PP_BUILD : '')); if (!resp.ok) throw new Error('Could not load ' + url); // (a new build: no old copies from the cache)
   let buf; if (/\.txt$/.test(url)) { const b64 = (await resp.text()).trim(), bs = atob(b64), u8 = new Uint8Array(bs.length); for (let i = 0; i < bs.length; i++) u8[i] = bs.charCodeAt(i); buf = u8.buffer; } else buf = await resp.arrayBuffer();
   const dv = new DataView(buf);
   const jl = dv.getUint32(12, true), J = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, jl)));
@@ -3698,7 +3698,7 @@ function doJump() {
 }
 function tryPick(cx, cy) { // ray from screen point to interactables
   if (!G.cam || G.paused) return false;
-  const c = G.cam, w = window.innerWidth, h = window.innerHeight, nx = cx / w * 2 - 1, ny = 1 - cy / h * 2, th = Math.tan(G.fov / 2), asp = w / h;
+  const c = G.cam, w = window.innerWidth, h = window.innerHeight, nx = cx / w * 2 - 1, ny = 1 - cy / h * 2, th = Math.tan((G.fov || R.fov || 1.29) / 2), asp = w / h;
   const dir = [R.camF[0] + R.camR[0] * nx * th * asp + R.camU[0] * ny * th, R.camF[1] + R.camR[1] * nx * th * asp + R.camU[1] * ny * th, R.camF[2] + R.camR[2] * nx * th * asp + R.camU[2] * ny * th];
   for (const it of G.inter) {
     if (!it.enabled()) continue; const b = it.box; let t0 = 0, t1 = it.reach || 3;
@@ -4043,7 +4043,7 @@ const ATMO2 = {
   f6q: { fog: [0.02, 0.035, 0.022], d: 0.02, sky: [0.12, 0.17, 0.12], gnd: [0.05, 0.08, 0.05] }, f6r: { fog: [0.05, 0.05, 0.06], d: 0.0045, sky: [0.2, 0.2, 0.22], gnd: [0.09, 0.08, 0.07] }, f6w: { fog: [0.004, 0.004, 0.005], d: 0.05, sky: [0.05, 0.05, 0.055], gnd: [0.02, 0.02, 0.022] },
   f6y: { fog: [0.012, 0.012, 0.015], d: 0.045, sky: [0.085, 0.085, 0.09], gnd: [0.035, 0.035, 0.04] }, f6z: { fog: [0.01, 0.009, 0.008], d: 0.05, sky: [0.05, 0.05, 0.052], gnd: [0.02, 0.02, 0.02] },
   f6v: { fog: [0.62, 0.76, 0.92], d: 0.0032, sky: [0.3, 0.32, 0.36], gnd: [0.17, 0.16, 0.14] }, f6vIn: { fog: [0.02, 0.012, 0.01], d: 0.05, sky: [0.06, 0.05, 0.05], gnd: [0.025, 0.02, 0.02] },
-  f6i: { fog: [0.66, 0.8, 0.95], d: 0.0026, sky: [0.34, 0.36, 0.4], gnd: [0.21, 0.19, 0.15] }, f6sky: { fog: [0.56, 0.72, 0.93], d: 0.0008, sky: [0.36, 0.38, 0.42], gnd: [0.2, 0.2, 0.2] },
+  f6i: { fog: [0.7, 0.84, 0.97], d: 0.0022, sky: [0.48, 0.52, 0.6], gnd: [0.3, 0.27, 0.2] }, f6sky: { fog: [0.56, 0.72, 0.93], d: 0.0008, sky: [0.36, 0.38, 0.42], gnd: [0.2, 0.2, 0.2] },
   f6rB: { fog: [0.07, 0.03, 0.012], d: 0.011, sky: [0.12, 0.07, 0.045], gnd: [0.07, 0.035, 0.018] } // (the playroom on fire: smoke, orange dark)
 };
 function render2(dt) {
@@ -16759,8 +16759,8 @@ function f12Support(wx, wz) { // the ground; the hut's floor and its step
   return y; }
 const TEX21 = {
   // the sky: a deep blue top, a bright haze at the horizon, the sea's colour below
-  sky() { const c = mkCanvas(8, 512), g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 512);
-    gr.addColorStop(0, '#1b56b8'); gr.addColorStop(0.25, '#2f7ad8'); gr.addColorStop(0.42, '#78b6ee'); gr.addColorStop(0.49, '#d6ecff'); gr.addColorStop(0.5, '#eef8ff'); gr.addColorStop(0.515, '#a8d4ec'); gr.addColorStop(0.6, '#2f7fa8'); gr.addColorStop(1, '#0e3a58');
+  sky() { const c = mkCanvas(8, 512), g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 512); // (the picture's top = the top of the sky)
+    gr.addColorStop(0, '#3a8cf0'); gr.addColorStop(0.22, '#5aa8f5'); gr.addColorStop(0.38, '#8ccaf8'); gr.addColorStop(0.47, '#c9e7ff'); gr.addColorStop(0.5, '#f6fcff'); gr.addColorStop(0.515, '#a8d4ec'); gr.addColorStop(0.6, '#2f7fa8'); gr.addColorStop(1, '#0e3a58');
     g.fillStyle = gr; g.fillRect(0, 0, 8, 512); return c; },
   // the ground: grainy, light (the colour comes from each place: sand, wet sand, grass)
   ground(seed) { const c = mkCanvas(512, 512), f = fbmFn(seed), r = rnd(seed + 1);
@@ -16793,7 +16793,7 @@ function buildF12(H) {
   { const grid = (size, step, uvRep) => { const g = new Geo(), n = Math.round(size / step), h = size / 2; for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) g.v(-h + i * step, 0, -h + j * step, 0, 1, 0, i * step / uvRep, j * step / uvRep);
       for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i, b = a + 1, c = a + n + 1, d = c + 1; g.i.push(a, c, b, b, c, d); } return R.fromGeo(g); };
     K12.sea = grid(600, 3, 15.5); K12.seaFar = grid(6000, 200, 15.5); K12.seaRep = 15.5;
-    const sk = new Geo(); sk.sphere(1500, 32, 20, true); K12.sky = R.fromGeo(sk); K12.skyMat = { tex: T.f12Sky, unlit: true, cull: false };
+    const sk = new Geo(); sk.sphere(1500, 32, 20, true); K12.sky = R.fromGeo(sk); K12.skyMat = { tex: T.f12Sky, unlit: true, cull: false, color: [1.3, 1.45, 1.7, 1] }; // (brighter than a picture can be: a sunny sky)
     K12.isl = new Float32Array(32); K12.isl[0] = X; K12.isl[1] = Z; K12.isl[2] = I.R + 6;
     K12.seaMat = { tex: T.f12Water, color: [0.6, 0.92, 1.3, 0.88], spec: 2.2, uvo: [0, 0], wave: true, isl: K12.isl, time: 0 }; K12.seaFarMat = { tex: T.f12Water, color: [0.45, 0.75, 1.05, 1], spec: 1.4, uvo: [0, 0] };
     f5LoadImg('assets/ocean_water.jpg').then(im => { const t2 = R.tex(im); K12.seaMat.tex = t2; K12.seaFarMat.tex = t2; }).catch(() => { });
@@ -16875,7 +16875,18 @@ function p12Hud() { let h = $g('p12hud'); if (!h) { h = document.createElement('
 function p12Count() { let n = 0; for (let i = 0; i < ISL12.N; i++) if (P6.cn & (1 << i)) n++; return n; }
 
 /* ---------- the sky, the sea, the clouds (the island; the flight; the roof) ---------- */
-function p11Sky(cam, t) { const K = p12K(); if (!K) return; const gl = R.gl; R.setFogOff(true); gl.depthMask(false); R.draw(K.sky, M4.T(cam.x, cam.y, cam.z), K.skyMat); gl.depthMask(true); R.setFogOff(false); }
+function p11Sky(cam, t) { const K = p12K(); if (!K) return; const gl = R.gl; R.setFogOff(true); gl.depthMask(false); R.draw(K.sky, M4.T(cam.x, cam.y, cam.z), K.skyMat); gl.depthMask(true); R.setFogOff(false); p12Sun(cam); }
+// THE SUN: a white-hot disc in a golden halo (no fog on it: it is far, far away); and a flare across your eyes when you look at it
+function p12Sun(cam) {
+  const K = p12K(), sd = K.sunDir, D = 1150, x = cam.x + sd[0] * D, y = cam.y + sd[1] * D, z = cam.z + sd[2] * D, f = R.camF;
+  const L = [{ x, y, z, sx: 1500, col: [0.55, 0.45, 0.25, 0.35] }, { x, y, z, sx: 600, col: [1, 0.88, 0.6, 0.6] }, { x, y, z, sx: 260, col: [1, 0.96, 0.85, 1] }, { x, y, z, sx: 110, col: [1, 1, 0.97, 1] }, { x, y, z, sx: 95, col: [1, 1, 0.98, 1] }, { x, y, z, sx: 80, col: [1, 1, 1, 1] }];
+  const k = f ? f[0] * sd[0] + f[1] * sd[1] + f[2] * sd[2] : 0;
+  if (k > 0.6) { const a = Math.min(1, (k - 0.6) / 0.3) * 0.55; // from the sun, through the middle of your view, and out the other side
+    for (const [q, sz, c] of [[0.3, 9, [0.45, 0.65, 1]], [0.55, 16, [1, 0.6, 0.3]], [0.72, 6, [0.6, 1, 0.6]], [0.95, 22, [0.5, 0.55, 1]], [1.2, 11, [1, 0.8, 0.45]], [1.45, 30, [0.4, 0.5, 0.9]]]) {
+      let vx = sd[0] + (f[0] - sd[0]) * 2 * q, vy = sd[1] + (f[1] - sd[1]) * 2 * q, vz = sd[2] + (f[2] - sd[2]) * 2 * q; const l = Math.hypot(vx, vy, vz) || 1;
+      L.push({ x: cam.x + vx / l * 300, y: cam.y + vy / l * 300, z: cam.z + vz / l * 300, sx: sz, col: [c[0], c[1], c[2], a * 0.45] }); } }
+  const fd = R.fogD; R.fogD = 0; R.sprites(L, W1.T.glow, true); R.fogD = fd; R.useMain();
+}
 function p12Sea(cam, t) {
   const K = p12K(); if (!K) return; const gl = R.gl, rep = K.seaRep, sx = Math.round(cam.x / rep) * rep, sz = Math.round(cam.z / rep) * rep;
   K.seaMat.uvo = [t * 0.011, t * 0.017]; K.seaMat.time = t; K.seaFarMat.uvo = [t * 0.006, t * 0.009];
@@ -16891,7 +16902,7 @@ function p12Sea(cam, t) {
   for (let i = 0; i < 3; i++) if (cl[i].length) R.sprites(cl[i], T3[i], false);
   R.fogD = fd;
 }
-function p12SunFx(cam, glows) { const K = p12K(); if (!K) return; const sd = K.sunDir, sx = cam.x + sd[0] * 1300, sy = cam.y + sd[1] * 1300, sz = cam.z + sd[2] * 1300; glows.push({ x: sx, y: sy, z: sz, sx: 260, col: [0.45, 0.36, 0.22, 0.5] }, { x: sx, y: sy, z: sz, sx: 110, col: [1, 0.95, 0.78, 0.9] }, { x: sx, y: sy, z: sz, sx: 46, col: [1, 1, 0.96, 1] });
+function p12SunFx(cam, glows) { const K = p12K(); if (!K) return; const sd = K.sunDir;
   // sparkles on the sea toward the sun
   if (cam.y < 80) { const hx = sd[0], hz = sd[2], hl = Math.hypot(hx, hz), ux = hx / hl, uz = hz / hl, t = G.clock; for (let i = 0; i < 80; i++) { const d = 8 + Math.pow(hash1(i * 7.1), 0.7) * 260, j = (hash1(i * 3.3 + 1) - 0.5) * d * 0.14, fl = hash1(i * 1.7 + Math.floor(t * 9 + i)); if (fl < 0.55) continue; const x = cam.x + ux * d - uz * j, z = cam.z + uz * d + ux * j; if (f12Ground(x, z) > -0.3 && x < -6000) continue; glows.push({ x, y: 0.05, z, sx: 0.18 + d * 0.006, col: [1, 0.95, 0.8, (fl - 0.55) * 2] }); } } }
 
@@ -17126,13 +17137,16 @@ async function p12Hatch() {
   HUD.fade(0, 1.2); HUD.hint('The door in the ground is open… (what is down there? — to be continued)', 7);
 }
 function p12Inter(I) {
-  const K = p12K(); if (!K || P12.st !== 'island') return; const ok = () => P6.on && !G.busy, p = G.p;
-  for (const c of K.cocos) I.push({ id: 'p12c' + c.i, box: [c.x - 0.35, c.y - 0.3, c.z - 0.35, c.x + 0.35, c.y + 0.4, c.z + 0.35], near: 2.2, reach: 3.2, label: () => tr('Take the coconut'), enabled: () => ok() && !(P6.cn & (1 << c.i)) && P6.gc === 0,
-    run: () => { P6.cn |= 1 << c.i; p6Save(); AUD.clink(0.5); AUD.thud(0.3); const n = p12Count(); p12Hud(); HUD.hint(n >= ISL12.N ? 'All 10 COCONUTS! Take them to the Givanium citizen in the hut.' : tr('Coconut') + ' ' + n + ' / ' + ISL12.N, 3); } });
+  const K = p12K(); if (!K) return; const ok = () => P6.on && !G.busy && P12.st === 'island', p = G.p; // (made once, when Part 3 starts: so 'are we on the island?' is asked every time)
+  for (const c of K.cocos) I.push({ id: 'p12c' + c.i, box: [c.x - 0.6, c.y - 0.35, c.z - 0.6, c.x + 0.6, c.y + 0.6, c.z + 0.6], near: 2.6, reach: 7, label: () => tr('Take the coconut'), enabled: () => ok() && !(P6.cn & (1 << c.i)) && P6.gc === 0,
+    run: () => p12TakeCoco(c) });
   { const c = p12Cit(); if (c) I.push({ id: 'p12cit', box: [c.x - 0.6, c.y, c.z - 0.6, c.x + 0.6, c.y + 2.6, c.z + 0.6], near: 3.2, reach: 4, label: () => tr('Talk to the Givanium citizen'), enabled: () => ok(), run: () => runStory(p12Talk) }); }
   { const h = K.hatch; I.push({ id: 'p12scan', box: [h.sx - 0.1, h.sy - 0.2, h.sz - 0.2, h.sx + 0.2, h.sy + 0.2, h.sz + 0.2], near: 2.4, reach: 3.6, label: () => P6.gc === 1 ? tr('Scan the GREEN CARD') : P6.gc === 2 ? tr('Open') : tr('Card scanner: needs the GREEN CARD'), enabled: () => ok() && P6.gc !== 2,
     run: () => { if (P6.gc === 1) runStory(p12Hatch); else { if (AUD.buzz) AUD.buzz(0.3); HUD.hint('It needs a GREEN CARD… maybe somebody on this island has one.', 5); } } }); }
 }
+// a coconut is yours (a tap on it, or you step onto it)
+function p12TakeCoco(c) { if (P6.cn & (1 << c.i)) return; P6.cn |= 1 << c.i; p6Save(); AUD.clink(0.6); AUD.thud(0.3); if (AUD.ac) AUD.tone(660, 990, 0.18, 'triangle', 0.12, 0.04);
+  const n = p12Count(); p12Hud(); P12.pop = { x: c.x, y: c.y + 0.3, z: c.z, t: G.clock }; HUD.hint(n >= ISL12.N ? 'All 10 COCONUTS! Take them to the Givanium citizen in the hut.' : tr('Coconut') + ' ' + n + ' / ' + ISL12.N, 3); }
 function p12Update(dt, X) {
   const K = p12K(); if (!K) return; const p = G.p, t = G.clock, zone = zoneAt(p.x, p.z);
   // the boom, the falling pieces, the glass
@@ -17159,6 +17173,8 @@ function p12Update(dt, X) {
     if (!P12.hint.d && near(ISL12.DADA, 9)) { P12.hint.d = 1; HUD.hint('Sir Dadadoo! He is breathing… he is just knocked out. And Syringeon lies over there — he does not move.', 7); }
     if (!P12.hint.h && Math.hypot(p.x - K.hut.x, p.z - K.hut.z) < 16) { P12.hint.h = 1; HUD.hint('A HUT! Somebody lives on this island…', 5); }
     if (!P12.hint.x && Math.hypot(p.x - K.hatch.x, p.z - K.hatch.z) < 8) { P12.hint.x = 1; HUD.hint(P6.gc ? 'The door in the ground! Scan the GREEN CARD.' : 'A metal door in the ground… with a card scanner. It needs a GREEN CARD.', 6); } }
+  // step onto a coconut: it is yours
+  if (!G.busy && G.ctrl && P6.gc === 0) for (const c of K.cocos) if (!(P6.cn & (1 << c.i)) && Math.hypot(p.x - c.x, p.z - c.z) < 1.0 && Math.abs(p.y - c.y) < 2) p12TakeCoco(c);
   // the waves sound
   if (!P12.wave) p12WaveSound();
 }
@@ -17166,7 +17182,7 @@ function p12Draw(cam, t) {
   const K = p12K(); if (!K) return; const zc = zoneAt(cam.x, cam.z); if (zc !== 'f6i' && zc !== 'f6v') return;
   // palms (the model), big trees
   if (zc === 'f6i' && MON.models.palm) { const r = P12.palmRig || (P12.palmRig = (() => { const q = new Rig(MON.models.palm); q.restore(); q.update(); return q; })());
-    if (!P12.palmFix) { P12.palmFix = 1; for (const q of MON.models.palm.meshes) { if (q.mat.alphaTest) { q.mat.cull = false; q.mat.color = [1.75, 1.95, 1.45, 1]; q.mat.emis = [0.07, 0.1, 0.04]; q.mat.spec = 0.25; } } }
+    if (!P12.palmFix) { P12.palmFix = 1; for (const q of MON.models.palm.meshes) { if (q.mat.alphaTest) { q.mat.cull = false; q.mat.color = [1.75, 1.95, 1.45, 1]; q.mat.emis = [0.07, 0.1, 0.04]; q.mat.spec = 0.25; } else if (!q.mat.tex) { q.mat.cull = false; q.mat.color = [0.36, 0.62, 0.17, 1]; q.mat.emis = [0.05, 0.1, 0.02]; q.mat.spec = 0.3; } } } // (the fronds: green, lit on both sides)
     for (const p of K.palms) { const d = Math.hypot(cam.x - p.x, cam.z - p.z); if (d > 420) continue; r.draw(M4.place(p.x, p.y, p.z, p.yaw + Math.sin(t * 0.8 + p.ph) * 0.01, p.lean + Math.sin(t * 0.9 + p.ph) * 0.012, p.lr, p.s)); } }
   if (zc === 'f6i' && cam.y < 26 && K.grass) R.draw(K.grass, null, L2.M.f12Grass);
   if (zc === 'f6i' && MON.models.tree) { const r = P12.treeRig || (P12.treeRig = (() => { const q = new Rig(MON.models.tree); q.restore(); q.update(); return q; })()); for (const q of K.trees) r.draw(M4.place(q.x, q.y, q.z, q.a, Math.sin(t * 0.6 + q.a) * 0.004, 0, q.s)); }
@@ -17196,6 +17212,9 @@ function p12Draw(cam, t) {
 function p12Fx(cam, t, beams, glows) {
   const K = p12K(); if (!K) return; const zc = zoneAt(cam.x, cam.z); if (zc !== 'f6i' && zc !== 'f6v') return;
   p12SunFx(cam, glows);
+  if (zc === 'f6i' && P12.st === 'island' && P6.gc === 0) { // the coconuts twinkle (so you can find them in the grass); a little burst when you take one
+    for (const c of K.cocos) { if (P6.cn & (1 << c.i)) continue; const d = Math.hypot(cam.x - c.x, cam.z - c.z); if (d > 45) continue; const tw = Math.pow(Math.max(0, Math.sin(t * 2.3 + c.i * 1.7)), 6); glows.push({ x: c.x, y: c.y + 0.32, z: c.z, sx: 0.35 + tw * 0.5, col: [1, 0.9, 0.55, 0.25 + tw * 0.75] }); }
+    if (P12.pop) { const a = t - P12.pop.t; if (a > 0.6) P12.pop = null; else { const q = P12.pop, k = 1 - a / 0.6; glows.push({ x: q.x, y: q.y + a * 0.8, z: q.z, sx: 0.5 + a * 2, col: [1, 0.95, 0.6, k] }); for (let i = 0; i < 8; i++) { const an = i * 0.785; glows.push({ x: q.x + Math.cos(an) * a * 1.6, y: q.y + a * 1.2 + Math.sin(i * 2) * 0.2, z: q.z + Math.sin(an) * a * 1.6, sx: 0.12, col: [1, 0.85, 0.4, k] }); } } } }
   if (zc === 'f6i' && P12.st === 'island') { // the fire on the wreck: tall flames
     const W = K.wreck; for (let i = 0; i < 12; i++) { const a = i * 2.4, rr = 0.6 + (i % 4) * 0.7, x = W.x + Math.cos(a) * rr, z = W.z + Math.sin(a) * rr, fl = 0.7 + 0.3 * Math.sin(t * (9 + i) + i) * Math.sin(t * 5.3 + i * 2), s = 1.1 + (i % 3) * 0.4;
       for (let j = 0; j < 4; j++) glows.push({ x: x + Math.sin(t * 4 + i + j) * 0.12, y: 1.1 + j * 0.55 * s, z, sx: (1.0 - j * 0.18) * s * fl, sy: (1.5 - j * 0.2) * s * fl, col: [1, 0.4 + j * 0.1, 0.1, 0.8 - j * 0.15] }); }
