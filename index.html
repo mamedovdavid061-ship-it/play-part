@@ -248,7 +248,7 @@ body.no3d .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
 #game.kb .jumpbtn,#game.kb .crouchbtn,#game.kb .joy,#game.kb .touchhelp{display:none!important}
 #game.kb .act::before{content:"E";display:inline-flex;align-items:center;justify-content:center;min-width:1.5em;height:1.5em;margin-right:.7em;border:1px solid currentColor;border-bottom-width:2px;border-radius:5px;font:600 .78em/1 system-ui,-apple-system,"Segoe UI",sans-serif;vertical-align:.1em}
 .kbhelp{position:absolute;left:max(16px,env(safe-area-inset-left,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:3;display:none;flex-direction:column;gap:6px;padding:12px 14px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.16);border-radius:10px;color:rgba(255,255,255,.9);font:13px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;pointer-events:none;opacity:0;transition:opacity .9s}
-#game.kb .kbhelp{display:flex}#game.kb.helpon .kbhelp{opacity:1}
+#game.kb .kbhelp{display:flex}#game.kb.helpon.freeplay:not(.menu3d):not(.cine) .kbhelp{opacity:1}
 .kbhelp div,.pkeys div{display:flex;align-items:center;gap:5px}
 .kbhelp kbd,.pkeys kbd{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:22px;padding:0 6px;border:1px solid rgba(255,255,255,.6);border-bottom-width:3px;border-radius:5px;background:rgba(255,255,255,.1);font:600 11px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;white-space:nowrap}
 .kbhelp span,.pkeys span{margin-left:5px}
@@ -256,7 +256,7 @@ body.no3d .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
 #game.kb .pkeys{display:grid}
 @media(max-width:560px){.pkeys{grid-template-columns:minmax(0,auto)}}
 .lockhint{position:absolute;left:50%;top:61%;transform:translateX(-50%);z-index:3;padding:9px 18px;border-radius:999px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.25);color:#fff;font:14px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;pointer-events:none;opacity:0;transition:opacity .4s;white-space:nowrap}
-#game.kb.canjump:not(.locked):not(.nolock):not(.menu3d) .lockhint{opacity:.92}
+#game.kb.freeplay:not(.locked):not(.nolock):not(.menu3d):not(.cine) .lockhint{opacity:.92}
 .touchhelp{position:absolute;left:max(18px,env(safe-area-inset-left,0px));bottom:max(18px,env(safe-area-inset-bottom,0px));z-index:3;font-size:13px;color:rgba(255,255,255,.4);pointer-events:none;display:none;letter-spacing:.08em}
 #game.touch .touchhelp{display:block}
 .pausebtn{position:absolute;right:calc(max(14px,env(safe-area-inset-right,0px)) + 52px);top:calc(14px + env(safe-area-inset-top,0px));z-index:7;width:42px;height:42px;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.4);color:#fff;font:16px var(--serif);cursor:pointer}
@@ -616,7 +616,7 @@ body.no3d .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
    and every minute while you are in the menu, it reads version.txt from the server; if a newer build is there,
    the page reloads itself with the fresh files (never in the middle of a level — it waits until you are back in the menu). */
 (function(){
-  var B='20261205-232744'; window.PP_BUILD=B;
+  var B='20261205-235012'; window.PP_BUILD=B;
   if(!/\.github\.io$/i.test(location.hostname)) return;
   var of=window.fetch&&window.fetch.bind(window);
   if(of) window.fetch=function(u,o){ if(typeof u==='string'&&!/^[a-z]+:/i.test(u)&&u.indexOf('v=')<0) u+=(u.indexOf('?')<0?'?':'&')+'v='+B; return of(u,o); };
@@ -4073,9 +4073,10 @@ function frameUpdate(dt) { // one game step; an error here skips this step inste
   if (G.keyUpdate) G.keyUpdate(dt);
   if (W !== W1 && G.loc2Update) G.loc2Update(dt);
   updParts(dt); updInteract(); torchUpdate();
-  if (IN.kb) { if (G.ctrl && !G.busy) IN.helpT = (IN.helpT || 0) + dt; $g('game').classList.toggle('helpon', (IN.helpT || 0) < 24); } // (the key list: the first moments of playing)
+  if (IN.kb) { if (G.ctrl && !G.busy && !G.camOv) IN.helpT = (IN.helpT || 0) + dt; $g('game').classList.toggle('helpon', (IN.helpT || 0) < 24); } // (the key list: the first moments of playing)
   G.shake = Math.max(0, G.shake - dt * 1.6);
   $g('game').classList.toggle('canjump', G.ctrl && !G.busy);
+  $g('game').classList.toggle('freeplay', G.ctrl && !G.busy && !G.camOv && !(typeof P12 !== 'undefined' && P12.st === 'void')); // (the key hints: only while you really play, never over a scene)
   $g('redwash').style.opacity = G.siren ? (sirenPulse({ off: 0 }, G.clock) * 0.28).toFixed(3) : (G.redwash || 0).toFixed(3);
 }
 
@@ -17538,9 +17539,9 @@ async function p13Shove() {
     AUD.scrape(0.6); await tween(0.45, k => { h.open = 1 - k * k * k; look(h.x, h.y + 0.4, h.z, 0.1); }, t => t); h.open = 0; AUD.bang(1.5); AUD.thud(1.5); G.shake = 1.4;
     for (let i = 0; i < 16; i++) spawnDust(h.x + (Math.random() - 0.5) * 3, h.y + 0.2, h.z + (Math.random() - 0.5) * 2.4, 2, { spread: 0.7, h: 0.2, v: 1.4, up: 1.2, g: -0.3, size: 0.4, grow: 1.1, life: 1.8, a: 0.5, c: [0.82, 0.8, 0.72] });
     await sleep(0.8); c.armL = c.armR = 0; c.yaw = Math.atan2(o.x - c.x, o.z - c.z); c.talk = 1; look(c.x, c.y + 2.0, c.z, 0.3);
-    HUD.sub(tr('It will not open again… We must find another way!'), 'small'); await tween(2.6, k => look(c.x, c.y + 2.1, c.z, 0.08)); c.talk = 0;
+    HUD.sub(tr('It will not open again… We must find another way!'), 'small'); await tween(2.6, k => look(c.x, c.y + 2.1, c.z, 0.08)); c.talk = 0; HUD.subOff();
     P6.isq = 2; p6Save(); HUD.big(tr('FIND ANOTHER WAY TO ESCAPE'), 'small', 3.2); await sleep(2.2);
-  } finally { G.camOv = null; G.busy = false; G.ctrl = true; P13.scene = 0; P13.sy = 0; P13.impale = 0; if (s) { s.vis = false; p11SyrClear(s); s.pitch = 0; p13Big(s, false); } P13.lie = null; h.open = 0; P12.st = 'island'; c.amt = 0; c.armL = c.armR = 0; c.lean = 0; c.talk = 0; if (P6.isq < 2) { P6.isq = 2; p6Save(); } }
+  } finally { HUD.subOff(); G.camOv = null; G.busy = false; G.ctrl = true; P13.scene = 0; P13.sy = 0; P13.impale = 0; if (s) { s.vis = false; p11SyrClear(s); s.pitch = 0; p13Big(s, false); } P13.lie = null; h.open = 0; P12.st = 'island'; c.amt = 0; c.armL = c.armR = 0; c.lean = 0; c.talk = 0; if (P6.isq < 2) { P6.isq = 2; p6Save(); } }
   HUD.hint('Somewhere on this island there must be another way down…', 6);
 }
 
@@ -17557,7 +17558,7 @@ async function p13BreakDoor() {
 }
 // you are in the room under the sand (fallen in, or the checkpoint)
 async function p13Start(fromSave) {
-  const K = p13K(), U = U13, L = K.lift; P12.st = 'under'; P12.music = null; P13.music = null; P13.onLift = 0; P13.liftScan = 0; Object.assign(L, { y: L.y0, sway: 0, roll: 0, on: 0, ride: 0 }); if (P6.isq < 4) P6.isq = 4; p6Save(); saveProgress('p3u');
+  HUD.subOff(); const K = p13K(), U = U13, L = K.lift; P12.st = 'under'; P12.music = null; P13.music = null; P13.onLift = 0; P13.liftScan = 0; Object.assign(L, { y: L.y0, sway: 0, roll: 0, on: 0, ride: 0 }); if (P6.isq < 4) P6.isq = 4; p6Save(); saveProgress('p3u');
   G.busy = true; G.ctrl = false; G.platPhys = f6Phys; placePlayer(U.X + U.LAND[0], U.Z + U.LAND[1], Math.PI); G.p.y = 0; G.p.pitch = fromSave ? -0.12 : 0.1; HUD.fade(1, 0); if (typeof p12Hud === 'function') p12Hud();
   if (AUD.ac) for (const m of ['rooftop', 'beakrun', 'syrchase', 'bitter']) AUD.stopMusic(m, 0.2); P6.mus = null;
   if (!fromSave) { AUD.thud(1.6); AUD.bang(0.6); G.shake = 1.4; G.p.dip = 0.4; for (let i = 0; i < 14; i++) spawnDust(G.p.x + (Math.random() - 0.5) * 2, 0.1, G.p.z + (Math.random() - 0.5) * 2, 2, { spread: 0.8, h: 0.2, v: 1.2, up: 1.0, g: -0.2, size: 0.45, grow: 1.0, life: 2.4, a: 0.45, c: [0.75, 0.7, 0.58] }); }
@@ -17662,7 +17663,7 @@ function p13Fx(cam, t, beams, glows) {
   if (zc === 'f6i' && P6.isq === 2 && !K.sd.broken) { const sd = K.sd, tw = Math.pow(Math.max(0, Math.sin(t * 1.7)), 8); if (Math.hypot(cam.x - sd.x, cam.z - sd.z) < 40) glows.push({ x: sd.x, y: sd.y + 0.15, z: sd.z, sx: 0.4 + tw * 0.6, col: [1, 0.85, 0.5, 0.15 + tw * 0.5] }); }
 }
 // you came up on the lift: across the void again, the blue corridor (where Kittysaurus was)
-function p13Arrive() { if (typeof p12Hud === 'function') p12Hud(); HUD.hint('The lift brought you back… the blue corridor across the void. Where Kittysaurus was.', 7);
+function p13Arrive() { HUD.subOff(); if (typeof p12Hud === 'function') p12Hud(); HUD.hint('The lift brought you back… the blue corridor across the void. Where Kittysaurus was.', 7);
   if (P6.isq === 6) runStory(async () => { await sleep(3.0); if (G.busy) return; P6.isq = 7; p6Save(); const ec = $g('endcard'); if (!ec) return; ec.querySelector('b').textContent = tr('PART 3'); ec.querySelector('span').textContent = tr('The blue corridor'); ec.querySelector('i').textContent = tr('To be continued…'); ec.classList.remove('white'); ec.classList.add('on'); await sleep(5); ec.classList.remove('on'); }); }
 // a fresh start under the sand (the checkpoint)
 function p13Leave() { p13Big(p11S(), false); P13.scene = 0; P13.sy = 0; P13.impale = 0; P13.dd = null; P13.lie = null; P13.away = 0; P13.music = null; P13.onLift = 0; P13.liftScan = 0; P13.planks = []; P13.sparks = []; p13White(false, 0.1); }
