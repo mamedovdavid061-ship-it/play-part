@@ -616,7 +616,7 @@ body.no3d .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
    and every minute while you are in the menu, it reads version.txt from the server; if a newer build is there,
    the page reloads itself with the fresh files (never in the middle of a level — it waits until you are back in the menu). */
 (function(){
-  var B='20261205-235012'; window.PP_BUILD=B;
+  var B='20261206-112715'; window.PP_BUILD=B;
   if(!/\.github\.io$/i.test(location.hostname)) return;
   var of=window.fetch&&window.fetch.bind(window);
   if(of) window.fetch=function(u,o){ if(typeof u==='string'&&!/^[a-z]+:/i.test(u)&&u.indexOf('v=')<0) u+=(u.indexOf('?')<0?'?':'&')+'v='+B; return of(u,o); };
@@ -2518,8 +2518,8 @@ function buildWorld2() {
   for (const k of Object.keys(Bt)) { const [zone, key] = k.split('|'); if (!Bt[k].empty()) L2.statics.push({ mesh: R.fromGeo(Bt[k]), mat: M[key] || M.concrete, zone, key }); delete Bt[k]; }
   { const bg = new Geo(); bg.beam(1, 0.15, 0.55, 16); L2.beamUnit = R.fromGeo(bg); }
   L2.T = T; L2.sky = W1.sky;
-  L2.zoneList = ['cave', 'r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7', 'r8', 'shaft', 'sewer', 'pz', 'sea', 'house', 'hosp', 'bunk', 'pz2', 'f3', 'f4', 'f5s', 'f5m', 'f5r', 'f5p', 'f5h', 'f5c', 'f5b', 'f5u', 'f5k', 'f5t', 'f5e', 'f5v', 'f5x', 'f6a', 'f6s', 'f6h', 'f6b', 'f6c', 'f6l', 'f6t', 'f6k', 'f6o', 'f6g', 'f6x', 'f6p', 'f6q', 'f6r', 'f6w', 'f6y', 'f6z', 'f6v', 'f6i', 'f6u', 'f6w'];
-  L2.neighbors = { cave: ['r1'], r1: ['cave', 'r2'], r2: ['r1', 'r3'], r3: ['r2', 'r4'], r4: ['r3', 'r5'], r5: ['r4', 'r6'], r6: ['r5', 'r7'], r7: ['r6', 'r8'], r8: ['r7', 'shaft'], shaft: ['r8'], sewer: [], pz: [], sea: ['house'], house: ['sea'], hosp: [], bunk: ['pz2'], pz2: ['bunk'], f3: [], f4: [], f5s: ['f5m'], f5m: ['f5s', 'f5r'], f5r: ['f5m', 'f5p'], f5p: ['f5r'], f5h: ['f5c', 'f5k', 'f5t', 'f5e', 'f5v'], f5c: ['f5h', 'f5b'], f5b: ['f5c', 'f5u'], f5u: ['f5b'], f5k: ['f5h'], f5t: ['f5h'], f5e: ['f5h'], f5v: ['f5h', 'f5x'], f5x: ['f5v'] , f6a: ['f6s', 'f6c', 'f6l'], f6l: ['f6a', 'f6t', 'f6o', 'f6y'], f6o: ['f6l', 'f6g'], f6g: ['f6o', 'f6x'], f6x: ['f6g', 'f6p'], f6p: ['f6x', 'f6q'], f6q: ['f6p', 'f6r'], f6r: ['f6q', 'f6w'], f6w: ['f6r'], f6y: ['f6l', 'f6z'], f6z: ['f6y', 'f6v'], f6v: ['f6z'], f6i: [], f6u: [], f6w: [], f6t: ['f6l', 'f6k'], f6k: ['f6t'], f6s: ['f6a', 'f6h'], f6h: ['f6s', 'f6b'], f6b: ['f6h'], f6c: ['f6a'] };
+  L2.zoneList = ['cave', 'r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7', 'r8', 'shaft', 'sewer', 'pz', 'sea', 'house', 'hosp', 'bunk', 'pz2', 'f3', 'f4', 'f5s', 'f5m', 'f5r', 'f5p', 'f5h', 'f5c', 'f5b', 'f5u', 'f5k', 'f5t', 'f5e', 'f5v', 'f5x', 'f6a', 'f6s', 'f6h', 'f6b', 'f6c', 'f6l', 'f6t', 'f6k', 'f6o', 'f6g', 'f6x', 'f6p', 'f6q', 'f6r', 'f6w', 'f6y', 'f6z', 'f6v', 'f6i', 'f6u', 'f6vd'];
+  L2.neighbors = { cave: ['r1'], r1: ['cave', 'r2'], r2: ['r1', 'r3'], r3: ['r2', 'r4'], r4: ['r3', 'r5'], r5: ['r4', 'r6'], r6: ['r5', 'r7'], r7: ['r6', 'r8'], r8: ['r7', 'shaft'], shaft: ['r8'], sewer: [], pz: [], sea: ['house'], house: ['sea'], hosp: [], bunk: ['pz2'], pz2: ['bunk'], f3: [], f4: [], f5s: ['f5m'], f5m: ['f5s', 'f5r'], f5r: ['f5m', 'f5p'], f5p: ['f5r'], f5h: ['f5c', 'f5k', 'f5t', 'f5e', 'f5v'], f5c: ['f5h', 'f5b'], f5b: ['f5c', 'f5u'], f5u: ['f5b'], f5k: ['f5h'], f5t: ['f5h'], f5e: ['f5h'], f5v: ['f5h', 'f5x'], f5x: ['f5v'] , f6a: ['f6s', 'f6c', 'f6l'], f6l: ['f6a', 'f6t', 'f6o', 'f6y'], f6o: ['f6l', 'f6g'], f6g: ['f6o', 'f6x'], f6x: ['f6g', 'f6p'], f6p: ['f6x', 'f6q'], f6q: ['f6p', 'f6r'], f6r: ['f6q', 'f6w'], f6w: ['f6r'], f6y: ['f6l', 'f6z'], f6z: ['f6y', 'f6v'], f6v: ['f6z'], f6i: [], f6u: [], f6vd: [], f6t: ['f6l', 'f6k'], f6k: ['f6t'], f6s: ['f6a', 'f6h'], f6h: ['f6s', 'f6b'], f6b: ['f6h'], f6c: ['f6a'] };
   return L2;
 }
 function boulder(g, x, z, s, rr) {
@@ -2528,7 +2528,7 @@ function boulder(g, x, z, s, rr) {
   for (const i of t.i) g.i.push(i + b0); g.smoothNormals(b0, g.p.length / 3);
 }
 function zoneAt(x, z) {
-  if (x < -11000) return 'f6w'; // the white emptiness (world22)
+  if (x < -11000) return 'f6vd'; // the white emptiness (world22)
   if (x < -9200) return 'f6u'; // the room deep under the sand, with the lift (world22)
   if (x < -6000) return 'f6i'; // the island (world21)
   if (x < -4000) { const rx = x - F6.X, rz = z - F6.Z; if (rx > 79.4) { if (f11In(rx, rz)) return f11Zone(rx, rz); if (rz < -27.65) return rx < 86.15 ? 'f6t' : 'f6k'; if (rx > 113.25) { if (rz > 37.15 && rz <= 86.45 && rx > 269.5 && rx < 273.5) return 'f6q'; if (rz > 86.45 && rx > 196.2) return rz < 236.75 ? 'f6r' : 'f6w'; return rz <= 33.15 ? 'f6g' : rx > 203.55 && rz < 74.35 ? 'f6p' : 'f6x'; } if (rx > 104.95 || (rx > 92.65 && rz < -18.4)) return 'f6o'; return 'f6l'; } /* Location 2 · behind KEY CARD 9 */ if (rz < -28.05 && rx > -40 && rx < -9.3) return 'f6c'; return rx > -20.3 ? 'f6a' : rx > -39.6 ? 'f6s' : rx > -80 ? 'f6h' : 'f6b'; } // Part 3
@@ -3538,7 +3538,7 @@ const G = {
 const A = {};
 const QUALITY = { ultra: { dpr: 2, lights: 8, beams: true, grain: true, parts: 1.25, post: true, shadow: 2048 }, best: { dpr: 2, lights: 8, beams: true, grain: true, parts: 1, shadow: 1536 }, good: { dpr: 1.4, lights: 7, beams: true, grain: true, parts: 0.7, shadow: 1024 }, medium: { dpr: 1, lights: 5, beams: false, grain: false, parts: 0.5, shadow: 0 }, bad: { dpr: 0.6, lights: 3, beams: false, grain: false, parts: 0.3, shadow: 0 } };
 // SHADOWS: for each room, how high its ceiling is (things above it cast no shadow) and how far around you the shadows reach
-const SHZ = { f6y: { top: 3.55, range: 22, floor: 0 }, f6z: { top: (x, z) => (L2.f6 && L2.f6.f11 && L2.f6.f11.car ? L2.f6.f11.car.y : 0) + 3.1, range: 10 }, f6v: { top: (x, z) => z - F6.Z < 87.05 ? 43.5 : 58, range: 42, floor: 40, dir: [0.42, -1, -0.5] }, f6i: { top: 34, range: 52, floor: 0, dir: [0.42, -1, -0.5], dynOnly: true }, f6w: { top: 8, range: 14, floor: 0, dir: [0.3, -1, 0.35], dynOnly: true }, f6u: { top: 6.4, range: 12, floor: 0, dir: [0.15, -1, 0.25] }, f6q: { top: 3.15, range: 24, floor: 0 }, f6r: { top: 6.5, range: 40, floor: 0 }, f6w: { top: (x, z) => z - F6.Z < 259 ? 2.35 : 3.35, range: 22, floor: 0 }, f6g: { top: 69, range: 75, floor: 0, dir: [-0.42, -1, 0.26], dynOnly: true }, f6x: { top: (x, z) => x - F6.X < 203.5 ? 12 : 2.9, range: 42, floor: 0 }, f6p: { top: (x, z) => { const rx = x - F6.X, rz = z - F6.Z; if (rx > 280.3) { const K9 = L2.f6 && L2.f6.f9; return (K9 && K9.el ? K9.el.y : 0) + 3.3; } return rx > 205 && rx < 245 && rz > 37.3 && rz < 63.7 ? 9.8 : rx > 215 ? 2.9 : 2.7; }, range: 30 }, f6k: { top: 13.7, range: 34, floor: 0 }, f6o: { top: 2.62 }, f6l: { top: 3.12 }, f6t: { top: 2.92 }, f6a: { top: 2.92 }, f6c: { top: 3.1 }, f6h: { top: 17.8, range: 30 }, f6b: { top: 17.8, range: 30 }, f5h: { range: 40 } };
+const SHZ = { f6y: { top: 3.55, range: 22, floor: 0 }, f6z: { top: (x, z) => (L2.f6 && L2.f6.f11 && L2.f6.f11.car ? L2.f6.f11.car.y : 0) + 3.1, range: 10 }, f6v: { top: (x, z) => z - F6.Z < 87.05 ? 43.5 : 58, range: 42, floor: 40, dir: [0.42, -1, -0.5] }, f6i: { top: 34, range: 52, floor: 0, dir: [0.42, -1, -0.5], dynOnly: true }, f6vd: { top: 8, range: 14, floor: 0, dir: [0.3, -1, 0.35], dynOnly: true }, f6u: { top: 6.4, range: 12, floor: 0, dir: [0.15, -1, 0.25] }, f6q: { top: 3.15, range: 24, floor: 0 }, f6r: { top: 6.5, range: 40, floor: 0 }, f6w: { top: (x, z) => z - F6.Z < 259 ? 2.35 : 3.35, range: 22, floor: 0 }, f6g: { top: 69, range: 75, floor: 0, dir: [-0.42, -1, 0.26], dynOnly: true }, f6x: { top: (x, z) => x - F6.X < 203.5 ? 12 : 2.9, range: 42, floor: 0 }, f6p: { top: (x, z) => { const rx = x - F6.X, rz = z - F6.Z; if (rx > 280.3) { const K9 = L2.f6 && L2.f6.f9; return (K9 && K9.el ? K9.el.y : 0) + 3.3; } return rx > 205 && rx < 245 && rz > 37.3 && rz < 63.7 ? 9.8 : rx > 215 ? 2.9 : 2.7; }, range: 30 }, f6k: { top: 13.7, range: 34, floor: 0 }, f6o: { top: 2.62 }, f6l: { top: 3.12 }, f6t: { top: 2.92 }, f6a: { top: 2.92 }, f6c: { top: 3.1 }, f6h: { top: 17.8, range: 30 }, f6b: { top: 17.8, range: 30 }, f5h: { range: 40 } };
 function shadowCfg(zone, floor, cam) { const sz = QL().shadow || 0; if (!sz || G.noShadow) return null; const z = SHZ[zone] || {}, fl = z.floor !== undefined ? z.floor : floor; let top = typeof z.top === 'function' ? (cam ? z.top(cam.x, cam.z) : fl + 2.6) : z.top !== undefined ? z.top : fl + 2.6; if (top < fl + 1.2) top = fl + 2.6; return { size: sz, top, range: z.range || 24, floor: fl, dir: z.dir || [0.3, -1, 0.21], k: z.k === undefined ? 1 : z.k, below: 6 }; }
 function QL() { return QUALITY[(window.PP && PP.gfx()) || 'best'] || QUALITY.best; }
 function playVoice(i, btn) {
@@ -4126,13 +4126,14 @@ const ATMO2 = {
   f6v: { fog: [0.62, 0.76, 0.92], d: 0.0032, sky: [0.3, 0.32, 0.36], gnd: [0.17, 0.16, 0.14] }, f6vIn: { fog: [0.02, 0.012, 0.01], d: 0.05, sky: [0.06, 0.05, 0.05], gnd: [0.025, 0.02, 0.02] },
   f6i: { fog: [0.7, 0.84, 0.97], d: 0.0022, sky: [0.48, 0.52, 0.6], gnd: [0.3, 0.27, 0.2] },
   f6u: { fog: [0.03, 0.028, 0.026], d: 0.034, sky: [0.3, 0.29, 0.28], gnd: [0.15, 0.13, 0.11] }, // (deep under the sand)
-  f6w: { fog: [0.97, 0.97, 0.97], d: 0.02, sky: [1.0, 1.0, 1.02], gnd: [0.78, 0.78, 0.8] }, // (the white emptiness) f6sky: { fog: [0.56, 0.72, 0.93], d: 0.0008, sky: [0.36, 0.38, 0.42], gnd: [0.2, 0.2, 0.2] },
+  f6vd: { fog: [0.97, 0.97, 0.97], d: 0.02, sky: [1.0, 1.0, 1.02], gnd: [0.78, 0.78, 0.8] }, // (the white emptiness)
+  f6sky: { fog: [0.56, 0.72, 0.93], d: 0.0008, sky: [0.36, 0.38, 0.42], gnd: [0.2, 0.2, 0.2] },
   f6rB: { fog: [0.07, 0.03, 0.012], d: 0.011, sky: [0.12, 0.07, 0.045], gnd: [0.07, 0.035, 0.018] } // (the playroom on fire: smoke, orange dark)
 };
 function render2(dt) {
   const cam = cameraPose(), t = G.clock, zone = zoneAt(cam.x, cam.z);
-  { const sunny = zone === 'f6i' || zone === 'f6w' || (zone === 'f6v' && cam.z - F6.Z >= 87.05) || (P12.fall || P12.heli) ? 1 : 0; if (sunny !== G._sunny) { G._sunny = sunny; const v = document.querySelector('.vig'); if (v) { v.style.transition = 'opacity 1.2s'; v.style.opacity = sunny ? '0.18' : ''; } } } // (in bright sunshine the dark edges of the screen only look like a stain on the sand)
-  const A2 = zone === 'f6r' && P6.on && P6.gs ? ATMO2.f6rB : zone === 'f6v' && cam.z - F6.Z < 87.05 ? ATMO2.f6vIn : zone === 'f6i' && cam.y > 60 ? ATMO2.f6sky : ATMO2[zone] || ATMO2.cave;
+  { const sunny = zone === 'f6i' || zone === 'f6vd' || (zone === 'f6v' && cam.z - F6.Z >= 87.05) || (P12.fall || P12.heli) ? 1 : 0; if (sunny !== G._sunny) { G._sunny = sunny; const v = document.querySelector('.vig'); if (v) { v.style.transition = 'opacity 1.2s'; v.style.opacity = sunny ? '0.18' : ''; } } } // (in bright sunshine the dark edges of the screen only look like a stain on the sand)
+  const A2 = (zone === 'f6r' && P6.on && P6.gs ? ATMO2.f6rB : zone === 'f6v' && cam.z - F6.Z < 87.05 ? ATMO2.f6vIn : zone === 'f6i' && cam.y > 60 ? ATMO2.f6sky : ATMO2[zone]) || ATMO2.cave; // (never undefined: that froze the picture)
   const vis = new Set([zone].concat(L2.neighbors[zone] || []));
   if (zone === 'f5e' && cam.z - F5.Z > -24) vis.delete('f5h');
   if (zone === 'f5h' && !(L2.f5 && L2.f5.redDoor && L2.f5.redDoor.y < -0.3)) vis.delete('f5v'); // the hall behind the red door: only when the door is open
@@ -13265,7 +13266,7 @@ function p6Inter() {
 function p6Update(dt, L) {
   const K = L2.f6; if (!K) return; const p = G.p, t = G.clock, zone = zoneAt(p.x, p.z); G.zone = zone;
   // music for each room
-  if (!G.busy) { const want = P11.music ? P11.music : typeof P12 !== 'undefined' && P12.music ? P12.music : typeof P13 !== 'undefined' && P13.music ? P13.music : zone === 'f6i' || zone === 'f6u' || zone === 'f6w' ? null : P9.rideMus ? P9.rideMus : P10.music ? P10.music : P9.music ? 'naught' : P8.f && P8.f.music ? 'apex' : P7.f && P7.f.music ? 'jpip' : P6.stage === 'run' || P6.stage === 'torch' ? 'chase' : zone === 'f6h' ? 'musicbox' : zone === 'f6b' ? 'melodies' : 'nothing'; p6Music(want); }
+  if (!G.busy) { const want = P11.music ? P11.music : typeof P12 !== 'undefined' && P12.music ? P12.music : typeof P13 !== 'undefined' && P13.music ? P13.music : zone === 'f6i' || zone === 'f6u' || zone === 'f6vd' ? null : P9.rideMus ? P9.rideMus : P10.music ? P10.music : P9.music ? 'naught' : P8.f && P8.f.music ? 'apex' : P7.f && P7.f.music ? 'jpip' : P6.stage === 'run' || P6.stage === 'torch' ? 'chase' : zone === 'f6h' ? 'musicbox' : zone === 'f6b' ? 'melodies' : 'nothing'; p6Music(want); }
   // hints and saves when you come into a room
   if (!G.busy && G.ctrl) {
     if (zone === 'f6a' && p.y < 2) { const rx = p.x - F6.X, rz = p.z - F6.Z, H = F6C.HALL;
@@ -17338,7 +17339,7 @@ if (window.__pp) window.__pp.P12 = { P12, p12Flight, p12IslandStart, p12Talk, p1
    1. the hatch on the hill is a real hole now: a square shaft goes down into the dark, with a ladder on its wall;
    2. a door in the sand (old planks, half buried) — jump on it and it breaks;
    3. under it, deep down (a separate place: zone f6u): a concrete room with a pit, and in the pit the LIFT (the one from the green hall);
-   4. the white emptiness (zone f6w): nothing but white, as far as you can see. */
+   4. the white emptiness (zone f6vd): nothing but white, as far as you can see. */
 const U13 = { X: -9500, Z: 0, ROOM: { x0: -6, x1: 6, z0: -7.5, z1: 8.4, h: 6.5 }, PIT: { x0: -4.2, x1: 4.2, z0: -1.2 }, LIFT: { x: 0, z: 1.26, y: -0.12 }, LAND: [0, -4.6, 0], HOLE: [0, -4.6] };
 const V13 = { X: -12000, Z: 0 };
 // where the door in the sand is (island coordinates): on the dry sand, north-west, away from the hut, the hatch and the wreck
@@ -17401,7 +17402,7 @@ function buildF13({ gb, T, M, K }) {
     const pg = new Geo(); pg.box(-0.09, 0, -0.09, 0.09, 1.1, 0.09, { tile: 1 }); pg.box(-0.14, 1.0, -0.12, 0.14, 1.35, 0.12, { tile: 1 }); K13.post = R.fromGeo(pg);
     const sg = new Geo(); sg.plane(0, 1.2, -0.125, -0.11, 0, 0, 0, 0.1, 0); K13.postScr = R.fromGeo(sg); }
   /* ---- 4. the white emptiness: a white floor that goes on for ever (the white fog swallows its edge) ---- */
-  { const g = gb('f6w', 'f13White'); g.box(V13.X - 400, -0.5, V13.Z - 400, V13.X + 400, 0, V13.Z + 400, { tile: 40 }); }
+  { const g = gb('f6vd', 'f13White'); g.box(V13.X - 400, -0.5, V13.Z - 400, V13.X + 400, 0, V13.Z + 400, { tile: 40 }); }
 }
 
 /* ===================== PART 3 · the island: what happens after the GREEN CARD =====================
@@ -17624,7 +17625,7 @@ function p13Update(dt, X) {
     if (L.ride) L.sway = Math.sin(t * 9) * 0.03;
     // fell into the pit: back to the ledge
     if (p.y < -7 && !G.busy) runStory(async () => { G.busy = true; G.ctrl = false; HUD.fade(1, 0.25); AUD.thud(0.8); await sleep(0.4); placePlayer(U13.X + U13.LAND[0], U13.Z + U13.LAND[1], 0); G.p.y = 0; await sleep(0.2); HUD.fade(0, 0.6); G.busy = false; G.ctrl = true; HUD.hint('Careful! Jump from the edge onto the lift.', 4); }); }
-  if (zone === 'f6w') {
+  if (zone === 'f6vd') {
     // the white emptiness: he slowly turns to face you, wherever you go
     const s = p11S(); if (s && P13.sy) { const want = Math.atan2(p.x - s.x, p.z - s.z); s.yaw = angLerp(s.yaw, want, Math.min(1, dt * 0.6)); }
     const dx = p.x - V13.X, dz = p.z - V13.Z, d = Math.hypot(dx, dz); if (d < 2.4) { p.x = V13.X + dx / (d || 1) * 2.4; p.z = V13.Z + dz / (d || 1) * 2.4; } if (d > 60) { p.x = V13.X + dx / d * 60; p.z = V13.Z + dz / d * 60; }
@@ -17650,7 +17651,7 @@ function p13Draw(cam, t) {
     const ub = p6Mesh('unitBox', g => g.box(-0.5, 0, -0.5, 0.5, 1, 0.5, { tile: 1 })); for (const dz of [-0.8, 1.0]) R.draw(ub, M4.mul(M4.T(x, L.y + 3.15, z + dz), M4.S(0.045, U.ROOM.h - L.y - 3.15, 0.045)), L2.M.f6Rail);
     const pm = M4.place(x + 1.6, L.y, z - 0.85, 0, L.roll * 0.5, L.sway * 0.5, 1); R.draw(K.post, pm, L2.M.f11Metal); R.draw(K.postScr, pm, p12K().hatch.tex[P13.liftScan ? 'scan' : P6.isq >= 5 ? 'open' : 'lock']);
   }
-  if (zc === 'f6w') {
+  if (zc === 'f6vd') {
     const s = p11S(); if (s && P13.sy) { const sd = p13Side(s); s.swordW = 1; s.swordP = [s.x + sd[0] * 7 + Math.sin(s.yaw) * 2.6, s.y + 8.2, s.z + sd[2] * 7 + Math.cos(s.yaw) * 2.6]; s.vis = true; p11SyrPose(s, 1 / 60); p11SyrDraw(s);
       if (P13.impale && P13.dd) { const Dd = P13.dd, b0 = p13Blade(s, 0.5), b1 = p13Blade(s, 4.6); let ax = b1[0] - b0[0], az = b1[2] - b0[2]; const cx = G.p.x - s.x, cz = G.p.z - s.z; Dd.yaw = Math.atan2(-az, ax); if (Math.sin(Dd.yaw) * cx + Math.cos(Dd.yaw) * cz < 0) Dd.yaw += Math.PI; Dd.roll = Math.sin(t * 0.9) * 0.05; Dd.pitch = 0.08; p13Impaled(Dd, t, p13Blade(s, P13.voidK || 3.4)); } } }
 }
