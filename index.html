@@ -616,7 +616,7 @@ body.no3d .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
    and every minute while you are in the menu, it reads version.txt from the server; if a newer build is there,
    the page reloads itself with the fresh files (never in the middle of a level — it waits until you are back in the menu). */
 (function(){
-  var B='20261210-082656'; window.PP_BUILD=B;
+  var B='20261210-211152'; window.PP_BUILD=B;
   if(!/\.github\.io$/i.test(location.hostname)) return;
   var of=window.fetch&&window.fetch.bind(window);
   if(of) window.fetch=function(u,o){ if(typeof u==='string'&&!/^[a-z]+:/i.test(u)&&u.indexOf('v=')<0) u+=(u.indexOf('?')<0?'?':'&')+'v='+B; return of(u,o); };
@@ -16364,16 +16364,18 @@ function p11SyrMake() {
     b: { a1: n('ArmSyringe1_017_29_38_47'), a2: n('ArmSyringe2_018_30_39_48'), head: n('Head_05_11_16_21'), chest: n('Chest_02_8_13_18'), body: n('Body1_01_7_12_17'), sc1: n('ArmScissors1_012_24_33_42'), sc2: n('ArmScissors2_013_25_34_43'),
       c1: n('ArmClaw1_029_42_51_60'), c2: n('ArmClaw2_030_43_52_61'), c3: n('ArmClaw3_031_44_53_62'), k1: n('Claw1_033_46_55_64'), k2: n('Claw2_032_45_54_63') } };
 }
+// hold some bones as they are at rest (the animations move their mouths: they must not)
+const SYR_MOUTH = ['Mouth_04_10_15_20', 'LipsLeft_08_20_29_38', 'LipsRight_09_21_30_39', 'LipsBottom_010_22_31_40', 'LipsTop_011_23_32_41'], DADA_MOUTH = ['MouthBottom_06', 'MouthTop_08'];
+function rigHold(r, names) { const ni = r.m.nameIdx; for (const nm of names) { const n = ni[nm]; if (n === undefined) continue; r.q.set(r.base.q.subarray(n * 4, n * 4 + 4), n * 4); r.t.set(r.base.t.subarray(n * 3, n * 3 + 3), n * 3); r.useMat[n] = 0; } }
 function p11SyrPose(s, dt) {
-  const r = s.rig, b = s.b; s.at += dt * s.rate; r.restore(); r.anim(s.anim, s.at, s.loop !== false);
+  const r = s.rig, b = s.b; s.at += dt * s.rate; r.restore(); r.anim(s.anim, s.at, s.loop !== false); rigHold(r, SYR_MOUTH); // (his mouth stays still)
   // the sword arm: raised (to strike), thrust forward (a stab)
   if (s.raise > 0) { r.rot(b.a1, 1, 0, 0, -1.9 * s.raise); r.rot(b.a1, 0, 0, 1, -0.5 * s.raise); r.rot(b.a2, 1, 0, 0, -0.6 * s.raise); }
   if (s.stab > 0) { r.rot(b.a1, 1, 0, 0, -1.35 * s.stab); r.rot(b.a2, 1, 0, 0, 1.0 * s.stab); r.rot(b.chest, 1, 0, 0, 0.35 * s.stab); }
   if (s.grab > 0) { r.rot(b.sc1, 1, 0, 0, -1.4 * s.grab); r.rot(b.sc2, 1, 0, 0, 0.5 * s.grab); }
   if (s.look) r.rot(b.head, 1, 0, 0, s.look);
   if (s.hYaw) r.rot(b.head, 0, 1, 0, s.hYaw); if (s.hRoll) r.rot(b.head, 0, 0, 1, s.hRoll); if (s.bend) r.rot(b.chest, 1, 0, 0, s.bend);
-  // talking: the lips part (s.talk 0..1, from the voice)
-  if (s.talk > 0) { const ni = r.m.nameIdx, A = P11.lipA || [0, 0, 1, 0.45]; for (const [nm, sg] of [['LipsLeft_08_20_29_38', 1], ['LipsRight_09_21_30_39', -1], ['LipsBottom_010_22_31_40', 0.6]]) { const n = ni[nm]; if (n !== undefined) rigTurn(r, n, A[0], A[1], A[2], A[3] * sg * s.talk); } }
+  // (their mouths never move)
   // aimed arms (world targets): the CLAW reaches out to grab; the SWORD swings at something
   if ((s.reachW > 0 && s.reachP) || (s.swordW > 0 && s.swordP)) { const Mi = M4.inv(p11SyrM(s));
     if (s.reachW > 0 && s.reachP) { if (s.arm && s.arm !== 1) { const i = b.c1 * 3; r.s[i] *= s.arm; r.s[i + 1] *= s.arm; r.s[i + 2] *= s.arm; } const q = M4.xform(Mi, s.reachP[0], s.reachP[1], s.reachP[2]); rigReach(r, b.c1, b.c2, b.c3, q, s.reachW, s.poleP ? { p: M4.xform(Mi, s.poleP[0], s.poleP[1], s.poleP[2]) } : s.pole || [0.4, -1, 0.3], 1.5); }
@@ -16799,10 +16801,10 @@ function p11Dada() {
   P11.dada = { rig: r, lo, hi: hi - lo, t: 0, b: { sL: n('ShoulderL_016'), aL1: n('ArmL1_017'), aL2: n('ArmL2_018'), sR: n('ShoulderR_031'), aR1: n('ArmR1_032'), aR2: n('ArmR2_033'), head: n('Head_05'), chest: n('Chest_03'), belly: n('Belly_02'), jaw: n('MouthBottom_06'), b2: n('Bottom2_048'), b3: n('Bottom3_049') } }; return P11.dada;
 }
 function p11DadaPose(d, t, pose, k) {
-  const r = d.rig, b = d.b; r.restore(); r.anim('Sir_Dadadoo_Idle', t);
-  if (pose === 'fly') { r.rot(b.aL1, 1, 0, 0, -0.9); r.rot(b.aR1, 1, 0, 0, -0.9); r.rot(b.head, 0, 1, 0, d.look !== undefined ? d.look : Math.sin(t * 0.7) * 0.25); if (d.jawK) r.rot(b.jaw, 1, 0, 0, d.jawK); }
+  const r = d.rig, b = d.b; r.restore(); r.anim('Sir_Dadadoo_Idle', t); rigHold(r, DADA_MOUTH); // (his mouth stays still)
+  if (pose === 'fly') { r.rot(b.aL1, 1, 0, 0, -0.9); r.rot(b.aR1, 1, 0, 0, -0.9); r.rot(b.head, 0, 1, 0, d.look !== undefined ? d.look : Math.sin(t * 0.7) * 0.25); }
   else if (pose === 'dive') { r.rot(b.aL1, 0, 0, 1, 1.4); r.rot(b.aR1, 0, 0, 1, -1.4); r.rot(b.head, 1, 0, 0, 0.4); }
-  else if (pose === 'punch') { const p = Math.max(0, Math.sin(t * 9)); r.rot(b.aR1, 1, 0, 0, -1.6 * p); r.rot(b.aR2, 1, 0, 0, -0.4 * p); r.rot(b.aL1, 1, 0, 0, -0.8); r.rot(b.chest, 0, 1, 0, 0.3 * p); r.rot(b.jaw, 1, 0, 0, 0.3); }
+  else if (pose === 'punch') { const p = Math.max(0, Math.sin(t * 9)); r.rot(b.aR1, 1, 0, 0, -1.6 * p); r.rot(b.aR2, 1, 0, 0, -0.4 * p); r.rot(b.aL1, 1, 0, 0, -0.8); r.rot(b.chest, 0, 1, 0, 0.3 * p); }
   else if (pose === 'lie') { r.rot(b.aL1, 0, 0, 1, 1.0); r.rot(b.aR1, 0, 0, 1, -0.6); r.rot(b.head, 0, 1, 0, 0.5); }
   r.update();
 }
@@ -17042,9 +17044,9 @@ function p12DadaFight(Dd, t) {
   const d = p11Dada(); if (!d) return; const r = d.rig, b = d.b, HH = Dd.H || 3.4, sc = HH / d.hi;
   if (!d.fing) { const ni = MON.models.dadadoo.nameIdx; d.fing = Object.keys(ni).filter(k => /^Finger\d[LR]\d_/.test(k) && !/end/.test(k)).map(k => ni[k]); r.restore(); r.anim('Sir_Dadadoo_Idle', 0); r.update(); const sR = Math.sign(r.world[b.aR1][12] - r.world[b.chest][12]) || 1; d.poleR = [sR * 0.8, -1, -0.5]; d.poleL = [-sR * 0.8, -1, -0.5]; }
   const M = Dd.M = M4.mul(M4.place(Dd.x, Dd.y, Dd.z, Dd.yaw, Dd.pitch, Dd.roll, 1), M4.place(0, -d.lo * sc - HH / 2, 0, 0, 0, 0, sc));
-  r.restore(); r.anim('Sir_Dadadoo_Idle', t); if (Dd.armS && Dd.armS !== 1) for (const n of [b.aR1, b.aL1]) { const i = n * 3; r.s[i] *= Dd.armS; r.s[i + 1] *= Dd.armS; r.s[i + 2] *= Dd.armS; }
+  r.restore(); r.anim('Sir_Dadadoo_Idle', t); rigHold(r, DADA_MOUTH); if (Dd.armS && Dd.armS !== 1) for (const n of [b.aR1, b.aL1]) { const i = n * 3; r.s[i] *= Dd.armS; r.s[i + 1] *= Dd.armS; r.s[i + 2] *= Dd.armS; }
   if (Dd.pose === 'dive') { r.rot(b.aL1, 0, 0, 1, 1.4); r.rot(b.aR1, 0, 0, 1, -1.4); r.rot(b.head, 1, 0, 0, 0.4); }
-  if (Dd.twist) r.rot(b.chest, 0, 1, 0, Dd.twist); if (Dd.jaw) r.rot(b.jaw, 1, 0, 0, Dd.jaw); if (Dd.headP) r.rot(b.head, 1, 0, 0, Dd.headP);
+  if (Dd.twist) r.rot(b.chest, 0, 1, 0, Dd.twist); if (Dd.headP) r.rot(b.head, 1, 0, 0, Dd.headP);
   if (Dd.fist) for (const f of d.fing) rigTurn(r, f, 1, 0, 0, Dd.fist * P12.FIST);
   if ((Dd.rW > 0 && Dd.rP) || (Dd.lW > 0 && Dd.lP)) { const Mi = M4.inv(M);
     if (Dd.rW > 0 && Dd.rP) rigReach(r, b.aR1, b.aR2, -1, M4.xform(Mi, Dd.rP[0], Dd.rP[1], Dd.rP[2]), Dd.rW, d.poleR, 112);
@@ -17067,14 +17069,14 @@ async function p12Dialog(Hh, tick, o, look, seat, s) {
   p11Loop('wind', 0.14, 1); p11Loop('heli', 0.1, 1.2); P12.talk = 1;
   const v = AUD.play('syrdada', 1.35), t0 = AUD.ac.currentTime, dur = (v && v.dur) || 47.3;
   const L = (x, y, z) => p12Local(Hh, x, y, z), win = () => L(1.38, 2.25, 2.2), pil = () => L(0.48, 2.45, 3.9);
-  const SHOTS = { S: [[0.25, 1.95, 1.55], () => { const h = p11SyrHead(s); return [h[0], h[1] - 0.25, h[2]]; }], D: [[0.3, 2.3, 5.55], pil], E: [[0.3, 2.45, 6.2], pil], W: [[-0.75, 2.35, 0.35], () => { const a = win(), b = pil(); return [lerp(a[0], b[0], 0.5), lerp(a[1], b[1], 0.5) - 0.1, lerp(a[2], b[2], 0.5)]; }] };
+  const SHOTS = { S: [[0.25, 1.95, 1.55], () => L(2.0, 2.2, 2.2)], D: [[0.3, 2.3, 5.55], pil], E: [[0.3, 2.45, 6.2], pil], W: [[-0.75, 2.35, 0.35], () => { const a = win(), b = pil(); return [lerp(a[0], b[0], 0.5), lerp(a[1], b[1], 0.5) - 0.1, lerp(a[2], b[2], 0.5)]; }] };
   let shot = 'S', shotT = 0, cuts = 0, jD = 0, jS = 0, snap = true;
   try {
     await until(() => { const dt = tick(), vt = AUD.ac.currentTime - t0; shotT += dt;
       const [who, amp] = p12Vox(vt), ahead = p12Vox(vt + 0.3)[0];
       // the mouths: only the one who speaks
       jD += ((who === 1 ? amp : 0) - jD) * Math.min(1, dt * 18); jS += ((who === 2 ? amp : 0) - jS) * Math.min(1, dt * 18);
-      Hh.pilotJaw = jD * 0.55; Hh.pilotLook = lerp(Hh.pilotLook === undefined ? 0 : Hh.pilotLook, ahead === 2 || shot === 'S' ? -0.95 : -0.55, Math.min(1, dt * 3)); s.talk = jS; s.hRoll = jS * 0.18 * Math.sin(vt * 7); s.look = -0.1 + jS * 0.08;
+      Hh.pilotJaw = 0; Hh.pilotLook = lerp(Hh.pilotLook === undefined ? 0 : Hh.pilotLook, ahead === 2 || shot === 'S' ? -0.95 : -0.55, Math.min(1, dt * 3)); s.talk = 0; s.hRoll = 0; s.look = -0.1; // (no mouths moving)
       // the shots: cut to the one speaking (each at least 2.2 s); now and then both of them
       const want = ahead === 2 ? 'S' : ahead === 1 ? 'D' : (shot === 'E' ? 'D' : shot);
       const same = (shot === 'E' ? 'D' : shot); if (shotT > 2.2 && want !== same) { cuts++; snap = true; shot = cuts % 4 === 3 ? 'W' : want === 'D' && cuts % 3 === 1 ? 'E' : want; shotT = 0; } else if (shotT > 6.5 && shot !== 'W') { cuts++; snap = true; shot = 'W'; shotT = 0; }
